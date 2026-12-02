@@ -551,6 +551,25 @@ const backTarget = resolveBackTarget(path);
       backdrop-filter: blur(20px) saturate(170%);
     }
 
+    /* The chrome answers a press as every capsule does (controls.css):
+       70ms down on the snap (the :active rule above), back up on the pop
+       spring over its own settle time. */
+    .logo-control {
+      transition:
+        transform var(--dur-spring-pop) var(--ease-spring-pop),
+        background-color var(--t-color),
+        border-color var(--t-color);
+    }
+
+    .header-palette-trigger {
+      transition:
+        transform var(--dur-spring-pop) var(--ease-spring-pop),
+        color var(--t-color),
+        background-color var(--t-color),
+        border-color var(--t-color),
+        box-shadow var(--t-color);
+    }
+
     /* the ⌘ chip opens the command directory */
     .header-actions {
       display: flex;
@@ -612,7 +631,7 @@ const backTarget = resolveBackTarget(path);
       font-size: var(--text-xs);
       font-weight: var(--font-medium);
       text-decoration: none;
-      transition: color var(--t-color), transform var(--dur-press) var(--ease-snap);
+      transition: color var(--t-color), transform var(--dur-spring-pop) var(--ease-spring-pop);
     }
 
     .site-nav-bottom .tab.active {
