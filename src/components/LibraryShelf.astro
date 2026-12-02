@@ -49,4 +49,11 @@ const accents = {
   .library-shelf + .library-shelf {
     margin-top: var(--space-section);
   }
+
+  /* Phones: shelves in one list sit 44px apart, as before v2. */
+  @media (max-width: 38rem) {
+    .library-shelf + .library-shelf {
+      margin-top: calc(var(--step) * 11);
+    }
+  }
 </style>

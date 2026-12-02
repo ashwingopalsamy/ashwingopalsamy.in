@@ -1237,6 +1237,17 @@ section:has(> .page-intro) {
   margin-top: 0;
 }
 
+/* Phones: a headed section opening the page keeps its section space, so its
+   heading sits as far under the head as every other heading sits under
+   the section before it (the site before v2 did this). The head carries
+   it, so a flex or grid wrapper, where margins do not collapse, cannot
+   add the head's own margin on top. */
+@media (max-width: 38rem) {
+  .page-intro:has(+ section > .section-heading:first-child, + * > section:first-child > .section-heading:first-child) {
+    margin-bottom: var(--space-section);
+  }
+}
+
 .page-rule {
   border: 0;
   height: var(--hairline);

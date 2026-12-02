@@ -272,6 +272,13 @@ const collectionPage = libraryCollectionPageJsonLd([
     margin-inline-start: calc(var(--track-inset) * -1);
   }
 
+  /* Phones: the rim sits on the rail on both sides, as every page's bar. */
+  @media (max-width: 38rem) {
+    .library-seg {
+      margin-inline-start: 0;
+    }
+  }
+
   /* The count shares the label's line so the two meet on one baseline;
      centred as separate flex items, the mono digits ride high. The space
      keeps the tab's name "All 56"; this margin tops it up to the 8px gap. */

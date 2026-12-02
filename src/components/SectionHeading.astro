@@ -55,6 +55,14 @@ const hasAction = Astro.slots.has("action");
     border-radius: var(--r-diamond);
   }
 
+  /* Phones: turned, the square's corners reach (√2 − 1) / 2 of its side
+     past its box; the margin puts the left tip on the rail. */
+  @media (max-width: 38rem) {
+    .section-heading-marker {
+      margin-inline-start: calc(var(--dot-6) * 0.2071);
+    }
+  }
+
   .section-heading-action {
     flex: 0 0 auto;
     min-inline-size: 0;

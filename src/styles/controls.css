@@ -1712,6 +1712,29 @@
   opacity: 0;
 }
 
+/* a phone track's edge fades (below), registered so they interpolate */
+@property --seg-fade-start {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --seg-fade-end {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@keyframes seg-fade-start {
+  from { --seg-fade-start: 0px; }
+  to { --seg-fade-start: var(--step-4); }
+}
+
+@keyframes seg-fade-end {
+  from { --seg-fade-end: var(--step-4); }
+  to { --seg-fade-end: 0px; }
+}
+
 /* ------------------------------------------------------------------
    phones
    ------------------------------------------------------------------ */
@@ -1737,9 +1760,36 @@
     overflow-x: hidden;
   }
 
+  /* Each edge fades only while content hides past it: the fade grows over
+     the first --step-4 of scroll from that end, driven by the track's own
+     scroll, so at rest the selected first item is never under a fade.
+     Without scroll-driven animations only the end fades. */
   .ui-seg__track[data-overflow] {
-    -webkit-mask-image: linear-gradient(90deg, transparent, black var(--step-4), black calc(100% - var(--step-4)), transparent);
-    mask-image: linear-gradient(90deg, transparent, black var(--step-4), black calc(100% - var(--step-4)), transparent);
+    --seg-fade-end: var(--step-4);
+    -webkit-mask-image: linear-gradient(90deg, transparent, black var(--seg-fade-start), black calc(100% - var(--seg-fade-end)), transparent);
+    mask-image: linear-gradient(90deg, transparent, black var(--seg-fade-start), black calc(100% - var(--seg-fade-end)), transparent);
+  }
+
+  @supports (animation-timeline: scroll()) {
+    .ui-seg__track[data-overflow] {
+      animation-name: seg-fade-start, seg-fade-end;
+      animation-duration: auto;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: scroll(self inline);
+      animation-range: 0 var(--step-4), calc(100% - var(--step-4)) 100%;
+    }
+  }
+
+  /* Phones: no hang. The glyph's box sits on the rail like every other
+     edge (the icon side's padding is trimmed, so the trim comes back);
+     only the quiet capsule's padding, invisible at rest, bleeds. */
+  .ui-cap--hang.ui-cap--lead:not(.ui-cap--icon):has(> .ui-arw:first-child) {
+    margin-inline-start: calc(var(--cap-edge) + var(--cap-icon-trim));
+  }
+
+  .ui-cap--hang.ui-cap--trail:not(.ui-cap--icon) {
+    margin-inline-end: calc(var(--cap-edge) + var(--cap-icon-trim));
   }
 
   .ui-toast {
