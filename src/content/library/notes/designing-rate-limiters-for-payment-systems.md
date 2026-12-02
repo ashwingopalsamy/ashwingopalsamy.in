@@ -9,21 +9,7 @@ Rate limiting in payment systems operates under fundamentally different constrai
 
 In a standard web application, a false positive returns HTTP `429 Too Many Requests`. The client applies exponential backoff and retries. In payment authorization, a false positive declines a legitimate card transaction at a point-of-sale terminal. That means someone's groceries or transit fare is rejected.
 
-```mermaid
-graph LR
-    A["Card Network (Visa / Mastercard)"] -->|"ISO 8583 (TCP)"| B["Parser API"]
-    B -->|"Local Ingress Check (<1ms)"| C{"Token Bucket"}
-    C -->|Allowed| D["Distributor API"]
-    C -->|Rejected| E["Field 39: RC 91 (System Error)"]
-    D -->|gRPC| F["Account Ledger"]
-    D -->|gRPC| G["Risk Engine"]
-
-    class A diag-client;
-    class B,D diag-ingress;
-    class C diag-compute;
-    class E diag-error;
-    class F,G diag-storage;
-```
+![The card network sends ISO 8583 over TCP to the Parser API, which checks an in-memory token bucket in under 1 ms. Allowed requests go on to the Distributor API. Rejected ones get response code 91 and the card is declined.](/src/diagrams/designing-rate-limiters-for-payment-systems/ingress.excalidraw)
 
 The rate limiter must evaluate ingress traffic in **under 1 millisecond** without adding blocking remote network roundtrips to the authorization critical path.
 
@@ -52,25 +38,7 @@ $$
 
 A common architectural pitfall is making a synchronous remote Redis call (`INCR` / Lua script) on every payment authorization. Across availability zones or regions, this adds 5 to 40ms of latency, eroding your authorization SLA.
 
-```mermaid
-sequenceDiagram
-    participant Worker as Ingress Worker (Go Node)
-    participant Redis as Central Quota Store (Redis)
-    participant Client as Terminal Ingress
-
-    Note over Worker,Redis: Background Goroutine (Every 100ms)
-    Worker->>Redis: LEASE 500 tokens (batch reserve)
-    Redis-->>Worker: Granted 500 local tokens
-
-    Note over Client,Worker: Authorization Critical Path (<1ms)
-    Client->>Worker: Auth Request 1
-    Worker->>Worker: Atomic decrement local lease (Zero network hops)
-    Worker-->>Client: Process Authorization
-
-    Client->>Worker: Auth Request 2
-    Worker->>Worker: Atomic decrement local lease
-    Worker-->>Client: Process Authorization
-```
+![Every 100 ms, in the background, the worker leases 500 tokens from Redis. Each authorization request from the terminal only decrements that local lease, with no network hop, and is approved in under 1 ms.](/src/diagrams/designing-rate-limiters-for-payment-systems/token-lease.excalidraw)
 
 By leasing token blocks asynchronously, workers make 100% of authorization decisions against local memory in single-digit microseconds while Redis enforces cluster-wide capacity boundaries.
 

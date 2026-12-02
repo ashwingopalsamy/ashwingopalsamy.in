@@ -9,15 +9,7 @@ In regulated production environments (such as banking, healthcare, and infrastru
 
 Adopting structured Git practices directly impacts mean-time-to-recovery (MTTR) during production incidents and satisfies SOC 2 and PCI-DSS change-management compliance requirements.
 
-```mermaid
-graph LR
-    A["Atomic Commits"] --> B["Automated git bisect Isolation"]
-    C["Interactive Rebase Hygiene"] --> D["Clean Cherry-Pick Hotfixes"]
-    E["Signed Commits (GPG/SSH)"] --> F["SOC 2 Audit Compliance"]
-
-    class A,C,E diag-ingress;
-    class B,D,F diag-success;
-```
+![Three habits and what each one buys: atomic commits let git bisect find the culprit, rebase with fixups keeps cherry-picks clean, and signed commits give a SOC 2 audit trail.](/src/diagrams/git-practices-for-production-codebases/practices.excalidraw)
 
 ## 1. Atomic Commits Enable Automated `git bisect`
 
@@ -45,17 +37,7 @@ Formatting commit headers according to the Conventional Commits specification en
 [optional footer: closes #1042, Signed-off-by: ...]
 ```
 
-```mermaid
-graph TD
-    A["feat(parser): add secondary bitmap validation"] --> B["Type: feat (Triggers minor version bump)"]
-    A --> C["Scope: parser (Subsystem package)"]
-    A --> D["Description: add secondary bitmap validation"]
-
-    class A diag-ingress;
-    class B diag-compute;
-    class C diag-storage;
-    class D diag-success;
-```
+![The header feat(parser): add secondary bitmap validation, taken apart: the type feat bumps the version from 1.4.0 to 1.5.0, the scope parser names the subsystem, and the rest is the description in imperative mood.](/src/diagrams/git-practices-for-production-codebases/commit-header.excalidraw)
 
 ### Type Taxonomy
 - `feat`: New user or API capability (bumps minor version in SemVer).
@@ -76,20 +58,7 @@ git commit --fixup <commit-sha>
 git rebase -i --autosquash origin/main
 ```
 
-```mermaid
-gitGraph
-    commit id: "v2.1.0"
-    branch feature-rate-limit
-    commit id: "feat: add token bucket"
-    commit id: "fixup: adjust refill math"
-    commit id: "test: add burst tests"
-    checkout main
-    commit id: "hotfix: patch timeout"
-    checkout feature-rate-limit
-    merge main id: "rebase & autosquash"
-    checkout main
-    merge feature-rate-limit id: "clean linear history"
-```
+![Before: main has v2.1 and a hotfix; the feature branch from v2.1 holds feat, a fixup for feat, and test. After rebase --autosquash: one line of v2.1, hotfix, feat with the fixup folded in, then test.](/src/diagrams/git-practices-for-production-codebases/autosquash.excalidraw)
 
 A clean, linear commit history ensures individual bug fixes can be cleanly cherry-picked into release maintenance branches (`git cherry-pick <sha>`) without dragging in unrelated in-flight changes.
 

@@ -9,20 +9,7 @@ Standard operating system threads typically allocate a fixed 1MB to 8MB stack up
 
 Go achieves its high concurrency concurrency model by initializing goroutines with a **2 KB stack** and dynamically growing and shrinking memory in response to runtime call depth.
 
-```mermaid
-graph LR
-    A["Goroutine Start (2 KB)"] --> B["Function Call Check"]
-    B -->|"SP <= stackguard0"| C["runtime.morestack"]
-    C --> D["Allocate 2x Contiguous Block"]
-    D --> E["copystack & Pointer Adjustment"]
-    E --> F["Resume Execution"]
-
-    class A diag-ingress;
-    class B diag-compute;
-    class C diag-warning;
-    class D,E diag-storage;
-    class F diag-success;
-```
+![A new goroutine starts with a 2 KB stack. When a call finds the stack pointer at or below stackguard0, runtime.morestack copies the stack to a block twice the size, 2 to 4 to 8 KB, and f continues on the new stack.](/src/diagrams/go-goroutine-stack-growth/grow.excalidraw)
 
 ## The Historical Problem: Segmented Stacks and the "Hot Split"
 
@@ -30,18 +17,7 @@ In Go 1.0 through 1.3, Go used **segmented stacks** (split stacks). When a funct
 
 This created a severe performance failure mode known as the **hot split problem**:
 
-```mermaid
-sequenceDiagram
-    participant TL as Tight Loop in Function
-    participant Runtime as runtime.morestack / lessstack
-
-    Note over TL: Stack pointer sitting near 2 KB threshold
-    TL->>Runtime: Call f() -> triggers morestack (Allocates new segment)
-    Runtime-->>TL: f() returns -> triggers lessstack (Frees segment)
-    TL->>Runtime: Next loop iteration calls f() -> triggers morestack again
-    Runtime-->>TL: f() returns -> triggers lessstack again
-    Note over TL,Runtime: Mass memory allocator thrashing in CPU cache
-```
+![A loop runs at the end of a nearly full segment 1. Each call to f triggers morestack, which allocates segment 2, and each return triggers lessstack, which frees it, so a segment is allocated and freed on every iteration.](/src/diagrams/go-goroutine-stack-growth/hot-split.excalidraw)
 
 If a loop executed near the 2KB stack boundary and called a function, every iteration triggered a dynamic allocation and deallocation cycle.
 
@@ -54,27 +30,7 @@ In Go 1.4, the Go team replaced segmented stacks with **contiguous stack realloc
 3. **Pointer Relocation with Stack Maps**: The compiler generates static *stack maps* that tell the garbage collector and runtime exactly which 8-byte words on the stack are pointers. The runtime updates every internal pointer to point to the relocated frame addresses in the new memory block.
 4. The old stack buffer is released to the runtime mcache pool.
 
-```mermaid
-graph LR
-    subgraph "Old Stack (4 KB)"
-        O1["Frame 1 (main)"]
-        O2["Frame 2 (worker)"]
-        O3["Pointer A -> Frame 1"]
-    end
-    subgraph "New Stack (8 KB)"
-        N1["Frame 1 (Copied)"]
-        N2["Frame 2 (Copied)"]
-        N3["Pointer A' -> Frame 1 (Adjusted)"]
-        N4["Unused Space (4 KB)"]
-    end
-    O1 -->|"Copy memory"| N1
-    O2 -->|"Copy memory"| N2
-    O3 -->|"Rewrite via Stack Maps"| N3
-
-    class O1,O2,O3 diag-warning;
-    class N1,N2,N3 diag-success;
-    class N4 diag-storage;
-```
+![The old 4 KB stack holds the main and worker frames, and a pointer p in worker points into main. Both frames are copied to a new 8 KB stack with 4 KB free, and p is rewritten through the stack maps to point at the new main frame.](/src/diagrams/go-goroutine-stack-growth/copy.excalidraw)
 
 ## The Compiler's Stack Check Prologue
 

@@ -1,7 +1,7 @@
 /**
  * markdown pipeline - the satteri plugin assembly.
  *
- *   mdast:   [ diagrams ]
+ *   mdast:   [ diagrams, scenes ]
  *   hast:    [ callouts, math, headingAnchors, codeFigures, tables, externalLinks, inlineFigures ]
  *
  * Ordering rationale (see satteri-processor.js):
@@ -23,6 +23,7 @@
  */
 import { satteri } from "@astrojs/markdown-satteri";
 import { diagrams } from "./diagrams";
+import { scenes } from "./scenes";
 import { callouts } from "./callouts";
 import { math } from "./math";
 import { headingAnchors } from "./heading-anchors";
@@ -32,10 +33,10 @@ import { externalLinks } from "./external-links";
 import { inlineFigures } from "./inline-figures";
 
 export const markdownProcessor = satteri({
-  // mdast (pre-Shiki): diagrams and math both return rawHtml, bypassing the
-  // highlighter entirely. Order doesn't matter - they handle disjoint node
-  // types (code vs math/inlineMath).
-  mdastPlugins: [diagrams, math],
+  // mdast (pre-Shiki): diagrams, scenes and math all return rawHtml, bypassing
+  // the highlighter entirely. Order doesn't matter - they handle disjoint node
+  // types (code vs scene-image paragraphs vs math/inlineMath).
+  mdastPlugins: [diagrams, scenes, math],
   // `headingAnchors` is a factory that satteri invokes once per document so
   // each note gets a fresh slugger (no cross-note slug contamination).
   hastPlugins: [callouts, headingAnchors, codeFigures, tables, externalLinks, inlineFigures],

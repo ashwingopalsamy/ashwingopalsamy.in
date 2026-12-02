@@ -984,6 +984,54 @@
 }
 .prose .diagram-expand[data-pending] { visibility: hidden; }
 
+/* ------------------------------------------------------------------ */
+/*  diagrams (Excalidraw scenes)                                       */
+/* ------------------------------------------------------------------ */
+
+/* A scene sits on the page itself: the Mermaid figure's spacing, no card.
+   Every scene's SVG is 384 wide: natural size and centred on desktop, the
+   full column on a phone, so all of them scale alike. */
+.prose .diagram--scene {
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+.prose .diagram--scene .diagram-canvas {
+  min-height: 0;
+  padding-inline: 0;
+}
+
+/* The SVG names roles, never colours (src/lib/markdown/excalidraw.ts):
+   s-* colours an element's strokes and text, f-* fills a shape, h-* draws
+   its hachure. */
+.prose .scene {
+  color: var(--ink);
+  font-style: normal;
+}
+.prose .scene text { white-space: pre; }
+.prose .scene .s-ink { color: var(--ink); }
+.prose .scene .s-muted { color: var(--ghost); }
+.prose .scene .s-accent { color: var(--acc-blue); }
+.prose .scene .s-ok { color: var(--ok-ink); }
+.prose .scene .s-warn { color: var(--cx-label-warning); }
+.prose .scene .s-danger { color: var(--err-ink); }
+.prose .scene .f-muted { fill: var(--wash); }
+.prose .scene .f-accent { fill: color-mix(in oklch, var(--acc-blue) 14%, transparent); }
+.prose .scene .f-ok { fill: var(--ok-wash); }
+.prose .scene .f-warn { fill: color-mix(in oklch, var(--acc-amber) 16%, transparent); }
+.prose .scene .f-danger { fill: var(--err-wash); }
+.prose .scene .f-canvas { fill: var(--canvas); }
+.prose .scene .h-muted { stroke: var(--edge-strong); }
+.prose .scene .h-accent { stroke: color-mix(in oklch, var(--acc-blue) 45%, transparent); }
+.prose .scene .h-ok { stroke: var(--ok-edge); }
+.prose .scene .h-warn { stroke: color-mix(in oklch, var(--acc-amber) 45%, transparent); }
+.prose .scene .h-danger { stroke: var(--err-edge); }
+@media (forced-colors: active) {
+  .prose .scene,
+  .prose .scene :is(.s-ink, .s-muted, .s-accent, .s-ok, .s-warn, .s-danger) { color: CanvasText; }
+  .prose .scene .f-canvas { fill: Canvas; }
+}
+
 /* the expand overlay - appended to body by prose.ts */
 .diagram-overlay {
   position: fixed;

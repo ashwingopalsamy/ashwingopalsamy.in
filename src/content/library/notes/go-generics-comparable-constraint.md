@@ -23,26 +23,7 @@ Under the Go language specification (§Comparison operators), the following type
 
 Slices, maps, and functions are **not** comparable. Any struct or array containing a slice, map, or function is also not comparable.
 
-```mermaid
-graph TD
-    A["Go Types"] --> B["Strictly Comparable (Compile-Time Safe)"]
-    A --> C["Incomparable (Compile-Time Blocked)"]
-    A --> D["Ordinary Comparable (Runtime Checked)"]
-
-    B --> B1["Primitives (int, string, bool)"]
-    B --> B2["Pointers & Channels"]
-    B --> B3["Structs/Arrays of comparable fields"]
-
-    C --> C1["Slices & Maps"]
-    C --> C2["Functions"]
-
-    D --> D1["Interfaces (any, error)"]
-
-    class A diag-ingress;
-    class B,B1,B2,B3 diag-success;
-    class C,C1,C2 diag-error;
-    class D,D1 diag-warning;
-```
+![What == does for each kind of type. Basic types, pointers and channels compare safely and never panic. Interfaces such as any and error compile but may panic at run time. Slices, maps and functions do not compile. A struct or array is as comparable as its parts.](/src/diagrams/go-generics-comparable-constraint/types.excalidraw)
 
 ## Generic Sets and Slice Lookups
 
@@ -101,26 +82,7 @@ In Go 1.20 (proposals #51338 and #56548), the language authors relaxed this cons
 1. **Ordinary comparability**: Non-type-parameter interface types (like `any`, `fmt.Stringer`, or custom interfaces) now satisfy `comparable` constraints.
 2. **Strict comparability**: Concrete types without interfaces guarantee compile-time safety without the risk of dynamic comparison panics.
 
-```mermaid
-sequenceDiagram
-    participant Code as Generic Function [T comparable]
-    participant Compiler as Go Compiler
-    participant Runtime as Go Runtime
-
-    Note over Code,Compiler: Case 1: T is int or string (Strictly Comparable)
-    Code->>Compiler: Instantiate with int
-    Compiler-->>Code: Validated at compile time (Zero runtime panic risk)
-
-    Note over Code,Runtime: Case 2: T is any (Ordinary Interface)
-    Code->>Compiler: Instantiate with any
-    Compiler-->>Code: Allowed in Go 1.20+
-    Code->>Runtime: Compare interface values
-    alt Dynamic values are scalar (int, string)
-        Runtime-->>Code: Returns boolean comparison result
-    else Dynamic values contain slice / map
-        Runtime-->>Code: Panics: comparing uncomparable type
-    end
-```
+![A generic function instantiated two ways. With T as int, comparison is settled at compile time and always gives true or false. With T as any, it compiles since Go 1.20, but the result depends on the dynamic value at run time: an int gives true or false, while a slice of int panics.](/src/diagrams/go-generics-comparable-constraint/instantiation.excalidraw)
 
 ## Summary of Constraints
 

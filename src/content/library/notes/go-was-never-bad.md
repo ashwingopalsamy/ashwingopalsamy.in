@@ -9,16 +9,7 @@ Discussions around Go often contrast its syntactic simplicity with the expressiv
 
 In production backend infrastructure and payment gateways, these omissions are not oversights. They are deliberate design choices that trade language cleverness for operational predictability, maintainability across large engineering teams, and sub-second developer feedback loops.
 
-```mermaid
-graph TD
-    A["Deliberate Language Constraints"] --> B["Predictable Runtime Latency (Sub-ms GC)"]
-    A --> C["Instant Static Deployments (Zero Cgo/Glibc Churn)"]
-    A --> D["Navigable Codebases (No Implicit Magic)"]
-    A --> E["Sub-Second Compiler Velocity"]
-
-    class A diag-ingress;
-    class B,C,D,E diag-success;
-```
+![Go's deliberate constraints branch into four payoffs: sub-millisecond GC pauses, one static binary, no hidden control flow, and sub-second builds.](/src/diagrams/go-was-never-bad/tradeoffs.excalidraw)
 
 ## 1. Operational Predictability and Sub-Millisecond GC
 
@@ -30,19 +21,7 @@ Go made a deliberate architectural trade-off:
 - The Go garbage collector (pioneered by Rick Hudson) is a concurrent, tri-color mark-sweep collector optimized specifically for **sub-millisecond STW pause times** (typically under 500 microseconds).
 - Instead of maximizing batch throughput at the cost of latency variance, Go prioritizes predictable, uniform request handling.
 
-```mermaid
-graph LR
-    subgraph "Generational Collector (High Throughput, High Jitter)"
-        G1["Fast minor GCs"] --> G2["Occasional Full STW Pause (100ms - 2s)"]
-    end
-    subgraph "Go Tri-Color Concurrent Collector (Low Tail Latency)"
-        C1["Concurrent Mark Phase (<1ms STW)"] --> C2["Predictable p99.9 SLAs"]
-    end
-
-    class G1 diag-warning;
-    class G2 diag-error;
-    class C1,C2 diag-success;
-```
+![Two timelines. A generational collector runs short minor collections, then one full stop-the-world pause of 100 ms to 2 s, so p99.9 latency spikes. Go's concurrent collector stops the world many times for under 1 ms each, so p99.9 stays flat.](/src/diagrams/go-was-never-bad/gc-pauses.excalidraw)
 
 ## 2. The Single Static Binary Model
 
@@ -73,17 +52,7 @@ There are no hidden exception handlers, no implicit aspect interceptors injected
 
 Compilation speed is a first-class language feature. The Go compiler (`gc`) was designed from inception to compile hundreds of thousands of lines of code per second.
 
-```mermaid
-graph TD
-    A["Fast Compiler (<1s builds)"] --> B["Instant Unit Test Execution"]
-    B --> C["Continuous Local TDD Cycles"]
-    C --> D["Accelerated CI/CD Feedback"]
-    D --> E["Rapid Production Hotfix Deployment"]
-
-    class A diag-ingress;
-    class B,C diag-compute;
-    class D,E diag-success;
-```
+![A chain of four steps. go build finishes in under 1 s, so unit tests run on every save, the CI pipeline takes 15 seconds rather than 15 minutes, and a hotfix deploy ends an incident sooner.](/src/diagrams/go-was-never-bad/feedback-loop.excalidraw)
 
 When CI pipelines complete test and build suites in 15 seconds rather than 15 minutes, developer iteration cycles accelerate, and production incident remediation times drop dramatically.
 
