@@ -9,17 +9,7 @@ ISO 8583 is the international standard governing financial transaction card orig
 
 Every financial message begins with a 4-digit **Message Type Identifier (MTI)** (such as `0100` for an authorization request or `0200` for a financial presentment), followed immediately by one or more **bitmaps** that define the exact schema of data elements present in the payload.
 
-```mermaid
-graph LR
-    A["MTI (4 bytes e.g. 0100)"] --> B["Primary Bitmap (8 bytes / 16 hex)"]
-    B -->|"Bit 1 = 1"| C["Secondary Bitmap (Fields 65-128)"]
-    B -->|"Bit 1 = 0"| D["Data Elements (DE2, DE3, DE4, DE11...)"]
-    C --> D
-
-    class A diag-ingress;
-    class B,C diag-compute;
-    class D diag-storage;
-```
+![An ISO 8583 message from left to right: the 4-digit MTI such as 0100, the primary bitmap for fields 1 to 64, a secondary bitmap for fields 65 to 128 that is present only when bit 1 of the primary is set, then the data elements.](/src/diagrams/understanding-iso8583-bitmaps/message.excalidraw)
 
 ## How Bitmaps Work
 

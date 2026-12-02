@@ -15,19 +15,7 @@ $$
 
 Evaluating `0.1 + 0.2` in 64-bit IEEE-754 yields `0.300000000000000044408920985006...`, while `0.3` is stored as `0.299999999999999988897769753748...`. Direct equality `0.1 + 0.2 == 0.3` evaluates to `false`.
 
-```mermaid
-graph LR
-    A["0.1 + 0.2 (Binary Float64)"] --> B["0.300000000000000044..."]
-    C["0.3 (Binary Float64)"] --> D["0.299999999999999988..."]
-    B --> E{"== Comparison"}
-    D --> E
-    E --> F["false (Delta = 5.55e-17)"]
-
-    class A,C diag-ingress;
-    class B,D diag-storage;
-    class E diag-compute;
-    class F diag-error;
-```
+![A number line near 0.3. The sum 0.1 + 0.2 is stored as 0.300000000000000044 and the literal 0.3 as 0.299999999999999988, with the real 0.3 between them, nearer the lower one. The two stored values are 5.55e-17 apart, so 0.1 + 0.2 == 0.3 is false.](/src/diagrams/go-floating-point-tolerance-testing/neighbours.excalidraw)
 
 > [!warning]
 > Never use floating-point types (`float32` or `float64`) for currency or financial transactions. In financial systems, use integer cents, micros, or fixed-point decimal packages like `shopspring/decimal` to prevent cumulative rounding losses.

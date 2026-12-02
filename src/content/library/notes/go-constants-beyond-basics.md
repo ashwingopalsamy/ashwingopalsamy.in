@@ -21,19 +21,7 @@ var f float64 = x // allowed: 10 represents a valid float64
 var b byte = x    // allowed: 10 fits in uint8
 ```
 
-```mermaid
-graph TD
-    A["const x = 10\n(untyped integer)"] --> B["var i int = x"]
-    A --> C["var f float64 = x"]
-    A --> D["var b byte = x"]
-    B --> E["int (4 or 8 bytes)"]
-    C --> F["float64 (8 bytes)"]
-    D --> G["uint8 (1 byte)"]
-
-    class A diag-ingress;
-    class B,C,D diag-compute;
-    class E,F,G diag-storage;
-```
+![One untyped constant, const x = 10, assigned to three variables. It becomes an int of 4 or 8 bytes, a float64 of 8 bytes or a byte of 1 byte, because 10 fits each type exactly.](/src/diagrams/go-constants-beyond-basics/untyped.excalidraw)
 
 Untyped constants allow mixing numeric literals without explicit type conversions, provided the values are representable without precision loss:
 
@@ -81,18 +69,7 @@ const (
 )
 ```
 
-```mermaid
-graph LR
-    A["iota = 0\n(blank identifier _)"] --> B["Ignored (0)"]
-    C["iota = 1\n(KB)"] --> D["1 << 10 = 1,024 B"]
-    E["iota = 2\n(MB)"] --> F["1 << 20 = 1,048,576 B"]
-    G["iota = 3\n(GB)"] --> H["1 << 30 = 1,073,741,824 B"]
-
-    class A,B diag-slow;
-    class C,D diag-ingress;
-    class E,F diag-compute;
-    class G,H diag-storage;
-```
+![Each line of the const block gets the next iota value. Line 0 is the blank identifier and is skipped. KB, MB and GB get iota 1, 2 and 3, and the repeated shift by ten times iota gives 1,024, 1,048,576 and 1,073,741,824 bytes.](/src/diagrams/go-constants-beyond-basics/iota.excalidraw)
 
 ## Compile-Time Dead-Code Elimination
 

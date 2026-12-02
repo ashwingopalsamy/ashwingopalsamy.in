@@ -22,21 +22,7 @@ type Handler interface {
 }
 ```
 
-```mermaid
-graph TD
-    A["Application Code"] -->|"slog.InfoContext(ctx, ...)"| B["slog.Logger (Frontend)"]
-    B -->|"Filter via Enabled()"| C{"Level Enabled?"}
-    C -->|No| D["Drop immediately (Zero allocation)"]
-    C -->|Yes| E["slog.Handler (Backend)"]
-    E --> F["JSONHandler / TextHandler / Custom"]
-    F --> G["stdout / stderr / OpenTelemetry / Kafka"]
-
-    class A diag-ingress;
-    class B,E,F diag-compute;
-    class C diag-warning;
-    class D diag-slow;
-    class G diag-storage;
-```
+![A log call reaches slog.Logger, the frontend, which first asks the handler's Enabled method about the level. If it returns false, the record is dropped before anything is allocated. Otherwise it goes to slog.Handler, the backend, which can be the JSON handler, the text handler or a custom one.](/src/diagrams/slog-structured-logging/handler.excalidraw)
 
 Because third-party libraries and framework middlewares can accept a `*slog.Logger` or `slog.Handler`, your entire stack converges on a single logging pipeline without translation layers between competing logger interfaces.
 

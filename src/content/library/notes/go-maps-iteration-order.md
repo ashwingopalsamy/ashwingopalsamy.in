@@ -27,18 +27,7 @@ func mapiterinit(t *maptype, h *hmap, it *hiter) {
 }
 ```
 
-```mermaid
-sequenceDiagram
-    participant User as for k, v := range m
-    participant Runtime as runtime.mapiterinit
-    participant Buckets as Hash Buckets
-
-    User->>Runtime: Initialize iterator
-    Runtime->>Runtime: fastrandn() -> startBucket
-    Runtime->>Runtime: fastrandn() -> slotOffset
-    Runtime->>Buckets: Begin iteration from (startBucket, slotOffset)
-    Buckets-->>User: Keys yielded in randomized sequence
-```
+![Two range loops over the same map, drawn as rings of eight buckets. The first loop starts at bucket 5 and the second at bucket 2, and each walks once around the ring, so the same keys come out in a different order. mapiterinit picks a random start bucket and slot on every range.](/src/diagrams/go-maps-iteration-order/random-start.excalidraw)
 
 Because `fastrandn` produces a new starting point on every loop invocation, two consecutive `for ... range` loops over the exact same map in the same process can yield keys in completely different sequences.
 
@@ -52,18 +41,7 @@ This created a widespread failure mode: developers wrote unit tests that acciden
 
 The Go authors added deliberate iteration randomization so that code depending on map order fails immediately and visibly in local development rather than in production.
 
-```mermaid
-graph TD
-    A["Deterministic hash iteration (pre-Go 1.0)"] --> B["Tests accidentally rely on hash layout"]
-    B --> C["Silent breakages on map resize or architecture changes"]
-    D["Runtime randomization (mapiterinit fastrandn)"] --> E["Order dependencies break immediately in dev"]
-    E --> F["Resilient, deterministic application code"]
-
-    class A,B diag-warning;
-    class C diag-error;
-    class D,E diag-ingress;
-    class F diag-success;
-```
+![Two columns. Before Go 1.0, iteration followed the same order every run, tests came to rely on the hash layout, and they broke later, on a resize or another machine. Since Go 1.0, every loop starts at a random point, so order bugs show up at once and are fixed before production.](/src/diagrams/go-maps-iteration-order/fail-early.excalidraw)
 
 ## How to Iterate Deterministically
 

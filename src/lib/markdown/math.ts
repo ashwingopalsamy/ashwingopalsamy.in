@@ -8,9 +8,12 @@
  * when math ran at hast: Shiki treated `math-display` as an unknown language,
  * fell back to plaintext, and rebuilt the <pre> without the math-* classes).
  *
- * Output is `rawHtml` (the standard satteri escape hatch), swapped in place of
- * the node. KaTeX renders to HTML + MathML; we wrap it in a semantic container
- * and let `.prose .math-*` in prose.css handle overflow and alignment.
+ * KaTeX renders to HTML + MathML; we wrap it in a semantic container and let
+ * `.prose .math-*` in prose.css handle overflow and alignment. Display math
+ * returns `rawHtml`, which satteri re-parses as a Markdown document: the
+ * `<div>` comes back as an HTML block. Inline math must not: re-parsed alone,
+ * a `<span>` becomes a paragraph of its own, nested in the sentence's. So it
+ * returns an mdast `html` node, which stays inline where the math was.
  */
 import katex from "katex";
 
@@ -35,6 +38,6 @@ export const math = {
   },
   inlineMath(node: { value: string }) {
     const tex = (node.value ?? "").trim();
-    return { rawHtml: `<span class="math math-inline">${render(tex, false)}</span>` };
+    return { type: "html", value: `<span class="math math-inline">${render(tex, false)}</span>` };
   },
 };
