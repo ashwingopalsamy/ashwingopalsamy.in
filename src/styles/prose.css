@@ -112,6 +112,12 @@
 @media (pointer: coarse) {
   .prose .h-anchor { opacity: 0.55; }
 }
+/* Phones: the anchor would sit in the 20px gutter against the frame, off
+   the one left edge every other line keeps. The heading keeps its id, so
+   a deep link still lands on it. */
+@media (max-width: 38rem) {
+  .prose .h-anchor { display: none; }
+}
 
 /* ------------------------------------------------------------------ */
 /*  paragraphs, emphasis, links                                         */
