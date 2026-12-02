@@ -170,9 +170,11 @@ const profiles = (["github", "linkedin", "x", "scholar", "researchgate"] as cons
     color: var(--ink);
   }
 
+  /* the address and security.txt follow the paragraph's face and size,
+     without mono's 1px drop */
   .mono {
-    font-family: "JetBrains Mono", "JetBrains Mono Fallback", ui-monospace, monospace;
-    font-size: 0.9em;
+    top: 0;
+    font-variant-numeric: tabular-nums;
   }
 
   @media (hover: hover) and (pointer: fine) {

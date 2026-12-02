@@ -109,6 +109,15 @@ const ogImage = ogPath("privacy");
     color: var(--ink);
   }
 
+  /* the address follows the paragraph's face and size, without mono's
+     1px drop; the header above stays mono */
+  a.mono {
+    top: 0;
+    font-family: inherit;
+    font-size: inherit;
+    font-variant-numeric: tabular-nums;
+  }
+
   @media (hover: hover) and (pointer: fine) {
     .privacy-p:hover {
       color: color-mix(in oklch, var(--ink) 80%, var(--muted));

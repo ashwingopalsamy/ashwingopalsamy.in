@@ -68,7 +68,6 @@ const hasIncidentFigures = body.includes("](/blog/emudhra/");
 /** Posts that embed the /blog/abliterated/ figures load their open figure styles. */
 const hasPostFigures = body.includes("](/blog/abliterated/");
 
-const writingsHref = "/library/?view=notes";
 const pagerItem = (n?: { id: string; title: string } | null) =>
   n ? { href: slashPath(`/blog/${n.id}`), title: n.title } : null;
 
@@ -164,13 +163,6 @@ const jsonLd = [
 
         <footer class="note-foot">
           <div class="note-bar">
-            <a class="ui-cap ui-cap--quiet ui-cap--32 ui-cap--lead ui-cap--hang note-back" href={writingsHref}>
-              <span class="ui-arw ui-arw--back">
-                <Icon name="arrow-left" size={14} strokeWidth={2} />
-                <Icon name="arrow-left" size={14} strokeWidth={2} />
-              </span>
-              <span class="ui-cap__label">All writings</span>
-            </a>
             {entry.data.tags && entry.data.tags.length > 0 && (
               <div class="note-bar-tags"><RowTags tags={entry.data.tags} linked={linkedTags} /></div>
             )}
@@ -315,9 +307,10 @@ const jsonLd = [
     font-weight: var(--font-bold);
   }
 
+  /* the body face, without mono's 1px drop */
   .note-date {
+    top: 0;
     color: var(--muted);
-    font-family: "JetBrains Mono", "JetBrains Mono Fallback", ui-monospace, monospace;
     font-size: var(--text-ui-sm);
     font-variant-numeric: tabular-nums;
   }
@@ -329,9 +322,8 @@ const jsonLd = [
     margin-top: clamp(3.5rem, 8vw, 5.5rem);
   }
 
-  /* End of note: back to the list on the left, the note's own controls on
-     the right. On a phone the chips drop to a row of their own so back and
-     copy keep the first. */
+  /* End of note: the note's own controls, on the right. On a phone the
+     chips drop to a row of their own so copy keeps the first. */
   .note-bar {
     display: flex;
     flex-wrap: wrap;
@@ -367,8 +359,10 @@ const jsonLd = [
     }
   }
 
+  /* No previous / next cards under a note. The links stay, unseen, for
+     the [ and ] keys and the edge swipe (prose.ts, page-flow.ts). */
   .note-foot :global(.ui-pager) {
-    margin-block-start: var(--step-2);
+    display: none;
   }
 
   .note-related {

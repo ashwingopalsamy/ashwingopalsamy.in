@@ -77,6 +77,11 @@ const tail = cut > 0 ? item.title.slice(cut + 1) : item.title;
     white-space: nowrap;
   }
 
+  /* no status pills on rows */
+  .library-row-tail :global(.ui-badge) {
+    display: none;
+  }
+
   /* a long hostname or author yields to the title rather than crushing it */
   .library-row-meta {
     max-inline-size: clamp(calc(var(--step) * 28), 28vw, calc(var(--step) * 60));

@@ -171,12 +171,12 @@ const hasCoordinates = place?.lat !== undefined && place?.lon !== undefined;
 
   .photo-exif__cell dd {
     position: relative;
-    top: var(--mono-optical-shift);
+    top: 0;
     margin: 0;
     overflow: hidden;
     color: var(--muted);
-    font-family: "JetBrains Mono", "JetBrains Mono Fallback", ui-monospace, monospace;
     font-size: var(--text-xs);
+    font-variant-numeric: tabular-nums;
     white-space: nowrap;
     text-overflow: ellipsis;
   }
@@ -200,8 +200,7 @@ const hasCoordinates = place?.lat !== undefined && place?.lon !== undefined;
 
   .photo-place__coords {
     position: relative;
-    top: var(--mono-optical-shift);
-    font-family: "JetBrains Mono", "JetBrains Mono Fallback", ui-monospace, monospace;
+    top: 0;
     font-size: var(--text-xs);
   }
 

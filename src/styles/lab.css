@@ -86,114 +86,6 @@
    a scoped one-class rule; deeper page selectors are restated in full. */
 
 /* ------------------------------------------------------------------ */
-/*  sans: mono only for the clock and for code                         */
-/* ------------------------------------------------------------------ */
-
-/* inherit, not a family name: these follow whatever the body is set in.
-   Mono's optical corrections (a smaller size, a 1px drop) go with it. */
-:root[data-lab~="sans"] :is(
-  .ui-count,
-  .ui-badge--mono:not(code, .design-guide *, .carbon-specimen *),
-  .note-date,
-  .detail-meta-left :is(time, .detail-date),
-  .cafe-card__count,
-  .person-card__met,
-  .photo-exposure,
-  .photo-exif .photo-exif__cell dd,
-  .photo-place__coords,
-  .someday-tally__since,
-  .wish__when,
-  .pv-count,
-  .pv-caption__exposure,
-  .contact-section a.mono,
-  .privacy-section a.mono
-) {
-  font-family: inherit;
-  font-variant-numeric: tabular-nums;
-}
-
-:root[data-lab~="sans"] :is(
-  .ui-badge--mono:not(code, .design-guide *, .carbon-specimen *),
-  .cafe-card__count,
-  .person-card__met,
-  .photo-exposure,
-  .photo-exif .photo-exif__cell dd,
-  .photo-place__coords,
-  .someday-tally__since,
-  .wish__when,
-  .pv-count,
-  .pv-caption__exposure
-) {
-  font-size: var(--text-xs);
-}
-
-:root[data-lab~="sans"] :is(.contact-section a.mono, .privacy-section a.mono) {
-  font-size: inherit;
-}
-
-:root[data-lab~="sans"] :is(
-  .note-date,
-  .contact-section a.mono,
-  .privacy-section a.mono,
-  .cafe-card__count,
-  .person-card__met,
-  .photo-exposure__values,
-  .photo-exif .photo-exif__cell dd,
-  .photo-place__coords,
-  .someday-tally__since,
-  .wish__when,
-  .pv-caption__exposure
-) {
-  top: 0;
-}
-
-/* ------------------------------------------------------------------ */
-/*  quiet: less metadata                                               */
-/* ------------------------------------------------------------------ */
-
-/* Clipped, not removed: a segment's count is part of its tab's name
-   ("All 56"), and the cafe count is read with its hidden "visits". */
-:root[data-lab~="quiet"] :is(.ui-count, .cafe-card__count) {
-  --lab-clip: 1px;
-  position: absolute;
-  inline-size: var(--lab-clip);
-  block-size: var(--lab-clip);
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
-/* status badges, by container: the developers, colophon, design, cafe and
-   photo badges are facts, not states, and stay. Of the arrows only the
-   internal ones repeat; an external arrow says where a link goes, and
-   stays (DESIGN.md: internal and external look different). */
-:root[data-lab~="quiet"] :is(
-  .library-row-tail .ui-badge,
-  .endpoint-catalog-list .ui-row__title > .ui-badge,
-  .tag-meta-bar,
-  .wish__meta,
-  .tag-count,
-  .photo-index [data-engine-filter],
-  .library-all,
-  .note-back,
-  .ui-tile__corner,
-  .wish__go
-),
-:root[data-lab~="quiet"] .column-body:not(.home) :is(.ui-row time.ui-row__meta, .ui-row__glyph:not(.ui-row__glyph--ext)) {
-  display: none;
-}
-
-/* the photos sort keeps its place at the end of the bar */
-:root[data-lab~="quiet"] .photo-index .engine-bar .engine-sort {
-  margin-inline-start: auto;
-}
-
-/* someday: the meta and arrow columns go with their content */
-:root[data-lab~="quiet"] .someday-list .wish__row {
-  grid-template-columns: auto minmax(0, 1fr);
-}
-
-/* ------------------------------------------------------------------ */
 /*  surfaces: one card recipe                                          */
 /* ------------------------------------------------------------------ */
 
@@ -248,14 +140,6 @@
 
 :root[data-lab~="surfaces"] .code-card {
   border-radius: var(--tile-r);
-}
-
-/* ------------------------------------------------------------------ */
-/*  pager: no previous / next under a post                             */
-/* ------------------------------------------------------------------ */
-
-:root[data-lab~="pager"] .ui-pager {
-  display: none;
 }
 
 /* ------------------------------------------------------------------ */

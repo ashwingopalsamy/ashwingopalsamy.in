@@ -278,7 +278,7 @@
    :root: the blurred overlays read the root tokens, and an opaque sheen
    would blank their top. Keyed on data-theme, so light without JS keeps
    the flat glass above. */
-:root[data-theme="light"] :is(.ui-cap--glass, .ui-seg, .ui-dock, .ui-card, .ui-pager__card, .ui-tile, .ui-tile__go) {
+:root[data-theme="light"] :is(.ui-cap--glass, .ui-seg, .ui-dock, .ui-card, .ui-pager__card, .ui-tile) {
   --glass-fill: color-mix(in oklch, var(--ink) 1.5%, var(--canvas));
   --glass-sheen: linear-gradient(180deg, var(--canvas), transparent 58%);
   --glass-rim: linear-gradient(
