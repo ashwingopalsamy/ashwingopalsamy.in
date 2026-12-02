@@ -43,21 +43,7 @@ The allowed categories are:
 - `Lm`: Modifier Letter
 - `Lo`: Other Letter (e.g. Chinese `消`, Tamil base consonant `எ`)
 
-```mermaid
-graph TD
-    A["Go Lexer Tokenizer"] --> B{"Character Category"}
-    B -->|"Lu, Ll, Lt, Lm, Lo"| C["Valid Identifier Token"]
-    B -->|"Mn, Mc, Me (Combining Marks)"| D["Lexer Error: Invalid Character"]
-    
-    C1["Chinese 消息 (Lo)"] --> C
-    C2["Tamil base consonant எ (Lo)"] --> C
-    C3["Tamil Virama / Pulli ் (Mn / Mc)"] --> D
-
-    class A diag-ingress;
-    class B diag-compute;
-    class C,C1,C2 diag-success;
-    class D,C3 diag-error;
-```
+![Two identifiers read one code point at a time. 消息 is two letters of category Lo, so it compiles. எண்ணிக்கை starts with two Lo letters, எ and ண, then reaches the virama ், a combining mark of category Mn, and fails as an invalid character. Letters in Lu, Ll, Lt, Lm and Lo pass; marks in Mn, Mc and Me do not.](/src/diagrams/go-utf8-identifier-limitation/categories.excalidraw)
 
 ## Why Abugida Scripts Fail in Go
 

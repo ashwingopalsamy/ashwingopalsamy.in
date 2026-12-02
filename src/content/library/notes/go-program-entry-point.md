@@ -11,23 +11,7 @@ Before the first line of your `main.main()` function executes, the Go runtime pe
 
 When an operating system loads a compiled Go ELF or Mach-O binary, execution starts at the architecture-specific assembly entry point:
 
-```mermaid
-sequenceDiagram
-    participant OS as Operating System Loader
-    participant ASM as _rt0_amd64 / _rt0_arm64
-    participant RT as runtime.rt0_go / schedinit
-    participant MainG as Main Goroutine (runtime.main)
-    participant User as main.main()
-
-    OS->>ASM: Transfer control to binary entry point
-    ASM->>RT: Setup g0 stack & m0 (main OS thread)
-    RT->>RT: runtime.schedinit (Memory, GC, GOMAXPROCS)
-    RT->>MainG: runtime.newproc -> Spawns Main Goroutine
-    RT->>RT: runtime.mstart (Enter scheduler loop)
-    MainG->>MainG: runtime.gcenable & Start sysmon thread
-    MainG->>MainG: Execute package inittask graph in dependency order
-    MainG->>User: Invoke main.main()
-```
+![The OS loader jumps to the assembly entry point, which runs runtime.rt0_go and runtime.schedinit on thread m0 and the g0 stack. newproc and mstart then start the main goroutine, which runs runtime.main, then package init, and finally main.main.](/src/diagrams/go-program-entry-point/bootstrap.excalidraw)
 
 ### Stage 1: CPU Detection and Machine Initialization (`runtime.rt0_go`)
 The assembly bootstrap reads `argc` and `argv`, sets up the thread-local storage (`TLS`), determines hardware feature flags (such as AES-NI, AVX-512, or ARM NEON), and links the bootstrap OS thread (`m0`) with the system execution stack (`g0`).
@@ -46,23 +30,7 @@ Once the scheduler starts via `runtime.mstart`, the runtime spawns the first off
 
 Go initializes packages strictly in **topological dependency order** (leaf dependencies first). Circular imports are rejected at compile time.
 
-```mermaid
-graph TD
-    main["main package\n(Initialized last)"]
-    Auth["auth package"]
-    DB["database package"]
-    Config["config package\n(Leaf: Initialized first)"]
-
-    main --> Auth
-    main --> DB
-    Auth --> DB
-    DB --> Config
-    Auth --> Config
-
-    class main diag-ingress;
-    class Auth,DB diag-compute;
-    class Config diag-success;
-```
+![main imports auth and database, auth imports database and config, and database imports config. Initialization runs the other way, leaf first: config 1st, database 2nd, auth 3rd and main 4th.](/src/diagrams/go-program-entry-point/init-order.excalidraw)
 
 1. **Variables before `init()`**: Within a package, package-level variables are initialized first (evaluating expressions and dependencies).
 2. **Lexical order across files**: If a package spans multiple source files, files are processed in **lexical (alphabetical) base name order** as presented to the compiler.
@@ -72,20 +40,7 @@ graph TD
 
 The way a Go application terminates determines whether runtime cleanup occurs:
 
-```mermaid
-graph TD
-    A["main.main() returns"] --> B["runtime.exit(0)"]
-    B --> C["Defers in main run"]
-    
-    D["os.Exit(1) called"] --> E["Direct syscall: sys_exit"]
-    E --> F["No defers execute"]
-    E --> G["Buffered file writes lost"]
-
-    class A diag-ingress;
-    class B,C diag-success;
-    class D diag-warning;
-    class E,F,G diag-error;
-```
+![When main returns, its deferred calls run and then the process exits with status 0. When os.Exit(1) is called, the process exits at once, so deferred calls never run and buffered output is never flushed.](/src/diagrams/go-program-entry-point/exit.excalidraw)
 
 ```go
 package main

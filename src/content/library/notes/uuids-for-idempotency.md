@@ -9,20 +9,7 @@ In payment processing, executing the same transaction twice is worse than droppi
 
 Because network transport over WAN is inherently unreliable (the two-generals problem), client retries are inevitable. Idempotency guarantees that retrying an authorization request $N$ times produces the exact same side effects and response as executing it once.
 
-```mermaid
-sequenceDiagram
-    participant Client
-    participant Ingress as Ingress API
-    participant Ledger as Transaction Ledger
-
-    Client->>Ingress: POST /v1/charges (Idempotency-Key: k_9912)
-    Ingress->>Ledger: Debit $50.00
-    Ledger-->>Ingress: 200 OK (Charged)
-    Note over Ingress,Client: Network drops TCP connection before ACK
-    Client->>Ingress: RETRY: POST /v1/charges (Idempotency-Key: k_9912)
-    Ingress->>Ingress: Detect seen key & replay cached 200 OK
-    Ingress-->>Client: 200 OK (Charged) (Zero double debit)
-```
+![A client sends a charge with idempotency key k_9912 and the API debits the ledger once. The response is dropped on the way back, so the client retries with the same key; the API has seen the key and replays the saved 200 without a second debit.](/src/diagrams/uuids-for-idempotency/retry.excalidraw)
 
 ## Why UUIDv7 Over UUIDv4 for Idempotency Keys
 
@@ -61,16 +48,7 @@ A common failure in naive idempotency implementations occurs when a client times
 
 If the second request checks the database and sees no completed record, both requests execute concurrently, causing a race condition and a double debit.
 
-```mermaid
-stateDiagram-v2
-    [*] --> InProgress: First Request (Acquire Lease)
-    InProgress --> Completed: Execution Success (Store Response)
-    InProgress --> Failed: Execution Error (Release Lease)
-    
-    InProgress --> Conflict: Concurrent Retry Arrives (409 Conflict / Wait)
-    Completed --> Replay: Retry Arrives (Return Cached 200 OK)
-    Failed --> InProgress: Retry Allowed
-```
+![The idempotency record's states. The first request takes a lease and the record is IN_PROGRESS, where a concurrent retry gets 409. Success moves it to COMPLETED, where retries replay the saved 200. An error moves it to FAILED, and a retry starts it over.](/src/diagrams/uuids-for-idempotency/lease.excalidraw)
 
 To solve this, the idempotency layer must implement a three-phase state machine:
 

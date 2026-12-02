@@ -9,26 +9,7 @@ The highest-leverage habit for accelerating code review turnaround is conducting
 
 In software teams, code reviews are asynchronous. Every review round-trip introduces context switching overhead and delays deployment by hours or days.
 
-```mermaid
-sequenceDiagram
-    participant Author
-    participant Reviewer
-
-    Note over Author,Reviewer: Path A: Unreviewed PR (High Review Jitter)
-    Author->>Reviewer: Request Review
-    Reviewer->>Author: 10 comments on formatting, typos, and forgotten debug logs
-    Author->>Author: Push fixes
-    Reviewer->>Author: 4 comments on missed edge cases
-    Author->>Author: Push fixes
-    Note over Author,Reviewer: 3+ round trips over 48 hours
-
-    Note over Author,Reviewer: Path B: Self-Reviewed PR (High-Signal Velocity)
-    Author->>Author: Line-by-line self-review & preemptive annotations
-    Author->>Reviewer: Request Review on clean, annotated PR
-    Reviewer->>Author: 1 architectural confirmation comment
-    Author->>Author: Merge to main
-    Note over Author,Reviewer: 1 round trip in 2 hours
-```
+![Messages between author and reviewer for the same PR. Without self-review: a review request, 10 comments on typos and debug logs, fixes, 4 comments on edge cases, fixes, then approval, three round trips over 48 hours. Self-reviewed first: the author reviews and annotates the diff, requests review, and gets approval with one design note, one round trip in 2 hours.](/src/diagrams/review-your-own-pr-first/round-trips.excalidraw)
 
 ## The Five-Step Self-Review Workflow
 

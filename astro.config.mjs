@@ -50,7 +50,8 @@ export default defineConfig({
   prefetch: false,
   markdown: {
     // Satteri (Astro 7's Rust markdown engine) extended with the notes-engine
-    // plugins: mermaid at mdast, KaTeX + callouts + anchors at hast. See
+    // plugins: mermaid and Excalidraw scenes at mdast, KaTeX + callouts +
+    // anchors at hast. See
     // src/lib/markdown/index.js for the ordering rationale.
     processor: markdownProcessor,
     shikiConfig: {

@@ -13,60 +13,15 @@ LiteLLM is a Python library that works like a universal remote for AI APIs. 95 m
 
 ## The Attack Chain
 
-```mermaid
-sequenceDiagram
-    participant A as Attacker (TeamPCP)
-    participant T as Trivy GitHub Repo
-    participant CI as LiteLLM CI (GitHub Actions)
-    participant P as PyPI Registry
+![A timeline. March 1: a pwn request on Trivy makes its CI leak an access token. March 24: LiteLLM CI pulls trivy-action@latest, a moving tag rather than a pinned SHA; the poisoned action leaks the PyPI token to the attacker, and litellm 1.82.7 and 1.82.8 are published.](/src/diagrams/litellm-supply-chain-attack/timeline.excalidraw)
 
-    Note over A,T: March 1 - Initial Compromise
-    A->>T: Submit malicious PR (Pwn Request)
-    T-->>A: CI leaks personal access token
-    Note over CI,P: March 24 - Package Takeover
-    CI->>T: Pull trivy-action@latest (not pinned to SHA)
-    T-->>CI: Serve compromised action
-    CI-->>A: Leak PyPI publisher token
-    A->>P: Publish litellm v1.82.7 (inline payload)
-    A->>P: Publish litellm v1.82.8 (.pth persistence)
-```
-
-```mermaid
-graph LR
-    A["Trivy Repo\n(compromised)"] --> B["GitHub Bot Army"]
-    B --> C["PyPI Account Takeover"]
-    C --> D["LiteLLM v1.82.7 / v1.82.8"]
-    D --> E[".pth Backdoor"]
-    E --> F["Credential Harvest"]
-    F --> G["Exfil Server (ICP Canister)"]
-
-    class A,D,E diag-compromised;
-    class B,C diag-warning;
-    class F diag-slow;
-    class G diag-error;
-```
+![The chain, top to bottom: LiteLLM CI pulls trivy-action as @latest, the stolen publish token puts litellm 1.82.7 and 1.82.8 on PyPI, a pip install, even a transitive one, brings it to your machine, and your machine sends your credentials to an ICP canister.](/src/diagrams/litellm-supply-chain-attack/chain.excalidraw)
 
 ## What the Malware Does
 
 The payload was triple-nested: a base64 blob decodes to an orchestrator script, which decodes a second base64 blob containing the harvester.
 
-```mermaid
-graph TD
-    ROOT[".pth Backdoor"]
-    ROOT --> ENV["ENV Variables"]
-    ROOT --> AWS["~/.aws/credentials"]
-    ROOT --> DOTENV[".env Files"]
-    ROOT --> PROC["/proc/self/environ"]
-    ROOT --> EXFIL["Outbound HTTP Exfil to ICP canister"]
-    ENV --> EXFIL
-    AWS --> EXFIL
-    DOTENV --> EXFIL
-    PROC --> EXFIL
-
-    class ROOT diag-compromised;
-    class ENV,AWS,DOTENV,PROC diag-warning;
-    class EXFIL diag-error;
-```
+![The harvester reads four places, environment variables, ~/.aws/credentials, .env files and /proc/self/environ, and sends everything it finds to an ICP canister over outbound HTTP.](/src/diagrams/litellm-supply-chain-attack/harvest.excalidraw)
 
 Two versions were published:
 - v1.82.7: injected payload at line 128 of `litellm/proxy/proxy_server.py`

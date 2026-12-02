@@ -15,26 +15,7 @@ Every goroutine maintains its own contiguous stack that grows and shrinks dynami
 
 The shared heap, managed by the Go runtime allocator (based on TCMalloc thread-caching) and concurrent tri-color mark-sweep garbage collector, requires synchronization, pointer tracking, and periodic GC scanning pauses.
 
-```mermaid
-graph TD
-    subgraph "Goroutine Stack (Fast, Zero GC Overhead)"
-        S1["Local primitive variables"]
-        S2["Small non-escaping structs"]
-        S3["Function call frames"]
-    end
-    subgraph "Shared Heap (GC Managed)"
-        H1["Variables escaping function scope"]
-        H2["Values referenced through dynamic interfaces"]
-        H3["Data surviving frame lifetime in closures"]
-    end
-    EA{{"Escape Analysis (Compile-Time)"}}
-    EA -- "Lifetime within stack frame" --> S1
-    EA -- "Lifetime outlives stack frame" --> H1
-
-    class S1,S2,S3 diag-success;
-    class H1,H2,H3 diag-warning;
-    class EA diag-compute;
-```
+![Escape analysis runs at compile time and sends each value one of two ways. A value that dies with its stack frame goes on the stack and is freed by moving the stack pointer. A value that outlives its frame goes on the heap and is freed by the garbage collector.](/src/diagrams/go-pointers-and-memory-management/stack-vs-heap.excalidraw)
 
 ## Value Semantics vs Pointer Overhead
 
@@ -73,23 +54,7 @@ Passing pointers to small structs introduces pointer indirection (cache misses) 
 
 Escape analysis is a compile-time optimization pass that determines whether an allocation can be safely placed on the stack or must escape to the heap:
 
-```mermaid
-flowchart TD
-    A["Variable declared"] --> B{"Pointer returned\nfrom function?"}
-    B -->|Yes| HEAP["Allocate on Heap"]
-    B -->|No| C{"Captured by surviving\nclosure?"}
-    C -->|Yes| HEAP
-    C -->|No| D{"Passed to interface\n(non-devirtualized)?"}
-    D -->|Yes| HEAP
-    D -->|No| E{"Size unknown or\nexceeds stack limit?"}
-    E -->|Yes| HEAP
-    E -->|No| STACK["Allocate on Stack"]
-
-    class A diag-ingress;
-    class B,C,D,E diag-compute;
-    class HEAP diag-warning;
-    class STACK diag-success;
-```
+![Four checks run in turn on each variable: is its address returned, is it captured by a surviving closure, is it boxed in an interface, is its size unknown or too large. Any yes sends it to the heap. Only a variable that answers no to all four stays on the stack.](/src/diagrams/go-pointers-and-memory-management/escape-checks.excalidraw)
 
 Inspect escape analysis decisions on any Go package with compiler flags:
 

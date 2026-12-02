@@ -1,5 +1,6 @@
 import { defineCollection, z } from "astro:content";
 import { file, glob } from "astro/loaders";
+import { withScenes } from "./lib/markdown/scenes";
 
 const rating = z.enum(["up", "mixed", "down"]);
 const slug = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
@@ -43,7 +44,7 @@ const watch = defineCollection({
 });
 
 const notes = defineCollection({
-  loader: glob({ pattern: "**/*.md", base: "./src/content/library/notes" }),
+  loader: withScenes(glob({ pattern: "**/*.md", base: "./src/content/library/notes" })),
   schema: z.object({
     title: z.string(),
     date: z.coerce.date(),
@@ -82,7 +83,7 @@ const articles = defineCollection({
 });
 
 const craft = defineCollection({
-  loader: glob({ pattern: "**/*.md", base: "./src/content/craft" }),
+  loader: withScenes(glob({ pattern: "**/*.md", base: "./src/content/craft" })),
   schema: z.object({
     title: z.string(),
     slug: z.string(),

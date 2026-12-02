@@ -19,17 +19,7 @@ return fmt.Errorf("fetching account %s: %w", accountID, err)
 return fmt.Errorf("fetching account %s: %v", accountID, err)
 ```
 
-```mermaid
-graph TD
-    A["Caller receives err"] --> B{"errors.Is(err, sql.ErrNoRows)"}
-    B -->|"Wrapped via %w"| C["Traverse chain: Returns true"]
-    B -->|"Formatted via %v"| D["Chain severed: Returns false"]
-
-    class A diag-ingress;
-    class B diag-compute;
-    class C diag-success;
-    class D diag-error;
-```
+![Two errors side by side. Wrapped with %w, the outer error keeps a link that Unwrap follows to sql.ErrNoRows, so errors.Is reports true. Formatted with %v, the sentinel survives only as text, so errors.Is reports false.](/src/diagrams/go-error-wrapping/wrap-vs-format.excalidraw)
 
 > [!important]
 > `%w` makes the underlying error part of your package's **public contract**. If you wrap an internal database driver error (like `pgx.ErrNoRows` or `sql.ErrConnDone`) with `%w`, callers can bind their logic directly to that internal dependency. If you ever change the storage driver, you break downstream callers. Use `%v` at API boundaries to conceal private implementation details.
@@ -109,22 +99,7 @@ func validateTransaction(tx Transaction) error {
 
 When multiple errors are joined, the container implements `Unwrap() []error`. Both `errors.Is` and `errors.As` perform a depth-first search across all branches of the error tree:
 
-```mermaid
-graph TD
-    ROOT["errors.Join(ErrA, ErrB)"]
-    ROOT --> B1["Branch 1: ErrA\n(amount must be positive)"]
-    ROOT --> B2["Branch 2: ErrB\n(currency is required)"]
-    
-    IS{"errors.Is(ROOT, ErrB)"}
-    IS -.->|"Traverse Branch 1"| B1
-    IS -.->|"Traverse Branch 2"| B2
-    B2 --> MATCH["Match found: true"]
-
-    class ROOT diag-ingress;
-    class B1,B2 diag-compute;
-    class IS diag-warning;
-    class MATCH diag-success;
-```
+![errors.Join holds ErrAmount and ErrCurrency as two branches. errors.Is(err, ErrCurrency) checks the first branch, finds no match, then matches the second.](/src/diagrams/go-error-wrapping/join-tree.excalidraw)
 
 ## Context Formatting Guidelines
 

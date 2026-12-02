@@ -21,22 +21,7 @@ $$
 
 In a 4-node cluster expanding to 5 nodes, **80% of all cached keys instantly remap**. Under production load, this mass invalidation triggers a severe cache stampede that overwhelms backend databases.
 
-```mermaid
-graph LR
-    subgraph "Modular Hashing (N=4 to N=5)"
-        M1["hash(k) % 4"] --> M2["hash(k) % 5"]
-        M2 --> M3["80% Keys Remapped (Stampede)"]
-    end
-    subgraph "Consistent Hashing (Ring)"
-        C1["Node Joins Ring"] --> C2["Absorbs only its neighbor segment"]
-        C2 --> C3["Only 1/N (20%) Keys Remapped"]
-    end
-
-    class M1,M2 diag-warning;
-    class M3 diag-error;
-    class C1,C2 diag-ingress;
-    class C3 diag-success;
-```
+![Ten cached keys as a fifth node joins four. With hash(k) % N, 8 of the 10 keys move to a different node, a stampede. On a hash ring only 2 adjacent keys move, both taken from one neighbor.](/src/diagrams/consistent-hashing-distributed-caches/remap.excalidraw)
 
 ## The Consistent Hash Ring
 
@@ -49,18 +34,7 @@ Consistent hashing (introduced by Karger et al.) solves this by mapping both **c
 
 When a node joins or leaves, only the keys in the immediate adjacent range are moved. On average, only $K/N$ keys are migrated (where $K$ is the total key count and $N$ is the number of nodes).
 
-```mermaid
-graph TD
-    A["Hash Space: [0, 2^32 - 1]"] --> B["Node 1 (Hash: 0x1000)"]
-    A --> C["Node 2 (Hash: 0x8000)"]
-    A --> D["Node 3 (Hash: 0xE000)"]
-    
-    KEY["Key 'user:1024' (Hash: 0x4500)"] -->|"Walk Clockwise"| C
-
-    class A diag-compute;
-    class B,C,D diag-storage;
-    class KEY diag-ingress;
-```
+![A hash ring with three nodes. The key user:1024 sits between node 1 and node 2 and walks clockwise to node 2, which owns it. A key just before 0 walks clockwise past 0 and wraps around to node 1.](/src/diagrams/consistent-hashing-distributed-caches/ring.excalidraw)
 
 ## Virtual Nodes (Vnodes)
 
@@ -71,29 +45,7 @@ To achieve uniform distribution, each physical node is replicated as $V$ **virtu
 - With $V = 10$, standard deviation of load across nodes is $\sim 30\%$.
 - With $V = 150$, standard deviation of load drops below $4\%$.
 
-```mermaid
-graph TD
-    subgraph "Physical Node: Server-A"
-        A1["Server-A#0 (0x0F12)"]
-        A2["Server-A#1 (0x67A1)"]
-        A3["Server-A#2 (0xC450)"]
-    end
-    subgraph "Physical Node: Server-B"
-        B1["Server-B#0 (0x3340)"]
-        B2["Server-B#1 (0x8A10)"]
-        B3["Server-B#2 (0xE880)"]
-    end
-    A1 --> RING["Distributed Interleaved Ring"]
-    A2 --> RING
-    A3 --> RING
-    B1 --> RING
-    B2 --> RING
-    B3 --> RING
-
-    class A1,A2,A3 diag-ingress;
-    class B1,B2,B3 diag-storage;
-    class RING diag-success;
-```
+![Two rings colored by which server owns each arc. With one point per server, server A owns three quarters of the ring. With three points per server, A and B alternate around the ring and A owns about half, split into three small arcs.](/src/diagrams/consistent-hashing-distributed-caches/vnodes.excalidraw)
 
 ## Go Implementation with Binary Search
 

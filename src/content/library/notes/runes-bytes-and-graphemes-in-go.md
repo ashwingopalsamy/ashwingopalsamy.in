@@ -9,27 +9,7 @@ Text processing in Go operates across three distinct layers of abstraction: **by
 
 Treating code points or bytes as visible characters corrupts non-Latin scripts (like Tamil, Hindi, or Arabic) and multi-code-point emoji sequences.
 
-```mermaid
-graph TD
-    G["Grapheme Cluster (User-Perceived Character)"]
-    R1["Rune 1 (Base Code Point)"]
-    R2["Rune 2 (Zero-Width Joiner / Modifier)"]
-    R3["Rune 3 (Combining Mark)"]
-    B1["UTF-8 Bytes (1-4 B)"]
-    B2["UTF-8 Bytes (1-4 B)"]
-    B3["UTF-8 Bytes (1-4 B)"]
-
-    G --> R1
-    G --> R2
-    G --> R3
-    R1 --> B1
-    R2 --> B2
-    R3 --> B3
-
-    class G diag-ingress;
-    class R1,R2,R3 diag-compute;
-    class B1,B2,B3 diag-storage;
-```
+![The Tamil character க் in three layers. It is 1 grapheme, made of 2 runes, U+0B95 ka and U+0BCD pulli, stored as 6 UTF-8 bytes: E0 AE 95 for the first rune and E0 AF 8D for the second.](/src/diagrams/runes-bytes-and-graphemes-in-go/layers.excalidraw)
 
 ## 1. Bytes: UTF-8 Storage Layer
 
@@ -82,21 +62,7 @@ fmt.Println(utf8.RuneCountInString(emoji)) // 7 runes (Man + ZWJ + Woman + ZWJ +
 
 If you slice this emoji by rune or reverse it with a naive rune loop, the family breaks apart into four separate individuals separated by invisible joiners.
 
-```mermaid
-graph LR
-    T["வணக்கம் (Tamil)"] -->|"len"| B1["21 Bytes"]
-    T -->|"utf8.RuneCount"| R1["7 Runes"]
-    T -->|"uniseg"| G1["5 Graphemes (வ, ண, க், க, ம்)"]
-
-    E["👨‍👩‍👧‍👦 (Family Emoji)"] -->|"len"| B2["25 Bytes"]
-    E -->|"utf8.RuneCount"| R2["7 Runes"]
-    E -->|"uniseg"| G2["1 Grapheme"]
-
-    class T,E diag-ingress;
-    class B1,B2 diag-storage;
-    class R1,R2 diag-compute;
-    class G1,G2 diag-success;
-```
+![Bars comparing two strings. The Tamil word வணக்கம் is 21 bytes, 7 runes and 5 graphemes. The family emoji is 25 bytes, 7 runes and 1 grapheme: the same rune count, very different numbers of visible characters.](/src/diagrams/runes-bytes-and-graphemes-in-go/counts.excalidraw)
 
 ## Proper Grapheme Iteration with `uniseg`
 

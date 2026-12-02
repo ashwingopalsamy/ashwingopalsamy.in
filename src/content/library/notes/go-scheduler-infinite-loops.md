@@ -13,30 +13,7 @@ The Go runtime multiplexes $M$ goroutines over $N$ operating system threads usin
 
 Each P owns a local run queue (capacity 256 Gs), while the runtime maintains a shared global run queue.
 
-```mermaid
-graph TD
-    subgraph "Global Run Queue"
-        GQ["G5, G6, G7 ..."]
-    end
-    subgraph "Processor P0"
-        LQ0["Local Queue (256 Gs):\nG1, G2"]
-        LQ0 --> M0["OS Thread M0"]
-        M0 --> CPU0["CPU Core 0"]
-    end
-    subgraph "Processor P1"
-        LQ1["Local Queue:\nG3, G4"]
-        LQ1 --> M1["OS Thread M1"]
-        M1 --> CPU1["CPU Core 1"]
-    end
-    GQ -.->|"Schedule"| LQ0
-    GQ -.->|"Schedule"| LQ1
-    LQ0 -.->|"Work Stealing (50% from victim)"| LQ1
-
-    class GQ diag-storage;
-    class LQ0,LQ1 diag-queue;
-    class M0,M1 diag-compute;
-    class CPU0,CPU1 diag-ingress;
-```
+![A global run queue feeds two processors, P0 holding G1 and G2 in its local queue and P1 holding G3 and G4. Each P runs its queue on an OS thread, M0 or M1, on its own core, and a P that runs dry steals half of another P's queue.](/src/diagrams/go-scheduler-infinite-loops/gmp.excalidraw)
 
 ## Cooperative Yield Points
 
@@ -73,21 +50,7 @@ In Go 1.14, the runtime introduced **asynchronous preemption** driven by OS sign
 3. The OS thread catches the signal. The runtime signal handler checks whether the current instruction is at a safe register state.
 4. If safe, the signal handler saves the goroutine's registers, pushes a call to `runtime.asyncPreempt`, moves the G back to the global run queue, and invokes the scheduler to run the next runnable G.
 
-```mermaid
-sequenceDiagram
-    participant SM as sysmon (Background Thread)
-    participant M as OS Thread M (Running Tight Loop)
-    participant Sig as SIGURG Signal Handler
-    participant Sched as Runtime Scheduler
-
-    M->>M: Executes tight loop (>10ms, no yield points)
-    SM->>SM: Detects long-running G (>10ms)
-    SM->>M: Send OS Signal SIGURG
-    M->>Sig: Interrupts execution & saves registers
-    Sig->>Sig: Push asyncPreempt frame
-    Sig->>Sched: Yield G to Global Queue
-    Sched->>M: Context switch to next Goroutine
-```
+![After goroutine G1 has run a tight loop for 10 ms, sysmon sends SIGURG to its thread. The signal handler saves the registers and pushes a call to asyncPreempt, G1 goes back to the global queue, and G2 runs.](/src/diagrams/go-scheduler-infinite-loops/preempt.excalidraw)
 
 ## Where Preemption Still Cannot Occur
 
