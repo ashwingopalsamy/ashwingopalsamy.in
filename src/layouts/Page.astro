@@ -300,7 +300,7 @@ const documentTitle = isHome
             window.__siteLab.stamp(document);
             return;
           }
-          var NAMES = ["sans", "quiet", "surfaces", "pager", "arrive"];
+          var NAMES = ["surfaces", "arrive"];
           function load() {
             try { return localStorage.getItem("lab"); } catch (e) {}
             return null;
@@ -320,17 +320,6 @@ const documentTitle = isHome
             if (on.length) root.setAttribute("data-lab", on.join(" "));
             else root.removeAttribute("data-lab");
           }
-          // quiet hides the photo filter, and engine.ts re-reads ?filter= on
-          // init, so a kept value would leave the wall filtered with no
-          // control to clear it. Dropped before the engine runs.
-          function unfilter() {
-            if (on.indexOf("quiet") === -1 || location.pathname.replace(/\\/$/, "") !== "/more/photos") return false;
-            var url = new URL(location.href);
-            if (!url.searchParams.has("filter")) return false;
-            url.searchParams.delete("filter");
-            history.replaceState(history.state, "", url.pathname + url.search + url.hash);
-            return true;
-          }
           // The panel's markup selects nothing; this is the only writer of
           // its state, run as soon as the panel is parsed (LabPanel.astro).
           function render() {
@@ -340,15 +329,11 @@ const documentTitle = isHome
           }
           window.__siteLab = { stamp: stamp, render: render };
           stamp(document);
-          unfilter();
           document.addEventListener("astro:before-swap", function (event) {
             stamp(event.newDocument);
           }, { capture: true });
-          document.addEventListener("astro:after-swap", unfilter);
-          // A toggle applies live; segmented's and masonry's ResizeObservers
-          // re-place the ink and the wall. It reloads only when live cannot
-          // show the result: arrive plays on the first page of a visit, and
-          // a hidden photo filter is dropped before the engine starts.
+          // A toggle applies live. It reloads only when live cannot show the
+          // result: arrive plays on the first page of a visit.
           document.addEventListener("click", function (event) {
             var el = event.target instanceof Element
               ? event.target.closest("[data-lab-toggle], [data-lab-set]")
@@ -363,7 +348,7 @@ const documentTitle = isHome
             stamp(document);
             render();
             var arrived = on.indexOf("arrive") !== -1 && was.split(" ").indexOf("arrive") === -1;
-            if (unfilter() || arrived) location.reload();
+            if (arrived) location.reload();
           });
           document.addEventListener("keydown", function (event) {
             if (event.key !== "l" && event.key !== "L") return;

@@ -7,7 +7,7 @@ import PhotoInfo from "../../components/PhotoInfo.astro";
 import PhotoViewer from "../../components/PhotoViewer.astro";
 import Page from "../../layouts/Page.astro";
 import { getPhotoEntries, photoHref, photoWidths } from "../../data/photos";
-import { exposureSummary, facets, longDateTime, photoDateLabel, photoLocationLabel, takenEpoch } from "../../lib/engine-format";
+import { exposureSummary, longDateTime, photoDateLabel, photoLocationLabel, takenEpoch } from "../../lib/engine-format";
 import { getPhotoImageSources } from "../../lib/photo-image-sources";
 import { ogPath } from "../../lib/og-url";
 import { absUrl } from "../../lib/urls";
@@ -53,7 +53,6 @@ const photoCards = await Promise.all(photos.map(async (photo) => ({
 const byNewest = [...photoCards].sort(
   (left, right) => takenEpoch(right.photo.data.taken) - takenEpoch(left.photo.data.taken),
 );
-const photoFacets = facets(photos, (photo) => photo.data.tags, undefined, (left, right) => right.count - left.count);
 const photoSorts: EngineSort[] = [
   { id: "newest", label: "Newest", key: "taken", dir: "desc" },
   { id: "oldest", label: "Oldest", key: "taken", dir: "asc" },
@@ -84,13 +83,12 @@ const photoSorts: EngineSort[] = [
             : "Unpublished photos are shown only in this local preview."}
         </p>
       )}
-      <EngineBar label="photos" facets={photoFacets} sorts={photoSorts} noun={["photo", "photos"]} />
+      <EngineBar label="photos" facets={[]} sorts={photoSorts} noun={["photo", "photos"]} />
       <ol class="photo-wall" data-engine-list data-masonry-list>
         {byNewest.map(({ photo, detailSources, dateLabel, locationLabel, exposure, viewerMeta }, index) => (
           <li
             class="photo-wall-item"
             data-engine-item
-            data-tags={photo.data.tags.join(" ")}
             data-k-taken={takenEpoch(photo.data.taken)}
           >
             <figure class="photo-figure">
@@ -165,6 +163,12 @@ const photoSorts: EngineSort[] = [
 <style>
   .photo-index {
     inline-size: 100%;
+  }
+
+  /* no filter here: the sort keeps the end of its bar on phones too,
+     where EngineBar zeroes its start margin */
+  .photo-index :global(.engine-sort) {
+    margin-inline-start: auto;
   }
 
   .photo-draft-note {
@@ -307,8 +311,8 @@ const photoSorts: EngineSort[] = [
     padding: var(--step-6) var(--step-3) var(--step-3);
     background: linear-gradient(180deg, transparent, oklch(0 0 0 / 0.46));
     color: oklch(1 0 0 / 0.94);
-    font-family: "JetBrains Mono", "JetBrains Mono Fallback", ui-monospace, monospace;
     font-size: var(--text-xs);
+    font-variant-numeric: tabular-nums;
     line-height: 1;
     letter-spacing: 0;
     white-space: nowrap;
@@ -333,7 +337,7 @@ const photoSorts: EngineSort[] = [
 
   .photo-exposure__values {
     position: relative;
-    top: var(--mono-optical-shift);
+    top: 0;
     overflow: hidden;
     text-overflow: ellipsis;
   }

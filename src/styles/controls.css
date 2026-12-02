@@ -16,7 +16,8 @@
      --hang                           label, not box, sits on the column edge;
                                       the arrow opens outward (quiet only)
      __label                          every capsule label (optical lift)
-   .ui-count                          mono tabular count in a cap or segment
+   .ui-count                          tabular count in a cap or segment; clipped,
+                                      read in the name but not shown
    .ui-chip  __hash                   28px tag chip, registry hash icon in ghost,
                                       then the bare name; .go-spec-pill is the same
                                       recipe for markdown-authored links
@@ -35,7 +36,7 @@
    .ui-tip  --above  .ui-kbd          tooltip inside its trigger; keycap
    .ui-toast  .solo .ti .msg .act .ring   built by scripts/toast.ts
    .ui-pager  __card(--next) __key __title
-   .ui-tile  --soon  __title __desc __corner __go __art
+   .ui-tile  --soon  __title __desc __art
 
    attribute                          on            effect
    data-state=idle|done|error|loading action cap    ok/err fill, .ui-stk cell, spinner
@@ -181,8 +182,15 @@
     translate var(--ui-drift, var(--dur-nudge) var(--ease-enter));
 }
 
+/* Clipped, not removed: a segment's count is part of its tab's name
+   ("All 56"). */
 .ui-count {
-  font-family: "JetBrains Mono", "JetBrains Mono Fallback", ui-monospace, monospace;
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
   font-size: var(--text-xs);
   font-weight: var(--font-normal);
   font-variant-numeric: tabular-nums;
@@ -249,7 +257,7 @@
    consumers (global.css, under the light theme; the root tokens stay flat
    for the blurred overlays and for light without JS); dark keeps all five
    layers. */
-:is(.ui-cap--glass, .ui-seg, .ui-dock, .ui-card, .ui-pager__card, .ui-tile, .ui-tile__go) {
+:is(.ui-cap--glass, .ui-seg, .ui-dock, .ui-card, .ui-pager__card, .ui-tile) {
   border: 1px solid transparent;
   background:
     var(--glass-sheen) padding-box,
@@ -564,7 +572,14 @@
   vertical-align: middle;
 }
 
-.ui-badge--mono {
+/* No mono outside code: the badge keeps the body face, with tabular
+   figures, except as code and in the design guide's and the colophon's
+   specimens, which keep mono and its smaller size. */
+.ui-badge--mono:not(code, .design-guide *, .carbon-specimen *) {
+  font-variant-numeric: tabular-nums;
+}
+
+.ui-badge--mono:is(code, .design-guide *, .carbon-specimen *) {
   font-family: "JetBrains Mono", "JetBrains Mono Fallback", ui-monospace, monospace;
   font-size: calc(var(--text-xs) * 0.92);
 }
@@ -717,6 +732,13 @@
 
 .ui-row--static .ui-row__glyph {
   visibility: hidden;
+}
+
+/* Off home, a row's date and its internal arrow repeat what the list
+   already says; an external arrow says where the link goes, and stays.
+   The column prefix outranks the pages' scoped rules. */
+.column-body:not(.home) :is(.ui-row time.ui-row__meta, .ui-row__glyph:not(.ui-row__glyph--ext)) {
+  display: none;
 }
 
 /* ------------------------------------------------------------------
@@ -1228,9 +1250,9 @@
 }
 
 /* ------------------------------------------------------------------
-   tile (/more). Live tiles are links with an arrow in the corner slot;
-   soon tiles are <div>s with no corner at all: not focusable, no hover or
-   press, aria-disabled, and a visually hidden "Coming soon." Illustration
+   tile (/more). Live tiles are links; soon tiles are <div>s: not
+   focusable, no hover or press, aria-disabled, and a visually hidden
+   "Coming soon." Illustration
    loops read animation-play-state: var(--tile-play), which runs only
    while the tile is hovered or focused, or carries data-play.
    ------------------------------------------------------------------ */
@@ -1276,27 +1298,6 @@
   font-size: var(--text-ui-sm);
   font-weight: var(--font-normal);
   line-height: 1.5;
-}
-
-.ui-tile__corner {
-  position: absolute;
-  inset-block-start: var(--step-4);
-  inset-inline-end: var(--step-4);
-  display: flex;
-  align-items: center;
-  block-size: var(--cap-32);
-}
-
-.ui-tile__go {
-  display: grid;
-  place-items: center;
-  inline-size: var(--cap-32);
-  block-size: var(--cap-32);
-  border-radius: 50%;
-  color: var(--ghost);
-  transition:
-    color var(--t-color),
-    box-shadow var(--t-color);
 }
 
 .ui-tile__art {
@@ -1417,12 +1418,6 @@
 
   .ui-tile:not(.ui-tile--soon):hover .ui-tile__art {
     color: var(--muted);
-  }
-
-  .ui-tile:not(.ui-tile--soon):hover .ui-tile__go {
-    background: var(--ink-fill) border-box;
-    box-shadow: var(--ink-edge);
-    color: var(--canvas);
   }
 
   /* Cold: after a dwell. Warm (a tooltip shown in the last 600ms, flagged
@@ -1712,6 +1707,29 @@
   opacity: 0;
 }
 
+/* a phone track's edge fades (below), registered so they interpolate */
+@property --seg-fade-start {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --seg-fade-end {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@keyframes seg-fade-start {
+  from { --seg-fade-start: 0px; }
+  to { --seg-fade-start: var(--step-4); }
+}
+
+@keyframes seg-fade-end {
+  from { --seg-fade-end: var(--step-4); }
+  to { --seg-fade-end: 0px; }
+}
+
 /* ------------------------------------------------------------------
    phones
    ------------------------------------------------------------------ */
@@ -1737,9 +1755,36 @@
     overflow-x: hidden;
   }
 
+  /* Each edge fades only while content hides past it: the fade grows over
+     the first --step-4 of scroll from that end, driven by the track's own
+     scroll, so at rest the selected first item is never under a fade.
+     Without scroll-driven animations only the end fades. */
   .ui-seg__track[data-overflow] {
-    -webkit-mask-image: linear-gradient(90deg, transparent, black var(--step-4), black calc(100% - var(--step-4)), transparent);
-    mask-image: linear-gradient(90deg, transparent, black var(--step-4), black calc(100% - var(--step-4)), transparent);
+    --seg-fade-end: var(--step-4);
+    -webkit-mask-image: linear-gradient(90deg, transparent, black var(--seg-fade-start), black calc(100% - var(--seg-fade-end)), transparent);
+    mask-image: linear-gradient(90deg, transparent, black var(--seg-fade-start), black calc(100% - var(--seg-fade-end)), transparent);
+  }
+
+  @supports (animation-timeline: scroll()) {
+    .ui-seg__track[data-overflow] {
+      animation-name: seg-fade-start, seg-fade-end;
+      animation-duration: auto;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: scroll(self inline);
+      animation-range: 0 var(--step-4), calc(100% - var(--step-4)) 100%;
+    }
+  }
+
+  /* Phones: no hang. The glyph's box sits on the rail like every other
+     edge (the icon side's padding is trimmed, so the trim comes back);
+     only the quiet capsule's padding, invisible at rest, bleeds. */
+  .ui-cap--hang.ui-cap--lead:not(.ui-cap--icon):has(> .ui-arw:first-child) {
+    margin-inline-start: calc(var(--cap-edge) + var(--cap-icon-trim));
+  }
+
+  .ui-cap--hang.ui-cap--trail:not(.ui-cap--icon) {
+    margin-inline-end: calc(var(--cap-edge) + var(--cap-icon-trim));
   }
 
   .ui-toast {

@@ -247,7 +247,13 @@
   --gutter: var(--rail-gutter);
   --mobile-gutter-start: max(var(--rail-gutter), env(safe-area-inset-left, 0px));
   --mobile-gutter-end: max(var(--rail-gutter), env(safe-area-inset-right, 0px));
-  --mobile-chrome-clearance: calc((var(--step) * 25) + env(safe-area-inset-bottom, 0px));
+  /* In-flow room under the page for the bottom bar. A constant: the live
+     bottom inset changes as a phone's toolbar collapses, and padding that
+     tracks it re-lays-out the page and changes its height mid-scroll. The
+     max inset is Chrome's (135+) steady value; elsewhere the 100px holds
+     the footer's last line clear of the bar either way. */
+  --safe-bottom-max: env(safe-area-max-inset-bottom, 0px);
+  --mobile-chrome-clearance: calc((var(--step) * 25) + var(--safe-bottom-max));
 
   /* Editorial spacing resolves through --rhythm, not through pixels, so
      every gap between blocks of text is a whole number of body line
@@ -272,7 +278,7 @@
    :root: the blurred overlays read the root tokens, and an opaque sheen
    would blank their top. Keyed on data-theme, so light without JS keeps
    the flat glass above. */
-:root[data-theme="light"] :is(.ui-cap--glass, .ui-seg, .ui-dock, .ui-card, .ui-pager__card, .ui-tile, .ui-tile__go) {
+:root[data-theme="light"] :is(.ui-cap--glass, .ui-seg, .ui-dock, .ui-card, .ui-pager__card, .ui-tile) {
   --glass-fill: color-mix(in oklch, var(--ink) 1.5%, var(--canvas));
   --glass-sheen: linear-gradient(180deg, var(--canvas), transparent 58%);
   --glass-rim: linear-gradient(
@@ -1103,10 +1109,6 @@ button[aria-disabled="true"] {
 /* mobile: room for the fixed bottom tab bar (SiteHeader.astro) so it never
    covers the footer's last line. */
 @media (max-width: 38rem) {
-  .column-header {
-    inset-block-end: 0;
-  }
-
   .column-body {
     padding-bottom: var(--mobile-chrome-clearance);
   }
@@ -1233,6 +1235,17 @@ section {
 .page-intro + * > section:first-child,
 section:has(> .page-intro) {
   margin-top: 0;
+}
+
+/* Phones: a headed section opening the page keeps its section space, so its
+   heading sits as far under the head as every other heading sits under
+   the section before it (the site before v2 did this). The head carries
+   it, so a flex or grid wrapper, where margins do not collapse, cannot
+   add the head's own margin on top. */
+@media (max-width: 38rem) {
+  .page-intro:has(+ section > .section-heading:first-child, + * > section:first-child > .section-heading:first-child) {
+    margin-bottom: var(--space-section);
+  }
 }
 
 .page-rule {
@@ -1760,7 +1773,10 @@ html[data-page-flow] {
 
 .page-flow[data-edge="end"] {
   --flow-travel: var(--step-4);
-  inset-block-end: calc(env(safe-area-inset-bottom) + var(--step) * 22);
+  /* the live bottom inset lifts by translate, never by layout (as the
+     bottom bar in SiteHeader.astro) */
+  inset-block-end: calc(var(--step) * 22);
+  translate: 0 calc(env(safe-area-inset-bottom, 0px) * -1);
 }
 
 .page-flow[data-edge="start"] {

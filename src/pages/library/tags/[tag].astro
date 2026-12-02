@@ -52,11 +52,6 @@ const fmt = (d: Date) =>
   <PageIntro title={bucket.tag} lede={description}>
     <Icon slot="mark" name="hash" size={14} strokeWidth={2} class="ui-chip__hash ui-chip__hash--inline" />
   </PageIntro>
-  <div class="page-bar tag-meta-bar" data-enter>
-    <div class="page-bar__start">
-      <span class="ui-badge">{bucket.count} {bucket.count === 1 ? "entry" : "entries"}</span>
-    </div>
-  </div>
 
   <ul class="surface-stack" data-enter>
     {notes.map((n) => (

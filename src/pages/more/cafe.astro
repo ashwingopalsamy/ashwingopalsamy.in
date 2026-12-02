@@ -403,13 +403,19 @@ function cityPins(entries: Cafe[]) {
     box-shadow: none;
   }
 
+  /* Clipped, not removed: read with its hidden "visits". */
   .cafe-card__count {
-    position: relative;
-    top: var(--mono-optical-shift);
+    position: absolute;
+    top: 0;
+    inline-size: 1px;
+    block-size: 1px;
     min-inline-size: 3ch;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
     color: var(--muted);
-    font-family: "JetBrains Mono", "JetBrains Mono Fallback", ui-monospace, monospace;
     font-size: var(--text-xs);
+    font-variant-numeric: tabular-nums;
     text-align: end;
   }
 

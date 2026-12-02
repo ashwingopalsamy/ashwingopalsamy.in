@@ -1,7 +1,6 @@
 ---
 import LibraryRows from "./LibraryRows.astro";
 import { libraryLabels, type LibraryShelf as Shelf } from "../lib/library-list";
-import Icon from "./Icon.astro";
 import SectionHeading from "./SectionHeading.astro";
 
 interface Props {
@@ -21,23 +20,7 @@ const accents = {
 ---
 
 <section class:list={["library-shelf", `is-${shelf.kind}`]} aria-labelledby={id}>
-  <SectionHeading id={id} title={label} accent={accents[shelf.kind]}>
-    <Fragment slot="action">
-      <a
-        class="library-all ui-cap ui-cap--quiet ui-cap--32 ui-cap--trail ui-cap--hang"
-        href={`/library/?view=${shelf.kind}`}
-        data-library-show-all
-        data-library-view={shelf.kind}
-        aria-label={`All ${shelf.total} ${label.toLowerCase()}`}
-      >
-        <span class="ui-cap__label">All <span class="ui-count">{shelf.total}</span></span>
-        <span class="ui-arw" aria-hidden="true">
-          <Icon name="arrow-right" size={14} strokeWidth={2} />
-          <Icon name="arrow-right" size={14} strokeWidth={2} />
-        </span>
-      </a>
-    </Fragment>
-  </SectionHeading>
+  <SectionHeading id={id} title={label} accent={accents[shelf.kind]} />
   <LibraryRows items={shelf.items} linkedTags={linkedTags} density="overview" />
 </section>
 
@@ -48,5 +31,12 @@ const accents = {
 
   .library-shelf + .library-shelf {
     margin-top: var(--space-section);
+  }
+
+  /* Phones: shelves in one list sit 44px apart, as before v2. */
+  @media (max-width: 38rem) {
+    .library-shelf + .library-shelf {
+      margin-top: calc(var(--step) * 11);
+    }
   }
 </style>

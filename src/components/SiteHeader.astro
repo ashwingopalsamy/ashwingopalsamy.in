@@ -551,6 +551,25 @@ const backTarget = resolveBackTarget(path);
       backdrop-filter: blur(20px) saturate(170%);
     }
 
+    /* The chrome answers a press as every capsule does (controls.css):
+       70ms down on the snap (the :active rule above), back up on the pop
+       spring over its own settle time. */
+    .logo-control {
+      transition:
+        transform var(--dur-spring-pop) var(--ease-spring-pop),
+        background-color var(--t-color),
+        border-color var(--t-color);
+    }
+
+    .header-palette-trigger {
+      transition:
+        transform var(--dur-spring-pop) var(--ease-spring-pop),
+        color var(--t-color),
+        background-color var(--t-color),
+        border-color var(--t-color),
+        box-shadow var(--t-color);
+    }
+
     /* the ⌘ chip opens the command directory */
     .header-actions {
       display: flex;
@@ -561,10 +580,18 @@ const backTarget = resolveBackTarget(path);
          width subtracts. Keep the three in step if any of them changes. */
       --nav-gap: calc(var(--step) / 2);
       --nav-slot: calc((100% - var(--step-4)) / 5);
+      /* The browser carries the visible bottom edge with its own toolbar,
+         on its compositor. Anything else in bottom moves the bar by layout:
+         the bottom safe area changes as Chrome's and Safari's toolbars
+         collapse and expand, so it lifts the bar from the translate below,
+         and a change glides on the compositor instead of re-laying-out the
+         bar mid-scroll. */
       position: fixed;
       right: var(--mobile-gutter-end);
-      bottom: calc((var(--step) * 5) + env(safe-area-inset-bottom, 0px));
+      bottom: calc(var(--step) * 5);
       left: var(--mobile-gutter-start);
+      translate: 0 calc(env(safe-area-inset-bottom, 0px) * -1);
+      transition: translate var(--dur-spring-soft) var(--ease-spring-soft);
       z-index: var(--z-sticky);
       display: grid;
       min-inline-size: 0;
@@ -604,7 +631,7 @@ const backTarget = resolveBackTarget(path);
       font-size: var(--text-xs);
       font-weight: var(--font-medium);
       text-decoration: none;
-      transition: color var(--t-color), transform var(--dur-press) var(--ease-snap);
+      transition: color var(--t-color), transform var(--dur-spring-pop) var(--ease-spring-pop);
     }
 
     .site-nav-bottom .tab.active {
@@ -636,6 +663,10 @@ const backTarget = resolveBackTarget(path);
   }
 
   @media (prefers-reduced-motion: reduce) {
+    .site-nav-bottom {
+      transition: none;
+    }
+
     .nav-selection {
       transition: opacity var(--t-color), background-color var(--t-color);
     }

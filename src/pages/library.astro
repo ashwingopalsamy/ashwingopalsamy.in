@@ -165,7 +165,6 @@ const collectionPage = libraryCollectionPageJsonLd([
     const sentinel = root.querySelector<HTMLElement>(".library-sentinel");
     const wide = matchMedia(WIDE);
     let above = false;
-    let focusFrame = 0;
 
     const replaceView = (view: string) => {
       const url = new URL(location.href);
@@ -200,21 +199,6 @@ const collectionPage = libraryCollectionPageJsonLd([
       dock();
     }, { signal });
 
-    // the shelves' "All N" capsules hand over to their tab
-    root.addEventListener("click", (event) => {
-      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-      const link = (event.target as Element | null)?.closest<HTMLAnchorElement>("[data-library-show-all]");
-      if (!link) return;
-      const view = link.dataset.libraryView ?? new URL(link.href, location.href).searchParams.get("view");
-      if (!isLibraryView(view)) return;
-      event.preventDefault();
-      tabs.select(view, { emit: true });
-      cancelAnimationFrame(focusFrame);
-      focusFrame = requestAnimationFrame(() => {
-        if (!signal.aborted) document.getElementById(`library-panel-${view}`)?.focus({ preventScroll: true });
-      });
-    }, { signal });
-
     window.addEventListener("popstate", syncLocation, { signal });
 
     /* Chrome glass only while docked. The sentinel sits one dock offset
@@ -236,7 +220,6 @@ const collectionPage = libraryCollectionPageJsonLd([
     }
 
     onPageCleanup(() => {
-      cancelAnimationFrame(focusFrame);
       delete root.dataset.enhanced;
     }, signal);
     syncLocation();
@@ -270,6 +253,13 @@ const collectionPage = libraryCollectionPageJsonLd([
     display: flex;
     inline-size: fit-content;
     margin-inline-start: calc(var(--track-inset) * -1);
+  }
+
+  /* Phones: the rim sits on the rail on both sides, as every page's bar. */
+  @media (max-width: 38rem) {
+    .library-seg {
+      margin-inline-start: 0;
+    }
   }
 
   /* The count shares the label's line so the two meet on one baseline;

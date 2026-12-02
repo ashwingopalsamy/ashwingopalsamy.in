@@ -75,13 +75,16 @@ const filterable = facets.length > 2;
     margin-inline-start: var(--step-1);
   }
 
+  /* Phones: the rim is the shape on the edge, so it sits on the rail on
+     both sides and a scrolling track spans it exactly. */
   @media (max-width: 38rem) {
     .engine-filter {
-      max-inline-size: calc(100% + var(--track-inset) * 2);
+      max-inline-size: 100%;
+      margin-inline-start: 0;
     }
 
     .engine-sort {
-      margin-inline: calc(var(--track-inset) * -1) 0;
+      margin-inline: 0;
     }
   }
 </style>

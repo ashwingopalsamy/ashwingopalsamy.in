@@ -347,6 +347,11 @@ const truth: Array<[string, string]> = [
     color: var(--ink);
   }
 
+  /* no status pills on rows */
+  .endpoint-catalog-list .ui-row__title > :global(.ui-badge) {
+    display: none;
+  }
+
   /* truth rows: static, so they carry no puddle and no part in any dim */
   .ai-truth {
     display: flex;

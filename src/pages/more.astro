@@ -2,7 +2,6 @@
 import Page from "../layouts/Page.astro";
 import { ogPath } from "../lib/og-url";
 import { moreDestinations } from "../data/more";
-import Icon from "../components/Icon.astro";
 import PageIntro from "../components/PageIntro.astro";
 import { liveMoreDestinations } from "../lib/more-availability";
 
@@ -33,18 +32,7 @@ const destinations = moreDestinations.map((destination) =>
         >
           <span class="ui-tile__title">{destination.title}</span>
           <span class="ui-tile__desc">{destination.description}</span>
-          {soon ? (
-            <span class="visually-hidden">Coming soon.</span>
-          ) : (
-            <span class="ui-tile__corner">
-              <span class="ui-tile__go" aria-hidden="true">
-                <span class="ui-arw">
-                  <Icon name="arrow-right" size={14} strokeWidth={2} />
-                  <Icon name="arrow-right" size={14} strokeWidth={2} />
-                </span>
-              </span>
-            </span>
-          )}
+          {soon && <span class="visually-hidden">Coming soon.</span>}
           <div class="ui-tile__art" aria-hidden="true">
             {destination.id === "library" ? (
               <div class="spines">
@@ -124,8 +112,8 @@ const destinations = moreDestinations.map((destination) =>
 
 <style>
   /* The tile itself is the .ui-tile primitive (controls.css): glass surface,
-     corner slot, spotlight, --tile-play. This sheet only places tiles on
-     the bento grid and draws the illustrations. */
+     spotlight, --tile-play. This sheet only places tiles on the bento grid
+     and draws the illustrations. */
   .bento {
     position: relative;
     z-index: var(--z-base);

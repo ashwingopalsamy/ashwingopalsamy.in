@@ -1,14 +1,12 @@
 ---
-import { getCollection, type CollectionEntry } from "astro:content";
+import { getCollection } from "astro:content";
 import ComingSoon from "../../components/ComingSoon.astro";
 import EngineBar, { type EngineSort } from "../../components/EngineBar.astro";
 import Icon from "../../components/Icon.astro";
 import PageIntro from "../../components/PageIntro.astro";
 import Page from "../../layouts/Page.astro";
-import { facets, monthYear } from "../../lib/engine-format";
+import { facets } from "../../lib/engine-format";
 import { ogPath } from "../../lib/og-url";
-
-type Wish = CollectionEntry<"someday">;
 
 const comingSoon = "I keep rereading this list while deciding what genuinely belongs here. It will appear when it feels useful rather than aspirational.";
 const all = await getCollection("someday");
@@ -34,12 +32,6 @@ const sorts: EngineSort[] = [
   { id: "oldest", label: "Oldest", key: "added", dir: "asc" },
   { id: "done", label: "Done", key: "done", dir: "desc" },
 ];
-
-function when({ data }: Wish): { label: string; spoken: string } {
-  if (data.status === "done" && data.done) return { label: `done ${monthYear(data.done)}`, spoken: `Done in ${monthYear(data.done)}.` };
-  if (data.status === "planned") return { label: "planned", spoken: "Planned." };
-  return { label: `since ${data.added.slice(0, 4)}`, spoken: `On the list since ${monthYear(data.added)}.` };
-}
 ---
 
 <Page
@@ -78,7 +70,6 @@ function when({ data }: Wish): { label: string; spoken: string } {
       <ol class="someday-list" data-engine-list>
         {wishes.map((wish) => {
           const { data } = wish;
-          const stamp = when(wish);
           const Row = data.href ? "a" : "div";
           return (
             <li
@@ -97,16 +88,6 @@ function when({ data }: Wish): { label: string; spoken: string } {
                   <span class="wish__title">{data.title}</span>
                   {data.note && <span class="wish__note">{data.note}</span>}
                 </span>
-                <span class="wish__meta">
-                  <span class="ui-badge">{data.kind}</span>
-                  <span class="wish__when" aria-hidden="true">{stamp.label}</span>
-                  <span class="visually-hidden">{stamp.spoken}</span>
-                </span>
-                {data.href && (
-                  <span class="wish__go" aria-hidden="true">
-                    <span class="ui-arw"><Icon name="arrow-right" size={14} strokeWidth={2} /><Icon name="arrow-right" size={14} strokeWidth={2} /></span>
-                  </span>
-                )}
               </Row>
             </li>
           );
@@ -152,10 +133,10 @@ function when({ data }: Wish): { label: string; spoken: string } {
   .someday-tally__since {
     margin-inline-start: auto;
     position: relative;
-    top: var(--mono-optical-shift);
+    top: 0;
     color: var(--muted);
-    font-family: "JetBrains Mono", "JetBrains Mono Fallback", ui-monospace, monospace;
     font-size: var(--text-xs);
+    font-variant-numeric: tabular-nums;
   }
 
   /* One tick an item: ink for done, half ink for planned, a hairline
@@ -213,7 +194,7 @@ function when({ data }: Wish): { label: string; spoken: string } {
     position: relative;
     isolation: isolate;
     display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-columns: auto minmax(0, 1fr);
     align-items: start;
     gap: var(--step-1) var(--step-3);
     padding-block: var(--row-pad);
@@ -223,7 +204,6 @@ function when({ data }: Wish): { label: string; spoken: string } {
 
   /* a linked row is a .ui-row: its height, radius, puddle and press */
   .wish__row--link {
-    grid-template-columns: auto minmax(0, 1fr) auto var(--step-4);
     min-block-size: var(--row-min);
     margin-inline: calc(var(--row-bleed) * -1);
     padding-inline: var(--row-bleed);
@@ -318,75 +298,10 @@ function when({ data }: Wish): { label: string; spoken: string } {
     text-wrap: pretty;
   }
 
-  .wish__meta {
-    display: flex;
-    align-items: center;
-    gap: var(--step-2);
-    padding-block-start: calc(var(--step) / 2);
-    white-space: nowrap;
-  }
-
-  .wish__meta .ui-badge {
-    top: 0;
-  }
-
-  .wish__when {
-    position: relative;
-    top: var(--mono-optical-shift);
-    /* "done Sep 2025" is the longest stamp: badges line up in one column */
-    min-inline-size: 13ch;
-    color: var(--muted);
-    font-family: "JetBrains Mono", "JetBrains Mono Fallback", ui-monospace, monospace;
-    font-size: var(--text-xs);
-    text-align: end;
-  }
-
-  .wish[data-state="done"] .wish__when {
-    color: var(--ink);
-  }
-
-  .wish__go {
-    display: flex;
-    justify-content: center;
-    padding-block-start: calc(var(--step) / 2);
-    color: var(--ghost);
-    transition: color var(--t-color);
-  }
-
   @media (hover: hover) and (pointer: fine) {
     .wish__row--link:hover::before {
       opacity: 1;
       transition: opacity var(--t-color);
-    }
-
-    .wish__row--link:hover .wish__go {
-      color: var(--ink);
-    }
-  }
-
-  @media (max-width: 38rem) {
-    .wish__row {
-      grid-template-columns: auto minmax(0, 1fr);
-    }
-
-    .wish__row--link {
-      grid-template-columns: auto minmax(0, 1fr) var(--step-4);
-    }
-
-    .wish__meta {
-      grid-column: 2;
-      grid-row: 2;
-      padding-block-start: var(--step-1);
-    }
-
-    .wish__when {
-      min-inline-size: 0;
-      text-align: start;
-    }
-
-    .wish__go {
-      grid-column: 3;
-      grid-row: 1;
     }
   }
 
