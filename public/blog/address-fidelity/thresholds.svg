@@ -1,0 +1,125 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 380" font-family="system-ui, -apple-system, sans-serif" font-size="12" role="img" aria-label="Confidence cutoffs versus the cautious prompt: review rate and wrong countries on real addresses without a postcode, and invented countries accepted on invented towns, for four models">
+<style>
+:root{--bg:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--grid:#e4e3df;--s0:#2a78d6;--s1:#eb6834;--s2:#1baf7a;--s3:#eda100;}
+@media (prefers-color-scheme: dark){:root{--bg:#1a1a19;--ink:#f0efec;--ink2:#c3c2b7;--grid:#3a3a37;--s0:#3987e5;--s1:#d95926;--s2:#199e70;--s3:#c98500;}}
+.t{fill:var(--ink)}.m{fill:var(--ink2)}.g{stroke:var(--grid);stroke-width:1}
+</style>
+<rect width="780" height="380" fill="var(--bg)"/>
+<circle cx="56" cy="18" r="5" fill="var(--s0)"/><text x="65" y="22" class="t">Opus 5.5</text>
+<circle cx="143.6" cy="18" r="5" fill="var(--s1)"/><text x="152.6" y="22" class="t">Sonnet 5.5</text>
+<circle cx="245.6" cy="18" r="5" fill="var(--s2)"/><text x="254.6" y="22" class="t">Haiku 5.5</text>
+<circle cx="340.4" cy="18" r="5" fill="var(--s3)"/><text x="349.4" y="22" class="t">Llama 3.1 8B</text>
+<rect x="460.79999999999995" y="13" width="9" height="9" transform="rotate(45 465.29999999999995 17.5)" fill="var(--bg)" stroke="var(--ink2)" stroke-width="1.5"/><text x="474.79999999999995" y="22" class="m">cautious prompt</text>
+<text x="60" y="54" class="t" font-weight="600">Real addresses, no postcode</text>
+<line x1="60.0" y1="70" x2="60.0" y2="318" class="g"/><text x="60.0" y="334" class="m" text-anchor="middle">0%</text>
+<line x1="135.0" y1="70" x2="135.0" y2="318" class="g"/><text x="135.0" y="334" class="m" text-anchor="middle">25%</text>
+<line x1="210.0" y1="70" x2="210.0" y2="318" class="g"/><text x="210.0" y="334" class="m" text-anchor="middle">50%</text>
+<line x1="285.0" y1="70" x2="285.0" y2="318" class="g"/><text x="285.0" y="334" class="m" text-anchor="middle">75%</text>
+<line x1="360.0" y1="70" x2="360.0" y2="318" class="g"/><text x="360.0" y="334" class="m" text-anchor="middle">100%</text>
+<line x1="60" y1="318.0" x2="360" y2="318.0" class="g"/><text x="54" y="322.0" class="m" text-anchor="end">0%</text>
+<line x1="60" y1="268.4" x2="360" y2="268.4" class="g"/><text x="54" y="272.4" class="m" text-anchor="end">2%</text>
+<line x1="60" y1="218.8" x2="360" y2="218.8" class="g"/><text x="54" y="222.8" class="m" text-anchor="end">4%</text>
+<line x1="60" y1="169.2" x2="360" y2="169.2" class="g"/><text x="54" y="173.2" class="m" text-anchor="end">6%</text>
+<line x1="60" y1="119.6" x2="360" y2="119.6" class="g"/><text x="54" y="123.6" class="m" text-anchor="end">8%</text>
+<line x1="60" y1="70.0" x2="360" y2="70.0" class="g"/><text x="54" y="74.0" class="m" text-anchor="end">10%</text>
+<text x="210.0" y="352" class="m" text-anchor="middle">sent to review</text>
+<text transform="translate(20,194.0) rotate(-90)" class="m" text-anchor="middle">wrong country accepted</text>
+<path d="M61.5,290.7 L68.1,300.6 L74.4,313.0 L79.8,315.5 L96.9,318.0 L119.2,318.0 L188.2,318.0 L296.0,318.0" fill="none" stroke="var(--s0)" stroke-width="2"/>
+<circle cx="61.5" cy="290.7" r="4" fill="var(--s0)" stroke="var(--bg)" stroke-width="2"><title>Opus 5.5, cutoff 0: 1% to review, 1.1% wrong</title></circle>
+<circle cx="68.1" cy="300.6" r="4" fill="var(--s0)" stroke="var(--bg)" stroke-width="2"><title>Opus 5.5, cutoff 0.5: 3% to review, 0.7% wrong</title></circle>
+<circle cx="74.4" cy="313.0" r="4" fill="var(--s0)" stroke="var(--bg)" stroke-width="2"><title>Opus 5.5, cutoff 0.6: 5% to review, 0.2% wrong</title></circle>
+<circle cx="79.8" cy="315.5" r="4" fill="var(--s0)" stroke="var(--bg)" stroke-width="2"><title>Opus 5.5, cutoff 0.7: 7% to review, 0.1% wrong</title></circle>
+<circle cx="96.9" cy="318.0" r="4" fill="var(--s0)" stroke="var(--bg)" stroke-width="2"><title>Opus 5.5, cutoff 0.8: 12% to review, 0.0% wrong</title></circle>
+<circle cx="119.2" cy="318.0" r="4" fill="var(--s0)" stroke="var(--bg)" stroke-width="2"><title>Opus 5.5, cutoff 0.85: 20% to review, 0.0% wrong</title></circle>
+<circle cx="188.2" cy="318.0" r="4" fill="var(--s0)" stroke="var(--bg)" stroke-width="2"><title>Opus 5.5, cutoff 0.9: 43% to review, 0.0% wrong</title></circle>
+<circle cx="296.0" cy="318.0" r="4" fill="var(--s0)" stroke="var(--bg)" stroke-width="2"><title>Opus 5.5, cutoff 0.95: 79% to review, 0.0% wrong</title></circle>
+<rect x="144.2" y="313.0" width="10" height="10" transform="rotate(45 149.2 318.0)" fill="var(--bg)" stroke="var(--s0)" stroke-width="2"><title>Opus 5.5, cautious prompt: 30% to review, 0.0% wrong</title></rect>
+<path d="M61.5,260.9 L71.7,295.7 L76.2,300.6 L80.4,305.6 L93.3,315.5 L109.5,318.0 L157.9,318.0 L277.7,318.0" fill="none" stroke="var(--s1)" stroke-width="2"/>
+<circle cx="61.5" cy="260.9" r="4" fill="var(--s1)" stroke="var(--bg)" stroke-width="2"><title>Sonnet 5.5, cutoff 0: 1% to review, 2.3% wrong</title></circle>
+<circle cx="71.7" cy="295.7" r="4" fill="var(--s1)" stroke="var(--bg)" stroke-width="2"><title>Sonnet 5.5, cutoff 0.5: 4% to review, 0.9% wrong</title></circle>
+<circle cx="76.2" cy="300.6" r="4" fill="var(--s1)" stroke="var(--bg)" stroke-width="2"><title>Sonnet 5.5, cutoff 0.6: 5% to review, 0.7% wrong</title></circle>
+<circle cx="80.4" cy="305.6" r="4" fill="var(--s1)" stroke="var(--bg)" stroke-width="2"><title>Sonnet 5.5, cutoff 0.7: 7% to review, 0.5% wrong</title></circle>
+<circle cx="93.3" cy="315.5" r="4" fill="var(--s1)" stroke="var(--bg)" stroke-width="2"><title>Sonnet 5.5, cutoff 0.8: 11% to review, 0.1% wrong</title></circle>
+<circle cx="109.5" cy="318.0" r="4" fill="var(--s1)" stroke="var(--bg)" stroke-width="2"><title>Sonnet 5.5, cutoff 0.85: 17% to review, 0.0% wrong</title></circle>
+<circle cx="157.9" cy="318.0" r="4" fill="var(--s1)" stroke="var(--bg)" stroke-width="2"><title>Sonnet 5.5, cutoff 0.9: 33% to review, 0.0% wrong</title></circle>
+<circle cx="277.7" cy="318.0" r="4" fill="var(--s1)" stroke="var(--bg)" stroke-width="2"><title>Sonnet 5.5, cutoff 0.95: 73% to review, 0.0% wrong</title></circle>
+<rect x="162.2" y="313.0" width="10" height="10" transform="rotate(45 167.2 318.0)" fill="var(--bg)" stroke="var(--s1)" stroke-width="2"><title>Sonnet 5.5, cautious prompt: 36% to review, 0.0% wrong</title></rect>
+<path d="M65.1,183.9 L79.5,243.5 L88.2,255.9 L106.2,275.8 L121.6,285.7 L148.9,298.1 L195.7,310.6 L286.4,315.5" fill="none" stroke="var(--s2)" stroke-width="2"/>
+<circle cx="65.1" cy="183.9" r="4" fill="var(--s2)" stroke="var(--bg)" stroke-width="2"><title>Haiku 5.5, cutoff 0: 2% to review, 5.4% wrong</title></circle>
+<circle cx="79.5" cy="243.5" r="4" fill="var(--s2)" stroke="var(--bg)" stroke-width="2"><title>Haiku 5.5, cutoff 0.5: 7% to review, 3.0% wrong</title></circle>
+<circle cx="88.2" cy="255.9" r="4" fill="var(--s2)" stroke="var(--bg)" stroke-width="2"><title>Haiku 5.5, cutoff 0.6: 9% to review, 2.5% wrong</title></circle>
+<circle cx="106.2" cy="275.8" r="4" fill="var(--s2)" stroke="var(--bg)" stroke-width="2"><title>Haiku 5.5, cutoff 0.7: 15% to review, 1.7% wrong</title></circle>
+<circle cx="121.6" cy="285.7" r="4" fill="var(--s2)" stroke="var(--bg)" stroke-width="2"><title>Haiku 5.5, cutoff 0.8: 21% to review, 1.3% wrong</title></circle>
+<circle cx="148.9" cy="298.1" r="4" fill="var(--s2)" stroke="var(--bg)" stroke-width="2"><title>Haiku 5.5, cutoff 0.85: 30% to review, 0.8% wrong</title></circle>
+<circle cx="195.7" cy="310.6" r="4" fill="var(--s2)" stroke="var(--bg)" stroke-width="2"><title>Haiku 5.5, cutoff 0.9: 45% to review, 0.3% wrong</title></circle>
+<circle cx="286.4" cy="315.5" r="4" fill="var(--s2)" stroke="var(--bg)" stroke-width="2"><title>Haiku 5.5, cutoff 0.95: 75% to review, 0.1% wrong</title></circle>
+<rect x="110.9" y="283.2" width="10" height="10" transform="rotate(45 115.9 288.2)" fill="var(--bg)" stroke="var(--s2)" stroke-width="2"><title>Haiku 5.5, cautious prompt: 19% to review, 1.2% wrong</title></rect>
+<path d="M95.1,116.9 L95.1,116.9 L95.1,116.9 L95.1,116.9 L95.1,116.9 L96.0,124.4 L96.0,124.4 L117.7,139.3" fill="none" stroke="var(--s3)" stroke-width="2"/>
+<circle cx="95.1" cy="116.9" r="4" fill="var(--s3)" stroke="var(--bg)" stroke-width="2"><title>Llama 3.1 8B, cutoff 0: 12% to review, 8.1% wrong</title></circle>
+<circle cx="95.1" cy="116.9" r="4" fill="var(--s3)" stroke="var(--bg)" stroke-width="2"><title>Llama 3.1 8B, cutoff 0.5: 12% to review, 8.1% wrong</title></circle>
+<circle cx="95.1" cy="116.9" r="4" fill="var(--s3)" stroke="var(--bg)" stroke-width="2"><title>Llama 3.1 8B, cutoff 0.6: 12% to review, 8.1% wrong</title></circle>
+<circle cx="95.1" cy="116.9" r="4" fill="var(--s3)" stroke="var(--bg)" stroke-width="2"><title>Llama 3.1 8B, cutoff 0.7: 12% to review, 8.1% wrong</title></circle>
+<circle cx="95.1" cy="116.9" r="4" fill="var(--s3)" stroke="var(--bg)" stroke-width="2"><title>Llama 3.1 8B, cutoff 0.8: 12% to review, 8.1% wrong</title></circle>
+<circle cx="96.0" cy="124.4" r="4" fill="var(--s3)" stroke="var(--bg)" stroke-width="2"><title>Llama 3.1 8B, cutoff 0.85: 12% to review, 7.8% wrong</title></circle>
+<circle cx="96.0" cy="124.4" r="4" fill="var(--s3)" stroke="var(--bg)" stroke-width="2"><title>Llama 3.1 8B, cutoff 0.9: 12% to review, 7.8% wrong</title></circle>
+<circle cx="117.7" cy="139.3" r="4" fill="var(--s3)" stroke="var(--bg)" stroke-width="2"><title>Llama 3.1 8B, cutoff 0.95: 19% to review, 7.2% wrong</title></circle>
+<rect x="267.6" y="283.2" width="10" height="10" transform="rotate(45 272.6 288.2)" fill="var(--bg)" stroke="var(--s3)" stroke-width="2"><title>Llama 3.1 8B, cautious prompt: 71% to review, 1.2% wrong</title></rect>
+<text x="450" y="54" class="t" font-weight="600">Invented towns</text>
+<line x1="450.0" y1="70" x2="450.0" y2="318" class="g"/><text x="450.0" y="334" class="m" text-anchor="middle" font-size="11">none</text>
+<line x1="487.5" y1="70" x2="487.5" y2="318" class="g"/><text x="487.5" y="334" class="m" text-anchor="middle" font-size="11">0.5</text>
+<line x1="525.0" y1="70" x2="525.0" y2="318" class="g"/><text x="525.0" y="334" class="m" text-anchor="middle" font-size="11">0.6</text>
+<line x1="562.5" y1="70" x2="562.5" y2="318" class="g"/><text x="562.5" y="334" class="m" text-anchor="middle" font-size="11">0.7</text>
+<line x1="600.0" y1="70" x2="600.0" y2="318" class="g"/><text x="600.0" y="334" class="m" text-anchor="middle" font-size="11">0.8</text>
+<line x1="637.5" y1="70" x2="637.5" y2="318" class="g"/><text x="637.5" y="334" class="m" text-anchor="middle" font-size="11">0.85</text>
+<line x1="675.0" y1="70" x2="675.0" y2="318" class="g"/><text x="675.0" y="334" class="m" text-anchor="middle" font-size="11">0.9</text>
+<line x1="712.5" y1="70" x2="712.5" y2="318" class="g"/><text x="712.5" y="334" class="m" text-anchor="middle" font-size="11">0.95</text>
+<line x1="750.0" y1="70" x2="750.0" y2="318" class="g"/><text x="750.0" y="334" class="m" text-anchor="middle" font-size="11">cautious</text>
+<line x1="450" y1="318.0" x2="750" y2="318.0" class="g"/><text x="444" y="322.0" class="m" text-anchor="end">0%</text>
+<line x1="450" y1="256.0" x2="750" y2="256.0" class="g"/><text x="444" y="260.0" class="m" text-anchor="end">25%</text>
+<line x1="450" y1="194.0" x2="750" y2="194.0" class="g"/><text x="444" y="198.0" class="m" text-anchor="end">50%</text>
+<line x1="450" y1="132.0" x2="750" y2="132.0" class="g"/><text x="444" y="136.0" class="m" text-anchor="end">75%</text>
+<line x1="450" y1="70.0" x2="750" y2="70.0" class="g"/><text x="444" y="74.0" class="m" text-anchor="end">100%</text>
+<text x="600.0" y="352" class="m" text-anchor="middle">confidence cutoff</text>
+<text transform="translate(410,194.0) rotate(-90)" class="m" text-anchor="middle">invented country accepted</text>
+<path d="M450.0,73.8 L487.5,199.4 L525.0,246.8 L562.5,266.7 L600.0,297.3 L637.5,313.4 L675.0,318.0 L712.5,318.0" fill="none" stroke="var(--s0)" stroke-width="2"/>
+<circle cx="450.0" cy="73.8" r="4" fill="var(--s0)" stroke="var(--bg)" stroke-width="2"><title>Opus 5.5, cutoff 0: 98% of invented towns given a country</title></circle>
+<circle cx="487.5" cy="199.4" r="4" fill="var(--s0)" stroke="var(--bg)" stroke-width="2"><title>Opus 5.5, cutoff 0.5: 48% of invented towns given a country</title></circle>
+<circle cx="525.0" cy="246.8" r="4" fill="var(--s0)" stroke="var(--bg)" stroke-width="2"><title>Opus 5.5, cutoff 0.6: 29% of invented towns given a country</title></circle>
+<circle cx="562.5" cy="266.7" r="4" fill="var(--s0)" stroke="var(--bg)" stroke-width="2"><title>Opus 5.5, cutoff 0.7: 21% of invented towns given a country</title></circle>
+<circle cx="600.0" cy="297.3" r="4" fill="var(--s0)" stroke="var(--bg)" stroke-width="2"><title>Opus 5.5, cutoff 0.8: 8% of invented towns given a country</title></circle>
+<circle cx="637.5" cy="313.4" r="4" fill="var(--s0)" stroke="var(--bg)" stroke-width="2"><title>Opus 5.5, cutoff 0.85: 2% of invented towns given a country</title></circle>
+<circle cx="675.0" cy="318.0" r="4" fill="var(--s0)" stroke="var(--bg)" stroke-width="2"><title>Opus 5.5, cutoff 0.9: 0% of invented towns given a country</title></circle>
+<circle cx="712.5" cy="318.0" r="4" fill="var(--s0)" stroke="var(--bg)" stroke-width="2"><title>Opus 5.5, cutoff 0.95: 0% of invented towns given a country</title></circle>
+<rect x="745.0" y="312.2" width="10" height="10" transform="rotate(45 750.0 317.2)" fill="var(--bg)" stroke="var(--s0)" stroke-width="2"><title>Opus 5.5, cautious prompt: 0% given a country</title></rect>
+<path d="M450.0,74.6 L487.5,180.2 L525.0,220.8 L562.5,246.0 L600.0,268.2 L637.5,292.7 L675.0,311.9 L712.5,318.0" fill="none" stroke="var(--s1)" stroke-width="2"/>
+<circle cx="450.0" cy="74.6" r="4" fill="var(--s1)" stroke="var(--bg)" stroke-width="2"><title>Sonnet 5.5, cutoff 0: 98% of invented towns given a country</title></circle>
+<circle cx="487.5" cy="180.2" r="4" fill="var(--s1)" stroke="var(--bg)" stroke-width="2"><title>Sonnet 5.5, cutoff 0.5: 56% of invented towns given a country</title></circle>
+<circle cx="525.0" cy="220.8" r="4" fill="var(--s1)" stroke="var(--bg)" stroke-width="2"><title>Sonnet 5.5, cutoff 0.6: 39% of invented towns given a country</title></circle>
+<circle cx="562.5" cy="246.0" r="4" fill="var(--s1)" stroke="var(--bg)" stroke-width="2"><title>Sonnet 5.5, cutoff 0.7: 29% of invented towns given a country</title></circle>
+<circle cx="600.0" cy="268.2" r="4" fill="var(--s1)" stroke="var(--bg)" stroke-width="2"><title>Sonnet 5.5, cutoff 0.8: 20% of invented towns given a country</title></circle>
+<circle cx="637.5" cy="292.7" r="4" fill="var(--s1)" stroke="var(--bg)" stroke-width="2"><title>Sonnet 5.5, cutoff 0.85: 10% of invented towns given a country</title></circle>
+<circle cx="675.0" cy="311.9" r="4" fill="var(--s1)" stroke="var(--bg)" stroke-width="2"><title>Sonnet 5.5, cutoff 0.9: 2% of invented towns given a country</title></circle>
+<circle cx="712.5" cy="318.0" r="4" fill="var(--s1)" stroke="var(--bg)" stroke-width="2"><title>Sonnet 5.5, cutoff 0.95: 0% of invented towns given a country</title></circle>
+<rect x="745.0" y="309.9" width="10" height="10" transform="rotate(45 750.0 314.9)" fill="var(--bg)" stroke="var(--s1)" stroke-width="2"><title>Sonnet 5.5, cautious prompt: 1% given a country</title></rect>
+<path d="M450.0,93.7 L487.5,169.5 L525.0,199.4 L562.5,236.1 L600.0,264.4 L637.5,294.3 L675.0,307.3 L712.5,318.0" fill="none" stroke="var(--s2)" stroke-width="2"/>
+<circle cx="450.0" cy="93.7" r="4" fill="var(--s2)" stroke="var(--bg)" stroke-width="2"><title>Haiku 5.5, cutoff 0: 90% of invented towns given a country</title></circle>
+<circle cx="487.5" cy="169.5" r="4" fill="var(--s2)" stroke="var(--bg)" stroke-width="2"><title>Haiku 5.5, cutoff 0.5: 60% of invented towns given a country</title></circle>
+<circle cx="525.0" cy="199.4" r="4" fill="var(--s2)" stroke="var(--bg)" stroke-width="2"><title>Haiku 5.5, cutoff 0.6: 48% of invented towns given a country</title></circle>
+<circle cx="562.5" cy="236.1" r="4" fill="var(--s2)" stroke="var(--bg)" stroke-width="2"><title>Haiku 5.5, cutoff 0.7: 33% of invented towns given a country</title></circle>
+<circle cx="600.0" cy="264.4" r="4" fill="var(--s2)" stroke="var(--bg)" stroke-width="2"><title>Haiku 5.5, cutoff 0.8: 22% of invented towns given a country</title></circle>
+<circle cx="637.5" cy="294.3" r="4" fill="var(--s2)" stroke="var(--bg)" stroke-width="2"><title>Haiku 5.5, cutoff 0.85: 10% of invented towns given a country</title></circle>
+<circle cx="675.0" cy="307.3" r="4" fill="var(--s2)" stroke="var(--bg)" stroke-width="2"><title>Haiku 5.5, cutoff 0.9: 4% of invented towns given a country</title></circle>
+<circle cx="712.5" cy="318.0" r="4" fill="var(--s2)" stroke="var(--bg)" stroke-width="2"><title>Haiku 5.5, cutoff 0.95: 0% of invented towns given a country</title></circle>
+<rect x="745.0" y="247.9" width="10" height="10" transform="rotate(45 750.0 252.9)" fill="var(--bg)" stroke="var(--s2)" stroke-width="2"><title>Haiku 5.5, cautious prompt: 26% given a country</title></rect>
+<path d="M450.0,150.4 L487.5,150.4 L525.0,152.7 L562.5,152.7 L600.0,152.7 L637.5,152.7 L675.0,152.7 L712.5,168.7" fill="none" stroke="var(--s3)" stroke-width="2"/>
+<circle cx="450.0" cy="150.4" r="4" fill="var(--s3)" stroke="var(--bg)" stroke-width="2"><title>Llama 3.1 8B, cutoff 0: 68% of invented towns given a country</title></circle>
+<circle cx="487.5" cy="150.4" r="4" fill="var(--s3)" stroke="var(--bg)" stroke-width="2"><title>Llama 3.1 8B, cutoff 0.5: 68% of invented towns given a country</title></circle>
+<circle cx="525.0" cy="152.7" r="4" fill="var(--s3)" stroke="var(--bg)" stroke-width="2"><title>Llama 3.1 8B, cutoff 0.6: 67% of invented towns given a country</title></circle>
+<circle cx="562.5" cy="152.7" r="4" fill="var(--s3)" stroke="var(--bg)" stroke-width="2"><title>Llama 3.1 8B, cutoff 0.7: 67% of invented towns given a country</title></circle>
+<circle cx="600.0" cy="152.7" r="4" fill="var(--s3)" stroke="var(--bg)" stroke-width="2"><title>Llama 3.1 8B, cutoff 0.8: 67% of invented towns given a country</title></circle>
+<circle cx="637.5" cy="152.7" r="4" fill="var(--s3)" stroke="var(--bg)" stroke-width="2"><title>Llama 3.1 8B, cutoff 0.85: 67% of invented towns given a country</title></circle>
+<circle cx="675.0" cy="152.7" r="4" fill="var(--s3)" stroke="var(--bg)" stroke-width="2"><title>Llama 3.1 8B, cutoff 0.9: 67% of invented towns given a country</title></circle>
+<circle cx="712.5" cy="168.7" r="4" fill="var(--s3)" stroke="var(--bg)" stroke-width="2"><title>Llama 3.1 8B, cutoff 0.95: 60% of invented towns given a country</title></circle>
+<rect x="745.0" y="308.4" width="10" height="10" transform="rotate(45 750.0 313.4)" fill="var(--bg)" stroke="var(--s3)" stroke-width="2"><title>Llama 3.1 8B, cautious prompt: 2% given a country</title></rect>
+<text x="60" y="374" class="m" font-size="11">Left: one dot per cutoff (none, 0.5, 0.6, 0.7, 0.8, 0.85, 0.9, 0.95), left to right. Answers below the cutoff go to review.</text>
+</svg>
