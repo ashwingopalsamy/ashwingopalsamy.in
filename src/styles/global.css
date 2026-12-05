@@ -1311,32 +1311,6 @@ section:has(> .page-intro) {
   }
 }
 
-/* A switch in the page bar never sits beside dead space. From 38rem
-   (phones keep their own rule above) every segmented control in the bar
-   grows to the rail: alone it spans the row, and a filter and a sort
-   share the room. Outer rims hang past the rail by the track inset, so
-   the end inks sit on it. Segments split the extra width evenly; the
-   ink-through copy (segmented.ts) is laid out the same way, so each
-   inverted label stays on its segment. */
-@media (min-width: 38rem) {
-  .page-bar > .ui-seg {
-    flex: 1 1 auto;
-  }
-
-  .page-bar > .ui-seg:only-of-type {
-    max-inline-size: none;
-    margin-inline: calc(var(--track-inset) * -1);
-  }
-
-  .page-bar > .ui-seg :is(.ui-seg__track, .ui-seg__ov) > .ui-seg__item {
-    flex: 1 0 auto;
-  }
-
-  .page-bar > .ui-seg .ui-seg__ov {
-    inline-size: 100%;
-  }
-}
-
 .column-body.home {
   --space-rule: 2.75rem;
   --space-section: 2.75rem;

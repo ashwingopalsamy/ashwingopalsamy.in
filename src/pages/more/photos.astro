@@ -7,7 +7,7 @@ import PhotoInfo from "../../components/PhotoInfo.astro";
 import PhotoViewer from "../../components/PhotoViewer.astro";
 import Page from "../../layouts/Page.astro";
 import { getPhotoEntries, photoHref, photoWidths } from "../../data/photos";
-import { exposureSummary, longDateTime, photoDateLabel, photoLocationLabel, takenEpoch } from "../../lib/engine-format";
+import { DAY_PARTS, dayPart, exposureSummary, facets, longDateTime, photoDateLabel, photoLocationLabel, takenEpoch } from "../../lib/engine-format";
 import { getPhotoImageSources } from "../../lib/photo-image-sources";
 import { ogPath } from "../../lib/og-url";
 import { absUrl } from "../../lib/urls";
@@ -53,6 +53,13 @@ const photoCards = await Promise.all(photos.map(async (photo) => ({
 const byNewest = [...photoCards].sort(
   (left, right) => takenEpoch(right.photo.data.taken) - takenEpoch(left.photo.data.taken),
 );
+// Filtered by the light a frame was taken in, in the sky's order.
+const lightFacets = facets(
+  photos,
+  ({ data }) => (data.taken ? dayPart(data.taken) : []),
+  undefined,
+  (left, right) => (DAY_PARTS as readonly string[]).indexOf(left.id) - (DAY_PARTS as readonly string[]).indexOf(right.id),
+);
 const photoSorts: EngineSort[] = [
   { id: "newest", label: "Newest", key: "taken", dir: "desc" },
   { id: "oldest", label: "Oldest", key: "taken", dir: "asc" },
@@ -83,12 +90,13 @@ const photoSorts: EngineSort[] = [
             : "Unpublished photos are shown only in this local preview."}
         </p>
       )}
-      <EngineBar label="photos" facets={[]} sorts={photoSorts} noun={["photo", "photos"]} />
+      <EngineBar label="photos" facets={lightFacets} sorts={photoSorts} noun={["photo", "photos"]} />
       <ol class="photo-wall" data-engine-list data-masonry-list>
         {byNewest.map(({ photo, detailSources, dateLabel, locationLabel, exposure, viewerMeta }, index) => (
           <li
             class="photo-wall-item"
             data-engine-item
+            data-tags={photo.data.taken ? dayPart(photo.data.taken) : undefined}
             data-k-taken={takenEpoch(photo.data.taken)}
           >
             <figure class="photo-figure">
@@ -163,12 +171,6 @@ const photoSorts: EngineSort[] = [
 <style>
   .photo-index {
     inline-size: 100%;
-  }
-
-  /* no filter here: the sort keeps the end of its bar on phones too,
-     where EngineBar zeroes its start margin */
-  .photo-index :global(.engine-sort) {
-    margin-inline-start: auto;
   }
 
   .photo-draft-note {
