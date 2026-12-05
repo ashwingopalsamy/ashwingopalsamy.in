@@ -187,8 +187,9 @@
   background:
     radial-gradient(
       var(--sky-rx) var(--sky-ry) at var(--sky-x, 50%) calc(var(--sky-y) - var(--sky-scroll)),
-      var(--sky-glow),
-      var(--canvas)
+      var(--sky-glow) 0%,
+      var(--sky-glow-mid) 52%,
+      var(--canvas) 100%
     )
     no-repeat
     var(--canvas);
