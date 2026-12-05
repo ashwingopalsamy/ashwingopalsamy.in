@@ -40,9 +40,9 @@
   --sky-tone: var(--sky-day);
   --sky-mix: 44%;
   --sky-mix-mid: 16%;
-  --sky-rx: 120vw;
+  --sky-rx: 80vw;
   /* capped, so a tall window does not bring the source closer to the text */
-  --sky-ry: min(95vh, 50rem);
+  --sky-ry: min(70vh, 36rem);
   --sky-y: max(-12vh, -6rem);
   --sky-scroll: 0px;
 
