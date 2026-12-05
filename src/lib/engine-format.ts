@@ -30,6 +30,20 @@ function localParts(value: string): LocalTime {
   return { year, month, day, hour, minute, weekday: new Date(Date.UTC(year, month - 1, day)).getUTCDay() };
 }
 
+/** The sky's day-part at the wall-clock time a photo was taken, on the
+ *  boot's hours (layouts/Page.astro): dawn 05:00, day 08:00, dusk 17:00,
+ *  night 19:30. */
+export const DAY_PARTS = ["dawn", "day", "dusk", "night"] as const;
+
+export function dayPart(value: string): (typeof DAY_PARTS)[number] {
+  const { hour, minute } = localParts(value);
+  const at = hour * 60 + minute;
+  if (at >= 300 && at < 480) return "dawn";
+  if (at >= 480 && at < 1020) return "day";
+  if (at >= 1020 && at < 1170) return "dusk";
+  return "night";
+}
+
 /** Milliseconds since the epoch, for sorting photos taken in different zones. */
 export function takenEpoch(value: string | undefined): number {
   return value ? Date.parse(value) : 0;

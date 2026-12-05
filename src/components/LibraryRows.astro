@@ -11,7 +11,7 @@ interface Props {
 const { items, linkedTags, density = "full" } = Astro.props;
 ---
 
-<ul class:list={["library-rows", "surface-stack", `is-${density}`]}>
+<ul class:list={["library-rows", "surface-stack", `is-${density}`]} data-engine-list>
   {items.length > 0
     ? items.map((item) => <LibraryRow item={item} linkedTags={linkedTags} density={density} />)
     : <li class="ui-row ui-row--static" aria-live="polite"><span class="ui-row__title">Nothing here yet.</span></li>}

@@ -306,12 +306,13 @@ const pickIndex = quoteIndexOfTheDayServer();
     pointer-events: auto;
   }
 
+  /* the home paragraphs' size, leading and tracking (.refined-context) */
   .quote-text {
     font-family: inherit;
     font-weight: 400;
-    font-size: var(--text-lg);
-    line-height: 1.55;
-    letter-spacing: -0.005em;
+    font-size: var(--text-md);
+    line-height: var(--leading-relaxed);
+    letter-spacing: normal;
     color: var(--ink);
     transition: color var(--t-color);
     text-wrap: pretty;

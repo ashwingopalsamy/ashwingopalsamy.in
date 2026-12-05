@@ -61,6 +61,11 @@ const tabs = [
   { id: "all", label: "All", count: libraryTotal },
   ...shelves.map((shelf) => ({ id: shelf.kind, label: libraryLabels[shelf.kind], count: shelf.total })),
 ] as const;
+// The rows are built newest first; scripts/engine.ts reorders them.
+const librarySorts = [
+  { id: "newest", label: "Newest", dir: "desc" },
+  { id: "oldest", label: "Oldest", dir: "asc" },
+] as const;
 const linkedTags = await linkedTagSet();
 const collectionPage = libraryCollectionPageJsonLd([
   ...sortedBooks.map((entry) => ({ url: bookHref(entry) ? absUrl(bookHref(entry)!) : absUrl("/library/"), name: entry.data.title })),
@@ -83,11 +88,11 @@ const collectionPage = libraryCollectionPageJsonLd([
   ]}
 >
   <PageIntro title="library" lede="Things I keep close, newest first." />
-  <div class="library-tabs" data-library>
+  <div class="library-tabs" data-library data-engine>
     <span class="library-sentinel" aria-hidden="true"></span>
     <div class="library-veil" aria-hidden="true"></div>
     <div class="page-bar library-bar">
-      <div class="ui-seg page-bar__end library-seg">
+      <div class="ui-seg page-bar__start library-seg">
         <div class="ui-seg__track" role="tablist" aria-label="Library sections">
           <span class="ui-seg__ind" aria-hidden="true"></span>
           {tabs.map((tab) => (
@@ -106,11 +111,28 @@ const collectionPage = libraryCollectionPageJsonLd([
           ))}
         </div>
       </div>
+      <div class="ui-seg page-bar__end library-sort" data-engine-sort>
+        <div class="ui-seg__track" role="group" aria-label="Sort the library">
+          <span class="ui-seg__ind" aria-hidden="true"></span>
+          {librarySorts.map((sort, index) => (
+            <button
+              type="button"
+              class="ui-seg__item"
+              data-value={sort.id}
+              data-sort-key="date"
+              data-sort-dir={sort.dir}
+              aria-pressed={index === 0 ? "true" : "false"}
+            >
+              <span class="ui-cap__label">{sort.label}</span>
+            </button>
+          ))}
+        </div>
+      </div>
     </div>
 
     <div class="library-panels">
       <section id="library-panel-all" class="library-panel" role="tabpanel" aria-labelledby="library-tab-all" hidden={initialView !== "all"}>
-        {shelves.map((shelf) => <LibraryShelf shelf={shelf} linkedTags={linkedTags} />)}
+        {shelves.map((shelf) => <LibraryShelf shelf={{ ...shelf, items: itemsByKind[shelf.kind] }} linkedTags={linkedTags} />)}
       </section>
       {shelves.map((shelf) => (
         <section
@@ -146,6 +168,7 @@ const collectionPage = libraryCollectionPageJsonLd([
 </Page>
 
 <script>
+  import "../scripts/engine";
   import { isLibraryView } from "../lib/library-list";
   import { onPageCleanup, pageSignal } from "../scripts/lifecycle";
   import { initSegmented } from "../scripts/segmented";
@@ -207,7 +230,9 @@ const collectionPage = libraryCollectionPageJsonLd([
     if (sentinel) {
       const setStuck = () => {
         const stuck = wide.matches && above;
-        if (seg.hasAttribute("data-stuck") !== stuck) seg.toggleAttribute("data-stuck", stuck);
+        for (const glass of bar.querySelectorAll<HTMLElement>(":scope > .ui-seg")) {
+          if (glass.hasAttribute("data-stuck") !== stuck) glass.toggleAttribute("data-stuck", stuck);
+        }
       };
       const observer = new IntersectionObserver((entries) => {
         const entry = entries[entries.length - 1];
@@ -246,19 +271,27 @@ const collectionPage = libraryCollectionPageJsonLd([
     pointer-events: none;
   }
 
-  /* The row is .page-bar (global.css). The rim and padding hang outside
-     the rail, so the first segment's ink sits on it; from 42.5rem the
-     segment takes the end slot and its last ink sits on the rail's end. */
-  .library-seg {
+  /* The row is .page-bar (global.css): the tabs are its filter in the
+     start slot, the sort holds the end, each at its own width. The rims
+     hang outside the rail, so the first and last ink sit on it. */
+  .library-bar > .ui-seg {
     display: flex;
     inline-size: fit-content;
+  }
+
+  .library-seg {
     margin-inline-start: calc(var(--track-inset) * -1);
+  }
+
+  .library-sort {
+    margin-inline-end: calc(var(--track-inset) * -1);
   }
 
   /* Phones: the rim sits on the rail on both sides, as every page's bar. */
   @media (max-width: 38rem) {
-    .library-seg {
-      margin-inline-start: 0;
+    .library-seg,
+    .library-sort {
+      margin-inline: 0;
     }
   }
 
@@ -277,11 +310,30 @@ const collectionPage = libraryCollectionPageJsonLd([
     display: none;
   }
 
+  /* From 38rem, at the small size as every other page's bar, so the tabs
+     and the sort share one line. */
+  @media (min-width: 38rem) {
+    .library-bar .ui-seg__item {
+      gap: var(--cap-gap-sm);
+      block-size: var(--cap-32);
+      padding-inline: var(--cap-px-32);
+      font-size: var(--text-ui-sm);
+    }
+
+    /* 32 to look at, 44 to hit, as .ui-seg--sm */
+    .library-bar .ui-seg__item::before {
+      content: "";
+      position: absolute;
+      inset-block: calc((var(--cap-32) - var(--hit)) / 2);
+      inset-inline: calc(var(--step-1) / -2);
+      border-radius: var(--r-pill);
+    }
+  }
+
   /* Docked under the header: the row sticks, and only the segment takes
      the pointer, so rows passing under the empty start stay live. The
      glass turns to chrome (blur and all) only while stuck: segmented's
-     data-stuck, set by the sentinel above. At the small size, as every
-     other page's bar. */
+     data-stuck, set by the sentinel above. */
   @media (min-width: 42.5rem) {
     .library-bar {
       position: sticky;
@@ -290,25 +342,8 @@ const collectionPage = libraryCollectionPageJsonLd([
       pointer-events: none;
     }
 
-    .library-seg {
-      margin-inline: auto calc(var(--track-inset) * -1);
+    .library-bar > .ui-seg {
       pointer-events: auto;
-    }
-
-    .library-seg .ui-seg__item {
-      gap: var(--cap-gap-sm);
-      block-size: var(--cap-32);
-      padding-inline: var(--cap-px-32);
-      font-size: var(--text-ui-sm);
-    }
-
-    /* 32 to look at, 44 to hit, as .ui-seg--sm */
-    .library-seg .ui-seg__item::before {
-      content: "";
-      position: absolute;
-      inset-block: calc((var(--cap-32) - var(--hit)) / 2);
-      inset-inline: calc(var(--step-1) / -2);
-      border-radius: var(--r-pill);
     }
 
     /* Docked, the tabs are chrome too, so the header's veil carries on

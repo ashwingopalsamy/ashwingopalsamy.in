@@ -29,6 +29,13 @@ const accents = {
     margin-top: 0;
   }
 
+  /* The shelf holds the whole kind and shows its first three rows in the
+     current order, so a sort (scripts/engine.ts reorders the rows) brings
+     the oldest three forward too. */
+  .library-shelf :global(.library-rows > :nth-child(n + 4)) {
+    display: none;
+  }
+
   .library-shelf + .library-shelf {
     margin-top: var(--space-section);
   }
