@@ -19,6 +19,7 @@ interface Props {
 }
 
 const { id, label, items, variant } = Astro.props;
+const hasMark = Astro.slots.has("mark");
 
 function isNote(item: Props["items"][number]): item is NoteItem {
   return "title" in item;
@@ -36,7 +37,12 @@ function formatDate(iso: string): string {
 {
   items.length > 0 && (
     <section id={id} aria-labelledby={label ? `${id}-label` : undefined} data-enter>
-      {label && <SectionHeading id={`${id}-label`} title={label} />}
+      {label && hasMark && (
+        <SectionHeading id={`${id}-label`} title={label}>
+          <slot name="mark" slot="mark" />
+        </SectionHeading>
+      )}
+      {label && !hasMark && <SectionHeading id={`${id}-label`} title={label} />}
       <ul class="rows surface-stack" data-variant={variant} role="list">
         {items.map((item) => {
           const title = isNote(item)
@@ -96,10 +102,12 @@ function formatDate(iso: string): string {
     min-inline-size: 0;
   }
 
-  /* work: the name and its sentence side by side, one column on phones */
+  /* work: the name and its sentence side by side, one column on phones.
+     A fixed name column keeps every list's sentences on one line, with or
+     without the external arrow (internal arrows are hidden off home). */
   .rows[data-variant="craft"] .row-main {
     display: grid;
-    grid-template-columns: minmax(calc(var(--step) * 50), 0.75fr) minmax(0, 1.25fr);
+    grid-template-columns: calc(var(--step) * 56) minmax(0, 1fr);
     align-items: baseline;
     gap: var(--step-4);
   }

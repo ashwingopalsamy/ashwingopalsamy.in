@@ -1,0 +1,1824 @@
+/* Bento: Agvel's design system (agvel.org, styles/base.css and components.css), for pages that pass
+   layout="bento" to Page.astro. Full-bleed cards on a 12 column grid across the viewport, margin = gap = 8px
+   (4px under 38rem), card radius 20 (16 under 38rem). Every class is Agvel's with a b- prefix and every
+   token is Agvel's with a --b- prefix, defined only on bento pages, so nothing here reaches a rail page.
+   This site's own header, footer controls, palette, toast and segmented controls stay as they are. */
+
+/* ---- tokens ---- */
+:root[data-layout="bento"] {
+  --b-c1: oklch(1 0 0);
+  --b-c2: oklch(.94 .002 240);
+  --b-c3: oklch(.9 .003 240);
+  --b-c4: oklch(.85 .004 240);
+  --b-c5: oklch(.75 .005 240);
+  --b-c6: oklch(.54 .006 240);
+  --b-c7: oklch(.4 .005 240);
+  --b-c8: oklch(.3 .004 240);
+  --b-c9: oklch(.2 .003 240);
+  --b-base: var(--b-c1);
+  --b-card: oklch(.966 .002 240);
+  --b-canvas: var(--b-c1);
+  --b-ink: var(--b-c9);
+  --b-ink2: var(--b-c8);
+  --b-ghost: oklch(.49 .006 240);
+  --b-faint: var(--b-c5);
+  --b-dk-fill: oklch(.2 .003 240);
+  --b-dk-canvas: oklch(.27 .003 240);
+  --b-green: oklch(.68 .16 155);
+  --b-amber: oklch(.76 .16 65);
+  --b-red: oklch(.62 .22 25);
+  /* The hero tint is this site's sky over Pollachi at this hour. --sky-tone is registered and does not
+     inherit, so it is resolved here, on the root that carries it, into a property that does. */
+  --b-sky: var(--sky-tone);
+  --b-ink-fill: linear-gradient(180deg, oklch(.33 .004 240), oklch(.2 .003 240));
+  --b-on-ink: var(--b-c1);
+  --b-lift-0: 0 1px 1px oklch(0 0 0 / .04), 0 2px 6px -2px oklch(0 0 0 / .08);
+  --b-lift-2: 0 24px 64px -16px oklch(0 0 0 / .22);
+  --b-dur-press: 70ms;
+  --b-dur-tint: 110ms;
+  --b-dur-exit: 120ms;
+  --b-dur-shift: 200ms;
+  --b-dur-afterglow: 220ms;
+  --b-dur-enter: 240ms;
+  --b-dur-overlay: 280ms;
+  --b-dur-card-enter: 520ms;
+  --b-dur-roll: 680ms;
+  --b-dur-roll-interval: 2400ms;
+  --b-ease-enter: cubic-bezier(.16, 1, .3, 1);
+  --b-ease-exit: cubic-bezier(.55, 0, 1, .45);
+  --b-ease-travel: cubic-bezier(.65, 0, .35, 1);
+  --b-ease-snap: cubic-bezier(.2, 0, 0, 1);
+  --b-spring-snap: linear(0, .031, .106, .208, .321, .435, .544, .642, .728, .801, .861, .909, .946, .974, .994, 1.008, 1.016, 1.021, 1.023, 1.023, 1.022, 1.02, 1.017, 1.015, 1.012, 1.009, 1.007, 1.005, 1);
+  --b-spring-soft: linear(0, .014, .052, .105, .169, .238, .31, .381, .451, .516, .578, .634, .686, .732, .774, .81, .842, .87, .894, .914, .931, .946, .958, .968, .976, .983, .988, .993, 1);
+  --b-spring-pop: linear(0, .049, .171, .331, .503, .666, .809, .924, 1.01, 1.068, 1.101, 1.114, 1.113, 1.101, 1.084, 1.065, 1.045, 1.028, 1.013, 1.002, .994, .989, .987, .987, .988, .99, .992, .994, 1);
+  --b-m: 8px;
+  --b-r: 20px;
+  --b-pad: clamp(24px, 1rem + 2vw, 48px);
+  --b-rhythm: calc(1rem * 1.68);
+  --b-hl: clamp(1.65rem, 1.05rem + 1.75vw, 2.75rem);
+  --b-h2: clamp(1.3rem, 1.02rem + .85vw, 1.8rem);
+  /* the faces this site loads */
+  --b-sans: "Geist Variable", "Geist Fallback", system-ui, -apple-system, sans-serif;
+  --b-mono: "JetBrains Mono", "JetBrains Mono Fallback", ui-monospace, monospace;
+}
+
+:root[data-layout="bento"][data-theme="dark"] {
+  --b-base: oklch(.13 .003 240);
+  --b-card: oklch(.185 .003 240);
+  --b-canvas: oklch(.235 .003 240);
+  --b-ink: var(--b-c1);
+  --b-ink2: var(--b-c3);
+  --b-ghost: oklch(.72 .005 240);
+  --b-faint: var(--b-c7);
+  --b-dk-fill: oklch(.235 .003 240);
+  --b-dk-canvas: oklch(.3 .003 240);
+  --b-green: oklch(.72 .15 155);
+  --b-amber: oklch(.78 .15 65);
+  --b-red: oklch(.66 .2 25);
+  --b-ink-fill: linear-gradient(180deg, oklch(.99 0 0), oklch(.95 .002 240));
+  --b-on-ink: var(--b-c9);
+  --b-lift-0: 0 1px 1px oklch(0 0 0 / .3), 0 2px 8px -2px oklch(0 0 0 / .4);
+  --b-lift-2: 0 24px 64px -16px oklch(0 0 0 / .6);
+}
+
+/* no JS: data-theme is never set, so follow the device, as global.css does */
+@media (prefers-color-scheme: dark) {
+  :root[data-layout="bento"]:not([data-theme]) {
+    --b-base: oklch(.13 .003 240);
+    --b-card: oklch(.185 .003 240);
+    --b-canvas: oklch(.235 .003 240);
+    --b-ink: var(--b-c1);
+    --b-ink2: var(--b-c3);
+    --b-ghost: oklch(.72 .005 240);
+    --b-faint: var(--b-c7);
+    --b-dk-fill: oklch(.235 .003 240);
+    --b-dk-canvas: oklch(.3 .003 240);
+    --b-green: oklch(.72 .15 155);
+    --b-amber: oklch(.78 .15 65);
+    --b-red: oklch(.66 .2 25);
+    --b-ink-fill: linear-gradient(180deg, oklch(.99 0 0), oklch(.95 .002 240));
+    --b-on-ink: var(--b-c9);
+    --b-lift-0: 0 1px 1px oklch(0 0 0 / .3), 0 2px 8px -2px oklch(0 0 0 / .4);
+    --b-lift-2: 0 24px 64px -16px oklch(0 0 0 / .6);
+  }
+}
+
+/* a dark card in either theme: same names, other values, so every component works inside it */
+.b-dk {
+  --b-canvas: var(--b-dk-canvas);
+  --b-ink: var(--b-c1);
+  --b-ink2: var(--b-c3);
+  --b-ghost: oklch(.72 .005 240);
+  --b-faint: oklch(.5 .005 240);
+  --b-ink-fill: linear-gradient(180deg, oklch(.99 0 0), oklch(.95 .002 240));
+  --b-on-ink: var(--b-c9);
+  color: var(--b-ink);
+}
+
+:root[data-layout="bento"],
+.b-dk {
+  --b-wash: color-mix(in oklch, var(--b-ink) 4.5%, transparent);
+  --b-wash-press: color-mix(in oklch, var(--b-ink) 8%, transparent);
+  --b-edge-soft: color-mix(in oklch, var(--b-ink) 8%, transparent);
+  --b-edge: color-mix(in oklch, var(--b-ink) 11%, transparent);
+  --b-edge-strong: color-mix(in oklch, var(--b-ink) 20%, transparent);
+  --b-glass: color-mix(in oklch, var(--b-ink) 1.5%, var(--b-canvas));
+  --b-glass-hover: color-mix(in oklch, var(--b-ink) 4.5%, var(--b-canvas));
+  --b-rim-a: color-mix(in oklch, var(--b-ink) 8%, transparent);
+  --b-rim-b: color-mix(in oklch, var(--b-ink) 15%, transparent);
+}
+
+/* This site's own components inside a dark card (the quote block, glass and quiet capsules, links, the
+   profile previews) take the site's dark theme in either theme. Its derived tokens resolve on :root and
+   inherit as finished values, so all of them are restated here, not only --ink and --canvas. The values
+   are global.css's dark block; keep the two in step. --canvas is the dark card's raised surface, as
+   Agvel's .dk sets it. */
+.b-dk {
+  --canvas: var(--b-dk-canvas);
+  --ink: var(--color-1);
+  --muted: var(--color-3);
+  --faint: var(--color-4);
+  --ghost: var(--color-5);
+  --rule: var(--color-7);
+  --rule-strong: var(--color-6);
+  --vermilion: var(--acc-red);
+  --acc-amber: oklch(0.78 0.15 65);
+  --acc-blue: oklch(0.66 0.18 255);
+  --acc-violet: oklch(0.64 0.22 290);
+  --acc-red: oklch(0.66 0.2 25);
+  --acc-green: oklch(0.72 0.15 155);
+  --map-beacon: var(--ghost);
+  --nav-glass-bg: color-mix(in oklch, var(--canvas) 80%, transparent);
+  --nav-glass-border: color-mix(in oklch, var(--color-1) 13%, transparent);
+  --nav-glass-shadow:
+    inset 0 1px 0 color-mix(in oklch, var(--color-1) 12%, transparent),
+    0 8px 24px color-mix(in oklch, var(--color-9) 30%, transparent);
+  --chrome-surface-bg: var(--nav-glass-bg);
+  --chrome-surface-border: var(--nav-glass-border);
+  --chrome-surface-shadow: var(--nav-glass-shadow);
+  --surface-inline-bg: color-mix(in oklch, var(--color-1) 7%, var(--canvas));
+  --surface-raised: color-mix(in oklch, var(--ink) 4%, var(--canvas));
+  --code-bg: var(--surface-inline-bg);
+  --code-border: var(--chrome-surface-border);
+  --code-shadow: var(--chrome-surface-shadow);
+  --shadow-1: 0 6px 18px color-mix(in oklch, oklch(0 0 0) 40%, transparent);
+  --shadow-2: 0 8px 30px color-mix(in oklch, oklch(0 0 0) 55%, transparent);
+  --shadow-3: 0 20px 60px color-mix(in oklch, oklch(0 0 0) 65%, transparent);
+  --shadow-tooltip: 0 4px 20px color-mix(in oklch, oklch(0 0 0) 45%, transparent), 0 1px 3px color-mix(in oklch, oklch(0 0 0) 25%, transparent);
+  --shadow-inset: inset 0 1px 0 color-mix(in oklch, var(--color-1) 12%, transparent);
+  --surface-row-hover: color-mix(in oklch, var(--color-1) 5%, transparent);
+  --surface-row-current: color-mix(in oklch, var(--color-1) 6%, transparent);
+  --surface-row-disabled: color-mix(in oklch, var(--color-1) 2%, transparent);
+  --shiki-fg: var(--color-1);
+  --code-kw: #c084fc;
+  --code-func: #60a5fa;
+  --code-type: #38bdf8;
+  --code-str: #4ade80;
+  --code-const: #fb923c;
+  --code-comment: #71717a;
+  --loc-map-filter: grayscale(1) invert(1) brightness(1.45) contrast(0.9);
+  --loc-map-opacity: 0.94;
+  --cx-label-warning: oklch(0.82 0.12 65);
+  --glass-fill: color-mix(in oklch, var(--ink) 5%, var(--canvas));
+  --glass-fill-hover: color-mix(in oklch, var(--ink) 8%, var(--canvas));
+  --glass-fill-press: color-mix(in oklch, var(--ink) 11%, var(--canvas));
+  --glass-sheen: linear-gradient(180deg, color-mix(in oklch, var(--ink) 5%, transparent), transparent 62%);
+  --glass-rim: linear-gradient(
+    180deg,
+    color-mix(in oklch, var(--ink) 26%, transparent),
+    color-mix(in oklch, var(--ink) 9%, transparent) 42%,
+    color-mix(in oklch, var(--ink) 12%, transparent)
+  );
+  --glass-rim-hover: linear-gradient(
+    180deg,
+    color-mix(in oklch, var(--ink) 42%, transparent),
+    color-mix(in oklch, var(--ink) 15%, transparent) 42%,
+    color-mix(in oklch, var(--ink) 19%, transparent)
+  );
+  --glass-spec: inset 0 1px 0 color-mix(in oklch, var(--ink) 11%, transparent);
+  --glass-lift: var(--lift-0);
+  --lift-0: 0 1px 2px color-mix(in oklch, oklch(0 0 0) 30%, transparent);
+  --lift-1:
+    0 1px 2px color-mix(in oklch, oklch(0 0 0) 35%, transparent),
+    0 10px 24px -10px color-mix(in oklch, oklch(0 0 0) 75%, transparent);
+  --lift-2:
+    0 2px 6px color-mix(in oklch, oklch(0 0 0) 30%, transparent),
+    0 22px 44px -16px color-mix(in oklch, oklch(0 0 0) 85%, transparent);
+  --ink-fill: linear-gradient(180deg, oklch(1 0 0), oklch(0.985 0 0));
+  --ink-fill-hover: linear-gradient(180deg, oklch(0.93 0 0), oklch(0.915 0 0));
+  --ink-fill-press: linear-gradient(180deg, oklch(0.87 0 0), oklch(0.855 0 0));
+  --ink-edge: 0 0 transparent;
+  --ink-bloom: 0 10px 22px -12px color-mix(in oklch, var(--ink) 30%, transparent);
+  --wash: color-mix(in oklch, var(--ink) 6%, transparent);
+  --wash-press: color-mix(in oklch, var(--ink) 10%, transparent);
+  --edge-soft: color-mix(in oklch, var(--ink) 8%, transparent);
+  --edge: color-mix(in oklch, var(--ink) 13%, transparent);
+  --edge-strong: color-mix(in oklch, var(--ink) 24%, transparent);
+  --ok-ink: oklch(0.83 0.13 155);
+  --ok-wash: color-mix(in oklch, var(--acc-green) 17%, transparent);
+  --ok-edge: color-mix(in oklch, var(--acc-green) 38%, transparent);
+  --err-ink: oklch(0.81 0.12 25);
+  --err-wash: color-mix(in oklch, var(--acc-red) 17%, transparent);
+  --err-edge: color-mix(in oklch, var(--acc-red) 38%, transparent);
+  --toast-bg: color-mix(in oklch, oklch(0.97 0.002 240) 90%, transparent);
+  --toast-ink: var(--color-9);
+  --link-wash-press: color-mix(in oklch, var(--ink) 14%, transparent);
+  --focus-ring: 1.5px solid color-mix(in oklch, var(--ink) 45%, transparent);
+  --scrollbar-thumb: color-mix(in oklch, var(--ink) 14%, transparent);
+  --scrollbar-thumb-hover: color-mix(in oklch, var(--ink) 32%, transparent);
+  color-scheme: dark;
+}
+
+/* The light theme lights glass on the consumers themselves (global.css), which beats what they inherit
+   from the card; inside a dark card they keep the dark recipe instead. */
+:root[data-theme="light"] .b-dk :is(.ui-cap--glass, .ui-seg, .ui-dock, .ui-card, .ui-pager__card, .ui-tile) {
+  --glass-fill: color-mix(in oklch, var(--ink) 5%, var(--canvas));
+  --glass-sheen: linear-gradient(180deg, color-mix(in oklch, var(--ink) 5%, transparent), transparent 62%);
+  --glass-rim: linear-gradient(
+    180deg,
+    color-mix(in oklch, var(--ink) 26%, transparent),
+    color-mix(in oklch, var(--ink) 9%, transparent) 42%,
+    color-mix(in oklch, var(--ink) 12%, transparent)
+  );
+  --glass-rim-hover: linear-gradient(
+    180deg,
+    color-mix(in oklch, var(--ink) 42%, transparent),
+    color-mix(in oklch, var(--ink) 15%, transparent) 42%,
+    color-mix(in oklch, var(--ink) 19%, transparent)
+  );
+  --glass-spec: inset 0 1px 0 color-mix(in oklch, var(--ink) 11%, transparent);
+  --glass-lift: var(--lift-0);
+}
+
+:root[data-theme="light"] .b-dk :is(.ui-tip, .ui-seg[data-stuck]) {
+  --glass-sheen: linear-gradient(180deg, color-mix(in oklch, var(--ink) 5%, transparent), transparent 62%);
+}
+
+/* the profile previews' two neutral brands invert with the theme; a dark card is dark in both */
+:root[data-theme="light"] .b-dk :is(.social-preview__card--github, .social-preview__card--x) {
+  --cta-bg: var(--ink);
+  --cta-fg: var(--canvas);
+}
+
+/* ---- the shell on a bento page (Page.astro layout="bento") ---- */
+/* the base, with no sky of its own: the sky lives in the .b-sky cards, and behind the route blur too */
+:root[data-layout="bento"] {
+  background: var(--b-base);
+}
+
+:root[data-layout="bento"]::view-transition {
+  background: var(--b-base);
+}
+
+/* no inset page card: the cards are the surface */
+:root[data-layout="bento"] .viewport-frame {
+  display: none;
+}
+
+/* the header spans the viewport, its pieces aligned to the card text, floating over the first row */
+:root[data-layout="bento"] .column-header {
+  max-inline-size: none;
+  padding-inline: calc(var(--b-m) + var(--b-pad) - 6px);
+}
+
+:root[data-layout="bento"] .site-header {
+  padding-top: calc(var(--b-m) + 16px + env(safe-area-inset-top, 0px));
+}
+
+:root[data-layout="bento"] .scroll-veil {
+  display: none;
+}
+
+.b-body {
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+  inline-size: 100%;
+  min-inline-size: 0;
+}
+
+/* phones: room for this site's fixed bottom navigation, as .column-body keeps on rail pages */
+@media (max-width: 38rem) {
+  .b-body {
+    padding-bottom: var(--mobile-chrome-clearance);
+  }
+}
+
+/* ---- base ---- */
+/* Agvel's reset, at no specificity and only inside the bento, so this site's components keep theirs */
+:where(.b-page, .b-page *) {
+  box-sizing: border-box;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+}
+
+/* this site's element rules that would otherwise space the cards (same specificity, later) */
+:where(.b-page) section {
+  margin: 0;
+}
+
+:where(.b-page) p + p {
+  margin-top: 0;
+}
+
+:where(.b-page button) {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+:where(.b-page ul, .b-page ol) {
+  list-style: none;
+}
+
+.b-page,
+.b-footer {
+  color: var(--b-ink);
+  font: 400 16px/1.68 var(--b-sans);
+  font-feature-settings: "calt", "liga";
+  -webkit-font-smoothing: antialiased;
+}
+
+:where(.b-page) .lucide {
+  width: 16px;
+  height: 16px;
+  stroke-width: 1.75;
+  flex: none;
+  display: block;
+}
+
+.b-mono {
+  font-family: var(--b-mono);
+  letter-spacing: .01em;
+}
+
+.b-sp {
+  flex: 1;
+}
+
+/* glass */
+.b-glass {
+  border: 1px solid transparent;
+  background:
+    linear-gradient(var(--b-canvas), transparent 58%) padding-box,
+    linear-gradient(var(--b-glass), var(--b-glass)) padding-box,
+    linear-gradient(var(--b-rim-a), var(--b-rim-b)) border-box;
+  box-shadow: inset 0 1px 0 color-mix(in oklch, var(--b-canvas) 90%, transparent), var(--b-lift-0);
+  transition: background-color var(--b-dur-tint) var(--b-ease-snap), transform var(--b-dur-shift) var(--b-spring-pop);
+}
+
+@media (hover: hover) {
+  .b-glass.b-hov:hover {
+    background:
+      linear-gradient(var(--b-canvas), transparent 58%) padding-box,
+      linear-gradient(var(--b-glass-hover), var(--b-glass-hover)) padding-box,
+      linear-gradient(color-mix(in oklch, var(--b-ink) 14%, transparent), color-mix(in oklch, var(--b-ink) 24%, transparent)) border-box;
+  }
+}
+
+/* capsules */
+.b-cap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 48px;
+  padding: 0 20px;
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 500;
+  white-space: nowrap;
+  position: relative;
+}
+
+.b-cap.b-ink {
+  background: var(--b-ink-fill);
+  color: var(--b-on-ink);
+  box-shadow: inset 0 1px 0 oklch(1 0 0 / .12), var(--b-lift-0);
+  transition: filter var(--b-dur-tint), transform var(--b-dur-shift) var(--b-spring-pop);
+}
+
+@media (hover: hover) {
+  .b-cap.b-ink:hover {
+    filter: brightness(1.18);
+  }
+
+  .b-dk .b-cap.b-ink:hover,
+  :root[data-theme="dark"] .b-cap.b-ink:hover {
+    filter: brightness(.94);
+  }
+}
+
+.b-cap.b-q {
+  height: 40px;
+  padding: 0 16px;
+  color: var(--b-ghost);
+  transition: color var(--b-dur-tint), background-color var(--b-dur-afterglow), transform var(--b-dur-shift) var(--b-spring-pop);
+}
+
+@media (hover: hover) {
+  .b-cap.b-q:hover {
+    color: var(--b-ink);
+    background: var(--b-wash);
+    transition-duration: var(--b-dur-tint);
+  }
+}
+
+.b-circ {
+  width: 48px;
+  height: 48px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  color: var(--b-ink);
+  flex: none;
+  position: relative;
+}
+
+.b-circ.b-s40 {
+  width: 40px;
+  height: 40px;
+}
+
+.b-circ.b-s32 {
+  width: 32px;
+  height: 32px;
+}
+
+/* hit areas: every target reaches at least 44 × 44, centred on itself, without changing how it looks */
+.b-cap::before,
+.b-circ::before,
+.b-flinks a::before,
+.b-crumbs a::before {
+  content: "";
+  position: absolute;
+  inset: min(0px, calc(50% - 22px));
+}
+
+.b-flinks a,
+.b-crumbs a {
+  position: relative;
+}
+
+.b-press:active {
+  transform: scale(.96);
+  transition: transform var(--b-dur-press) var(--b-ease-snap);
+}
+
+.b-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: var(--b-c2);
+  color: var(--b-c8);
+  font-size: 13px;
+  font-weight: 450;
+  white-space: nowrap;
+}
+
+:root[data-theme="dark"] .b-chip {
+  background: oklch(.3 .004 240);
+  color: var(--b-c3);
+}
+
+.b-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 20px;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: var(--b-wash);
+  color: var(--b-ink2);
+  font-size: 11px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.b-pd {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--b-green);
+  flex: none;
+}
+
+.b-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 8px;
+  height: 32px;
+  padding: 0 12px;
+  margin-bottom: 24px;
+  border-radius: 999px;
+  background: color-mix(in oklch, var(--b-canvas) 72%, transparent);
+  box-shadow: inset 0 0 0 1px var(--b-edge-soft);
+  color: var(--b-ink2);
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.b-eyebrow .b-pd {
+  width: 7px;
+  height: 7px;
+}
+
+/* ---- the bento ---- */
+.b-page {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  /* main grows to fill a short page; its rows do not */
+  align-content: start;
+  gap: var(--b-m);
+  padding: var(--b-m);
+}
+
+.b-card {
+  position: relative;
+  grid-column: span 12;
+  border-radius: var(--b-r);
+  padding: var(--b-pad);
+  background: var(--b-card);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.b-card.b-dk {
+  background: var(--b-dk-fill);
+}
+
+.b-s8 { grid-column: span 8; }
+.b-s4 { grid-column: span 4; }
+.b-s6 { grid-column: span 6; }
+.b-s7 { grid-column: span 7; }
+.b-s5 { grid-column: span 5; }
+
+.b-tall {
+  min-height: max(620px, calc(100svh - 2 * var(--b-m)));
+}
+
+.b-mid {
+  min-height: 440px;
+}
+
+/* Hero colour: the sky over Pollachi at this hour, at card strength. Mixed in oklab, not Agvel's oklch:
+   the card is near-achromatic, so a polar mix swings dawn's and dusk's hue the short way round (the
+   reason global.css mixes its own sky in oklab). */
+.b-sky {
+  background: radial-gradient(
+    ellipse 120% 95% at var(--sky-x, 50%) -12%,
+    color-mix(in oklab, var(--b-sky) 62%, var(--b-card)) 0%,
+    color-mix(in oklab, var(--b-sky) 22%, var(--b-card)) 52%,
+    var(--b-card) 100%
+  );
+  transition: background-color 1s;
+}
+
+/* two-tone headlines: an ink sentence, then its ghost continuation, same weight */
+.b-two {
+  font-size: var(--b-hl);
+  font-weight: 480;
+  line-height: 1.16;
+  letter-spacing: -.024em;
+  text-wrap: balance;
+  max-width: 28ch;
+}
+
+.b-two .b-g {
+  color: var(--b-ghost);
+}
+
+.b-two.b-sm {
+  font-size: var(--b-h2);
+  line-height: 1.26;
+  letter-spacing: -.016em;
+  max-width: 40ch;
+  text-wrap: pretty;
+}
+
+/* a link in two-tone text: ink on the ghost, never underlined */
+.b-u {
+  color: var(--b-ink);
+  text-decoration: none;
+  transition: color var(--b-dur-tint);
+}
+
+.b-mid-v {
+  margin-block: auto;
+  padding-block: 96px 48px;
+}
+
+.b-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+/* the seal: pressed into the hero card like a stamp in leather. Same tone as the card, an inner shade
+   on the top walls and a light lip under the bottom edges; no shine, no colour of its own */
+.b-seal {
+  width: 112px;
+  height: 112px;
+  flex: none;
+  display: block;
+  margin-left: auto;
+  align-self: flex-end;
+}
+
+.b-seal svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
+}
+
+.b-seal text {
+  font-family: var(--b-sans);
+}
+
+.b-seal .b-sb { flood-color: #000; flood-opacity: .05; }
+.b-seal .b-ss { flood-color: #000; flood-opacity: .34; }
+.b-seal .b-sl { flood-color: #fff; flood-opacity: .8; }
+:root[data-theme="dark"] .b-seal .b-sb { flood-opacity: .18; }
+:root[data-theme="dark"] .b-seal .b-ss { flood-opacity: .62; }
+:root[data-theme="dark"] .b-seal .b-sl { flood-opacity: .1; }
+
+.b-sh {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 16px;
+  font-weight: 580;
+  letter-spacing: -.005em;
+}
+
+.b-note {
+  margin-top: 16px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--b-ghost);
+}
+
+/* rotating list, in perspective */
+.b-roll {
+  position: relative;
+  height: calc(var(--b-hl) * 1.16 * 5.2);
+  font-size: var(--b-hl);
+  font-weight: 480;
+  letter-spacing: -.024em;
+  line-height: 1.16;
+  perspective: 700px;
+  perspective-origin: 0 0;
+  margin-top: 2px;
+}
+
+.b-roll li {
+  position: absolute;
+  left: 0;
+  top: 0;
+  white-space: nowrap;
+  transform-origin: 0 50%;
+  color: var(--b-ghost);
+  transition: transform 680ms var(--b-ease-travel), opacity 680ms var(--b-ease-travel), color 300ms var(--b-ease-snap);
+  will-change: transform;
+}
+
+.b-roll li.on {
+  color: var(--b-amber);
+}
+
+/* copy glyph that turns into a self-drawing check */
+.b-cp {
+  display: grid;
+}
+
+.b-cp > svg {
+  grid-area: 1 / 1;
+  transition: opacity var(--b-dur-tint), transform var(--b-dur-shift) var(--b-spring-pop);
+}
+
+.b-cp .b-ok {
+  opacity: 0;
+  transform: scale(.6);
+  color: var(--b-green);
+}
+
+.b-cp.done .b-cpy {
+  opacity: 0;
+  transform: scale(.6);
+}
+
+.b-cp.done .b-ok {
+  opacity: 1;
+  transform: none;
+}
+
+.b-cp.done .b-ok path,
+.b-cp.done .b-ok polyline {
+  stroke-dasharray: 24;
+  stroke-dashoffset: 24;
+  animation: b-draw var(--b-dur-enter) var(--b-ease-enter) forwards;
+}
+
+@keyframes b-draw {
+  to { stroke-dashoffset: 0; }
+}
+
+.b-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  margin-top: auto;
+  padding-top: 40px;
+  font: 400 12px var(--b-mono);
+  color: var(--b-ghost);
+}
+
+.b-facts span {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* principles: centred line icons that draw themselves in */
+.b-pg {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 72px 24px;
+  padding-block: 72px;
+}
+
+.b-pg > div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.b-pg .lucide {
+  width: 44px;
+  height: 44px;
+  stroke-width: 1.15;
+  color: var(--b-ink);
+  margin-bottom: 20px;
+}
+
+.b-pg b {
+  font-size: 18px;
+  font-weight: 450;
+  letter-spacing: -.01em;
+  line-height: 1.35;
+}
+
+.b-pg span {
+  font-size: 16px;
+  line-height: 1.45;
+  color: var(--b-ghost);
+  max-width: 24ch;
+  text-wrap: balance;
+}
+
+.js .b-pg svg * {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+
+.js .b-pg.drawn svg * {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 1100ms var(--b-ease-enter) calc(var(--k, 0) * 90ms);
+}
+
+/* stream */
+.b-stream {
+  margin: 16px calc(var(--b-pad) * -1 + 12px) 0;
+}
+
+.b-srow {
+  display: grid;
+  grid-template-columns: 88px 92px minmax(0, 1fr) 16px;
+  grid-template-areas: "t k x a";
+  gap: 16px;
+  align-items: center;
+  padding: 12px;
+  border-radius: 12px;
+  color: var(--b-ghost);
+  transition: background-color var(--b-dur-afterglow) var(--b-ease-snap), transform var(--b-dur-shift) var(--b-spring-soft);
+}
+
+.b-srow time {
+  grid-area: t;
+  font-size: 12px;
+  position: relative;
+  top: 1px;
+}
+
+.b-srow .b-chip {
+  grid-area: k;
+  justify-self: start;
+}
+
+.b-srow .b-sx {
+  grid-area: x;
+}
+
+.b-srow > .lucide {
+  grid-area: a;
+}
+
+.b-srow b {
+  display: block;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--b-ink);
+  line-height: 1.3;
+}
+
+.b-srow .b-d {
+  font-size: 13px;
+}
+
+@media (hover: hover) {
+  .b-srow:hover {
+    background: var(--b-wash);
+    transition-duration: var(--b-dur-tint);
+  }
+
+  .b-srow:hover > .lucide {
+    color: var(--b-ink);
+  }
+}
+
+.b-srow:active {
+  transform: scale(.99);
+  transition: transform var(--b-dur-press) var(--b-ease-snap);
+}
+
+/* roadmap */
+.b-road {
+  position: relative;
+  margin-top: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.b-road > div {
+  position: relative;
+  display: grid;
+  grid-template-columns: 11px minmax(0, 1fr) auto;
+  column-gap: 16px;
+  align-items: start;
+}
+
+.b-road > div:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  left: 5px;
+  top: 13.5px;
+  width: 1px;
+  height: calc(100% + 28px);
+  background: var(--b-edge);
+}
+
+.b-road .b-pt {
+  width: 11px;
+  height: 11px;
+  border-radius: 999px;
+  margin-top: 8px;
+  background: var(--b-card);
+  box-shadow: inset 0 0 0 1.5px var(--b-faint);
+  position: relative;
+  z-index: 1;
+}
+
+.b-road .b-pt.b-live {
+  background: var(--b-green);
+  box-shadow: 0 0 0 3px var(--b-card);
+}
+
+.b-road .b-pt.b-next {
+  background: var(--b-card);
+  box-shadow: inset 0 0 0 1.5px var(--b-amber), 0 0 0 3px var(--b-card);
+}
+
+.b-road b {
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.b-road span.b-d {
+  display: block;
+  font-size: 14px;
+  color: var(--b-ghost);
+  line-height: 1.5;
+}
+
+/* text beside key and value rows */
+.b-cite {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 48px;
+  align-items: center;
+  min-height: 440px;
+}
+
+/* call to action row and footer sit on the page, not in cards */
+.b-cta {
+  grid-column: span 12;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 24px;
+  padding: 96px var(--b-pad) 72px;
+}
+
+.b-tilemark {
+  width: 64px;
+  height: 64px;
+  border-radius: 16px;
+  display: grid;
+  place-items: center;
+  background: var(--b-ink-fill);
+  color: var(--b-on-ink);
+  box-shadow: var(--b-lift-2), inset 0 1px 0 oklch(1 0 0 / .14);
+}
+
+.b-tilemark svg {
+  width: 40px;
+  height: 40px;
+}
+
+.b-cta h2 {
+  font-size: var(--b-hl);
+  font-weight: 480;
+  letter-spacing: -.024em;
+  line-height: 1.16;
+}
+
+.b-cta .b-btns {
+  display: flex;
+  gap: 8px;
+  margin-left: auto;
+}
+
+/* The footer (SiteFooter.astro, variant="bento"): the last full-width row, on the page base. Outside
+   <main>, so its inline padding is the grid's margin plus the card padding, where Agvel's in-grid footer
+   puts its text. Rooted to outrank the rail footer's scoped rules. */
+:root[data-layout="bento"] .b-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px 24px;
+  margin: 0;
+  padding: 16px calc(var(--b-m) + var(--b-pad)) calc(32px + var(--b-m));
+  border: 0;
+}
+
+.b-wm {
+  font: 600 22px/1 var(--b-sans);
+  letter-spacing: -.035em;
+}
+
+.b-fline {
+  flex: 1;
+  height: 1px;
+  background: var(--b-edge-soft);
+  min-width: 48px;
+}
+
+.b-place {
+  font-size: 14px;
+  color: var(--b-ghost);
+}
+
+.b-flinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  font-size: 14px;
+  color: var(--b-ink2);
+}
+
+.b-flinks a {
+  transition: color var(--b-dur-tint);
+}
+
+@media (hover: hover) {
+  .b-flinks a:hover {
+    color: var(--b-ghost);
+  }
+}
+
+.b-fctl {
+  display: flex;
+  gap: 4px;
+  margin-left: -12px;
+}
+
+/* this site's GitHub, sound and theme circles, in Agvel's footer tone */
+:root[data-layout="bento"] .b-fctl > :is(.b-circ, .ui-cap) {
+  color: var(--b-ink2);
+  transition: background-color var(--b-dur-afterglow), color var(--b-dur-tint);
+}
+
+@media (hover: hover) {
+  :root[data-layout="bento"] .b-fctl > :is(.b-circ, .ui-cap):hover {
+    background: var(--b-wash);
+    color: var(--b-ink);
+    transition-duration: var(--b-dur-tint);
+  }
+}
+
+/* a card in the first row whose top sits under the header starts its content below it */
+.b-ub {
+  padding-top: calc(64px + var(--b-pad));
+}
+
+/* cards arrive once, as they scroll in (bento/Reveal.astro; the boot sets .js on bento pages) */
+.js .b-rv {
+  opacity: 0;
+  transform: translateY(20px) scale(.985);
+  transition: opacity 520ms var(--b-ease-enter), transform 760ms var(--b-spring-soft);
+  transition-delay: calc(var(--k, 0) * 60ms);
+}
+
+.js .b-rv.in {
+  opacity: 1;
+  transform: none;
+}
+
+/* ---- inner pages ---- */
+/* hero card and breadcrumbs */
+.b-hero {
+  min-height: max(560px, calc(72svh - 2 * var(--b-m)));
+}
+
+.b-crumbs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 20px;
+  font-size: 13px;
+  color: var(--b-ghost);
+}
+
+.b-crumbs a {
+  transition: color var(--b-dur-tint);
+}
+
+@media (hover: hover) {
+  .b-crumbs a:hover {
+    color: var(--b-ink);
+  }
+}
+
+.b-crumbs .lucide {
+  width: 14px;
+  height: 14px;
+  color: var(--b-faint);
+}
+
+.b-crumbs [aria-current] {
+  color: var(--b-ink2);
+}
+
+/* icon disc; at the head of a card it sits 24px above the title */
+.b-ic {
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  background: var(--b-wash);
+  color: var(--b-ink);
+  flex: none;
+}
+
+.b-card > .b-ic {
+  margin-bottom: 24px;
+}
+
+/* key figures: display numbers with tabular figures; .b-stat is one figure alone on a card, at the same size */
+.b-kf {
+  margin-top: auto;
+}
+
+.b-kf > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 0;
+  border-top: 1px solid var(--b-edge);
+}
+
+.b-kf b {
+  font-size: var(--b-h2);
+  font-weight: 480;
+  letter-spacing: -.016em;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+.b-kf span {
+  font-size: 14px;
+  color: var(--b-ghost);
+  text-align: right;
+}
+
+.b-stat {
+  margin-top: 24px;
+  font-size: var(--b-h2);
+  font-weight: 480;
+  letter-spacing: -.016em;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+/* a row of chips */
+.b-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 24px;
+}
+
+/* category cards */
+.b-c4 {
+  grid-column: span 4;
+}
+
+.b-ch {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.b-cd {
+  margin-top: 8px;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--b-ghost);
+}
+
+.b-cd + .b-cd {
+  margin-top: 12px;
+}
+
+.b-ex {
+  margin-top: auto;
+  padding-top: 32px;
+}
+
+.b-ex > div {
+  background: var(--b-canvas);
+  border-radius: 12px;
+  box-shadow: 0 0 0 1px var(--b-edge-soft);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.b-ex p {
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--b-ink);
+  overflow-wrap: anywhere;
+}
+
+.b-ex dl {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 4px 12px;
+  align-items: baseline;
+  font-size: 12px;
+}
+
+.b-ex dt {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--b-ghost);
+}
+
+.b-ex dd {
+  font: 500 13px var(--b-mono);
+  color: var(--b-ink);
+  overflow-wrap: anywhere;
+}
+
+.b-ex dd.b-miss {
+  font-weight: 400;
+  color: var(--b-ghost);
+  text-decoration: line-through;
+  text-decoration-color: color-mix(in oklch, var(--b-red) 70%, transparent);
+}
+
+.b-ex .b-pd.b-r {
+  background: var(--b-red);
+}
+
+/* a footnote pinned to the bottom of its card */
+.b-note.b-end {
+  margin-top: auto;
+  padding-top: 32px;
+}
+
+/* method steps */
+.b-steps {
+  counter-reset: b-s;
+  margin-top: 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.b-steps li {
+  counter-increment: b-s;
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr);
+  column-gap: 16px;
+  align-items: start;
+}
+
+.b-steps li::before {
+  content: counter(b-s);
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  font: 500 12px var(--b-mono);
+  color: var(--b-ink2);
+  box-shadow: inset 0 0 0 1px var(--b-edge-strong);
+}
+
+.b-steps b {
+  display: block;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.75;
+}
+
+.b-steps span {
+  display: block;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--b-ghost);
+}
+
+.b-lede {
+  margin-top: 8px;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--b-ghost);
+  max-width: 46ch;
+}
+
+/* key and value rows: values in Geist; .b-kv.b-m (or b.b-m on one value) sets data in mono */
+.b-kv {
+  margin-top: 32px;
+}
+
+.b-kv > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 16px;
+  align-items: center;
+  min-height: 44px;
+  border-top: 1px solid var(--b-edge-soft);
+  font-size: 14px;
+  color: var(--b-ghost);
+}
+
+.b-kv b {
+  font-weight: 450;
+  font-size: 14px;
+  color: var(--b-ink);
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.b-kv.b-m b,
+.b-kv b.b-m {
+  font: 400 13px var(--b-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* .b-kv.b-st: a code in mono with a line under it on what it means, and its count */
+.b-kv.b-st > div {
+  padding-block: 8px;
+  align-items: start;
+}
+
+.b-kv.b-st > div > span {
+  color: var(--b-ink);
+  font: 400 13px var(--b-mono);
+  overflow-wrap: anywhere;
+}
+
+.b-kv.b-st small {
+  display: block;
+  margin-top: 4px;
+  font: 400 13px/1.5 var(--b-sans);
+  color: var(--b-ghost);
+}
+
+/* download rows: the stream row with an icon in the date slot, and a chip when there is one */
+.b-drow {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) auto 16px;
+  gap: 16px;
+  align-items: center;
+  padding: 12px;
+  border-radius: 12px;
+  color: var(--b-ghost);
+  transition: background-color var(--b-dur-afterglow) var(--b-ease-snap), transform var(--b-dur-shift) var(--b-spring-soft);
+}
+
+.b-drow:not(:has(> .b-chip)) {
+  grid-template-columns: 40px minmax(0, 1fr) 16px;
+}
+
+.b-drow b {
+  display: block;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--b-ink);
+  line-height: 1.3;
+}
+
+.b-drow .b-d {
+  font-size: 13px;
+}
+
+@media (hover: hover) {
+  .b-drow:hover {
+    background: var(--b-wash);
+    transition-duration: var(--b-dur-tint);
+  }
+
+  .b-drow:hover > .lucide {
+    color: var(--b-ink);
+  }
+}
+
+.b-drow:active {
+  transform: scale(.99);
+  transition: transform var(--b-dur-press) var(--b-ease-snap);
+}
+
+/* download rows that also show coverage (.b-dc) and version (.b-dv) */
+.b-dset .b-drow {
+  grid-template-columns: 40px minmax(0, 1fr) 148px 120px 16px;
+}
+
+.b-dc {
+  display: flex;
+  flex-direction: column;
+  font: 400 12px/1.6 var(--b-mono);
+  color: var(--b-ghost);
+}
+
+.b-dv {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  font: 400 11px var(--b-mono);
+  color: var(--b-ghost);
+}
+
+/* limits and ground rules */
+.b-lim {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.b-card > .b-lim {
+  margin-top: 32px;
+}
+
+.b-lim > div {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  column-gap: 16px;
+  align-items: start;
+}
+
+.b-lim b {
+  display: block;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+.b-lim b + span {
+  display: block;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--b-ghost);
+}
+
+/* licence groups: the licence in mono, a badge with its count, then what it covers */
+.b-lic {
+  margin-top: 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.b-lic > div {
+  padding-top: 16px;
+  border-top: 1px solid var(--b-edge-soft);
+}
+
+.b-lh {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.b-lh b {
+  font: 500 14px var(--b-mono);
+  color: var(--b-ink);
+}
+
+.b-lic p {
+  margin-top: 8px;
+  font: 400 12px/1.75 var(--b-mono);
+  color: var(--b-ghost);
+  overflow-wrap: anywhere;
+}
+
+/* terms rows: who, their terms, the attribution they ask for, and a link out. A list, not a table */
+.b-trm {
+  margin-top: 32px;
+}
+
+.b-tr {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr) minmax(0, 1fr) 96px;
+  gap: 16px;
+  align-items: center;
+  padding: 16px 0;
+  border-top: 1px solid var(--b-edge-soft);
+}
+
+.b-tr b {
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.b-tt {
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--b-ghost);
+}
+
+.b-ta {
+  font: 400 12px/1.75 var(--b-mono);
+  color: var(--b-ink2);
+  overflow-wrap: anywhere;
+}
+
+.b-tr .b-cap {
+  justify-self: end;
+}
+
+/* work tiles: one per release on a card, on the example box's surface, with the stream row's hover and press */
+.b-tiles {
+  margin-top: 32px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.b-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 216px;
+  padding: 20px;
+  border-radius: 12px;
+  background: var(--b-canvas);
+  box-shadow: 0 0 0 1px var(--b-edge-soft);
+  color: var(--b-ghost);
+  transition: background-color var(--b-dur-afterglow) var(--b-ease-snap), transform var(--b-dur-shift) var(--b-spring-soft);
+}
+
+.b-tile .b-th {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.b-tile .b-chip .lucide {
+  width: 14px;
+  height: 14px;
+}
+
+.b-tile b {
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.5;
+  color: var(--b-ink);
+}
+
+.b-tile .b-d {
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.b-tile .b-tf {
+  margin-top: auto;
+  padding-top: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--b-ink2);
+}
+
+@media (hover: hover) {
+  .b-tile:hover {
+    background: var(--b-wash);
+    transition-duration: var(--b-dur-tint);
+  }
+
+  .b-tile:hover .b-tf .lucide {
+    color: var(--b-ink);
+  }
+}
+
+.b-tile:active {
+  transform: scale(.99);
+  transition: transform var(--b-dur-press) var(--b-ease-snap);
+}
+
+/* ---- the about page's author card and contact pill ---- */
+/* the portrait in a full circle, lifted off the dark card */
+.b-av {
+  width: 96px;
+  height: 96px;
+  border-radius: 999px;
+  display: block;
+  object-fit: cover;
+  background: var(--b-c1);
+  box-shadow: var(--b-lift-2);
+}
+
+.b-who {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.b-who b {
+  font-size: var(--b-h2);
+  font-weight: 480;
+  letter-spacing: -.016em;
+  line-height: 1.26;
+}
+
+.b-who span {
+  font-size: 15px;
+  color: var(--b-ghost);
+  line-height: 1.6;
+}
+
+.b-handles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 24px;
+}
+
+.b-handles .b-cap {
+  height: 40px;
+  padding: 0 16px 0 12px;
+  font-size: 14px;
+}
+
+.b-aff {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-top: auto;
+  padding-top: 32px;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--b-ghost);
+}
+
+.b-aff .lucide {
+  height: calc(14px * 1.6);
+}
+
+.b-mail {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 48px;
+  padding: 0 3px 0 20px;
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 450;
+  margin-top: 32px;
+  align-self: flex-start;
+}
+
+.b-mail .b-cp {
+  margin-left: 8px;
+}
+
+/* ---- responsive ---- */
+@media (max-width: 60rem) {
+  .b-s7,
+  .b-s5,
+  .b-s6 {
+    grid-column: span 12;
+  }
+
+  .b-mid {
+    min-height: 0;
+  }
+
+  .b-pg {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .b-cite {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+  }
+
+  .b-tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .b-c4 {
+    grid-column: span 12;
+  }
+
+  .b-c4.b-mid {
+    min-height: 0;
+  }
+
+  .b-hero {
+    min-height: max(520px, 64svh);
+  }
+
+  .b-dset .b-drow {
+    grid-template-columns: 40px minmax(0, 1fr) 16px;
+  }
+
+  .b-dc,
+  .b-dv {
+    display: none;
+  }
+
+  .b-tr {
+    grid-template-columns: 160px minmax(0, 1fr) 96px;
+  }
+
+  .b-tr .b-ta {
+    grid-column: 2 / 4;
+    grid-row: 2;
+  }
+}
+
+@media (max-width: 52rem) {
+  .b-s8,
+  .b-s4 {
+    grid-column: span 12;
+  }
+
+  .b-tall.b-s8 {
+    min-height: max(560px, 86svh);
+  }
+
+  .b-tall.b-s4 {
+    min-height: 520px;
+  }
+
+  .b-ub {
+    padding-top: var(--b-pad);
+  }
+
+  .b-s4.b-hero {
+    min-height: 0;
+  }
+
+  .b-s4.b-hero .b-kf,
+  .b-s4.b-hero .b-who {
+    margin-top: 32px;
+  }
+}
+
+@media (max-width: 38rem) {
+  :root[data-layout="bento"] {
+    --b-m: 4px;
+    --b-r: 16px;
+  }
+
+  .b-pg {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 48px;
+    padding-block: 32px;
+  }
+
+  .b-srow {
+    grid-template-columns: auto minmax(0, 1fr) 16px;
+    grid-template-areas: "t k a" "x x x";
+    gap: 4px 12px;
+  }
+
+  .b-seal {
+    width: 96px;
+    height: 96px;
+  }
+
+  .b-cta {
+    padding: 64px var(--b-pad) 48px;
+  }
+
+  .b-cta .b-btns {
+    margin-left: 0;
+  }
+
+  /* the footer's room for the bottom navigation is .b-body's clearance, not Agvel's 96px */
+  .b-fline {
+    display: none;
+  }
+
+  .b-tiles {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .b-tile {
+    min-height: 0;
+  }
+
+  .b-drow {
+    grid-template-columns: 40px minmax(0, 1fr) 16px;
+  }
+
+  .b-drow .b-chip {
+    display: none;
+  }
+
+  .b-kf b,
+  .b-stat {
+    font-size: 1.4rem;
+  }
+
+  .b-tr {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .b-tr .b-tt,
+  .b-tr .b-ta {
+    grid-column: 1 / 3;
+    grid-row: auto;
+  }
+}
+
+/* Agvel's reduced-motion rule, on the bento's own surfaces only: the site's chrome keeps its own */
+@media (prefers-reduced-motion: reduce) {
+  .b-page,
+  .b-page *,
+  .b-page *::before,
+  .b-page *::after,
+  .b-footer,
+  .b-footer *,
+  .b-footer *::before,
+  .b-footer *::after {
+    animation: none !important;
+    transition-property: color, background-color, opacity !important;
+  }
+
+  .js .b-rv {
+    transform: none;
+  }
+}

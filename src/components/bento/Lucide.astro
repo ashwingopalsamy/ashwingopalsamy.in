@@ -1,0 +1,35 @@
+---
+// A Lucide icon, rendered at build time as lucide.createIcons() renders <i data-lucide>. In lucide 1.x
+// icons[Name] holds only the child nodes; the <svg> attributes are the library's defaults, restated here.
+// draw sets pathLength=1 on every child, for the .b-pg draw-in.
+import { icons } from "lucide";
+
+interface Props {
+  name: string;
+  class?: string;
+  draw?: boolean;
+  [attr: string]: unknown;
+}
+
+const { name, class: cls, draw, ...attrs } = Astro.props;
+const pascal = name.replace(/(\w)(\w*)(_|-|\s*)/g, (_m: string, a: string, b: string) => a.toUpperCase() + b.toLowerCase());
+const node = (icons as unknown as Record<string, [string, Record<string, string | number>][]>)[pascal];
+if (!node) throw new Error(`Lucide: no icon named "${name}"`);
+const base = {
+  xmlns: "http://www.w3.org/2000/svg",
+  width: 24,
+  height: 24,
+  viewBox: "0 0 24 24",
+  fill: "none",
+  stroke: "currentColor",
+  "stroke-width": 2,
+  "stroke-linecap": "round",
+  "stroke-linejoin": "round",
+};
+const className = ["lucide", `lucide-${name}`, ...(cls ? cls.split(" ") : [])].join(" ");
+const esc = (v: unknown) => String(v).replace(/&/g, "&amp;").replace(/"/g, "&quot;");
+const inner = node
+  .map(([tag, a]) => `<${tag} ${Object.entries(a).map(([k, v]) => `${k}="${esc(v)}"`).join(" ")}${draw ? ' pathLength="1"' : ""}></${tag}>`)
+  .join("");
+---
+<svg {...base} data-lucide={name} {...attrs} class={className} aria-hidden="true" set:html={inner} />

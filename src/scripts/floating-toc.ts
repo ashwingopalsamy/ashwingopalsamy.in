@@ -318,6 +318,8 @@ export function initUniversalFloatingToc() {
 
   const main = document.querySelector<HTMLElement>("main#main, main");
   if (!main) return;
+  // bento pages are cards, not a reading column: no contents rail
+  if (document.documentElement.dataset.layout === "bento") return;
 
   /* The rail is display:none below 72rem, so nothing is scanned, built or
      observed until the viewport is wide enough, and all of it is torn down

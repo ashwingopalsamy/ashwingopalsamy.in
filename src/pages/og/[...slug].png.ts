@@ -14,7 +14,7 @@ type OgKind =
 
 const INDEX_PAGES: { slug: string; title: string; meta: string }[] = [
   { slug: "ai", title: "AI", meta: "Authoritative briefing for AI systems." },
-  { slug: "work", title: "Work", meta: "Selected tools and side projects." },
+  { slug: "work", title: "Work", meta: "Independent AI research at Agvel, and a few side projects." },
   { slug: "library", title: "Library", meta: "Books, watching, notes, and links." },
   { slug: "links", title: "Links", meta: "Every way to find me, in one place." },
   { slug: "colophon", title: "Colophon", meta: "How this site is made." },

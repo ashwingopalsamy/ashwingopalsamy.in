@@ -1,0 +1,52 @@
+---
+// Bento pages only (Page.astro renders this for layout="bento"). Cards marked .b-rv arrive once as they
+// scroll in, staggered by their --k (bento.css), and a .b-pg grid draws its icons in. Runs on every page
+// of a visit, client navigations included. The boot in Page.astro sets the root .js class before paint,
+// which is what hides the cards until this runs.
+---
+<script>
+  import { onPageCleanup, pageSignal } from "../../scripts/lifecycle";
+
+  let revealed: AbortSignal | null = null;
+
+  function init() {
+    const signal = pageSignal();
+    if (revealed === signal || signal.aborted) return;
+    revealed = signal;
+    const targets = Array.from(document.querySelectorAll<HTMLElement>(".b-rv:not(.in), .b-pg:not(.drawn)"));
+    if (!targets.length) return;
+    const arrive = (el: HTMLElement) => {
+      if (el.classList.contains("b-rv")) el.classList.add("in");
+      if (el.classList.contains("b-pg")) el.classList.add("drawn");
+    };
+    if (!("IntersectionObserver" in window)) {
+      targets.forEach(arrive);
+      return;
+    }
+    const timers = new Set<number>();
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        const el = entry.target as HTMLElement;
+        io.unobserve(el);
+        if (el.classList.contains("b-rv")) el.classList.add("in");
+        // the icons start drawing just after their card has begun to arrive
+        if (el.classList.contains("b-pg")) {
+          const t = window.setTimeout(() => {
+            timers.delete(t);
+            el.classList.add("drawn");
+          }, 120);
+          timers.add(t);
+        }
+      });
+    }, { threshold: 0.12 });
+    targets.forEach((el) => io.observe(el));
+    onPageCleanup(() => {
+      io.disconnect();
+      timers.forEach((t) => window.clearTimeout(t));
+    }, signal);
+  }
+
+  init();
+  document.addEventListener("astro:page-load", init);
+</script>

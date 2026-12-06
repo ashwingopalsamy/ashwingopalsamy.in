@@ -4,11 +4,26 @@ import { buildMeta } from "../lib/build";
 import SoundToggle from "./SoundToggle.astro";
 import ThemeToggle from "./ThemeToggle.astro";
 
+interface Props {
+  /** "bento": Agvel's footer row (bento.css) with this site's clock and controls. */
+  variant?: "rail" | "bento";
+}
+
+const { variant = "rail" } = Astro.props;
+const bento = variant === "bento";
+const here = Astro.url.pathname;
+const links = [
+  { href: "/design/", label: "Design" },
+  { href: "/developers/", label: "Developers" },
+  { href: "/colophon/", label: "Colophon" },
+];
 const shortSha = buildMeta.commit;
 ---
 
-<footer class="site-footer">
-  <div class="footer-links">
+<footer class:list={["site-footer", { "b-footer": bento }]}>
+  {bento && <span class="b-wm">{site.name}</span>}
+  {bento && <span class="b-fline" aria-hidden="true"></span>}
+  {!bento && <div class="footer-links">
     <a class="footer-link ui-cap ui-cap--quiet ui-cap--40" href="/design/">
       <span class="ui-cap__label">Design</span>
     </a>
@@ -18,7 +33,7 @@ const shortSha = buildMeta.commit;
     <a class="footer-link ui-cap ui-cap--quiet ui-cap--40" href="/colophon/">
       <span class="ui-cap__label">Colophon</span>
     </a>
-  </div>
+  </div>}
 
   <button
     id="local-time"
@@ -32,7 +47,13 @@ const shortSha = buildMeta.commit;
     <span id="clock-tooltip" class="ui-tip ui-tip--above" role="tooltip">Pollachi · Around right now</span>
   </button>
 
-  <div class="footer-dock" role="group" aria-label="Footer controls">
+  {bento && (
+    <nav class="b-flinks" aria-label="Site">
+      {links.map((link) => <a href={link.href} aria-current={here.startsWith(link.href) ? "page" : undefined}>{link.label}</a>)}
+    </nav>
+  )}
+
+  <div class={bento ? "b-fctl" : "footer-dock"} role="group" aria-label="Footer controls">
     <a
       id="repo-btn"
       class="repo-btn ui-cap ui-cap--quiet ui-cap--40 ui-cap--icon"

@@ -10,7 +10,17 @@ import { quotes } from "../data/home";
  * Spotify lazy-mounts as the card nears the viewport, behind a loading
  * skeleton, with an 8s load timeout that falls back to an "Open in Spotify"
  * row.
+ * `part` renders one piece alone (music, place or quote), without the
+ * section, so a page can set each in a card of its own.
  */
+
+interface Props {
+  part?: "all" | "music" | "place" | "quote";
+}
+
+const { part = "all" } = Astro.props;
+const show = (p: Props["part"]) => part === "all" || part === p;
+const Wrap = part === "all" ? "section" : "div";
 
 const SPOTIFY_URL =
   "https://open.spotify.com/track/7iy5huRZ9bNI3ce79DcdCD?si=840308c6390e4ea1";
@@ -26,8 +36,15 @@ function quoteIndexOfTheDayServer() {
 const pickIndex = quoteIndexOfTheDayServer();
 ---
 
-<section class="connect" aria-label="Meanwhile" data-enter>
+<Wrap
+  class:list={["connect", { "connect--part": part !== "all" }]}
+  data-part={part === "all" ? undefined : part}
+  aria-label={part === "all" ? "Meanwhile" : undefined}
+  data-enter={part === "all" ? "" : undefined}
+>
+  {(show("music") || show("place")) && (
   <div class="connect-grid">
+    {show("music") && (
     <div class="spotify-wrap is-loading" data-spotify-url={SPOTIFY_URL}>
       <div class="spotify-skeleton" aria-hidden="true">
         <div class="sk-art"></div>
@@ -54,11 +71,13 @@ const pickIndex = quoteIndexOfTheDayServer();
         </span>
       </a>
     </div>
-    <LocationCard />
+    )}
+    {show("place") && <LocationCard />}
   </div>
+  )}
 
   {
-    quotes.length > 0 && (
+    show("quote") && quotes.length > 0 && (
       <div class="quote-block">
         <div id="quote-viewport">
           {
@@ -112,7 +131,7 @@ const pickIndex = quoteIndexOfTheDayServer();
       </div>
     )
   }
-</section>
+</Wrap>
 
 <style>
   .connect-grid {
@@ -254,6 +273,19 @@ const pickIndex = quoteIndexOfTheDayServer();
   .connect-grid :global(.loc-card) {
     min-height: 0;
     height: 100%;
+  }
+
+  /* one piece alone, inside a card: no bands, the piece fills the card */
+  :global(.connect--part) .connect-grid {
+    grid-template-rows: auto;
+  }
+
+  :global(.connect--part[data-part="place"]) .connect-grid {
+    grid-template-rows: 240px;
+  }
+
+  :global(.connect--part) .quote-block {
+    margin-top: 0;
   }
 
   /* One unit: the quote, then one footer row with the two controls at the

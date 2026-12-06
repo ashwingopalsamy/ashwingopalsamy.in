@@ -6,13 +6,14 @@ interface Props {
 }
 
 const { title, lede, eyebrow } = Astro.props;
+const hasLede = Boolean(lede) || Astro.slots.has("lede");
 ---
 
 <header class="page-intro" data-enter>
   {eyebrow && <p class="page-intro-eyebrow">{eyebrow}</p>}
   <h1><slot name="mark" />{title}</h1>
   <slot />
-  {lede && <p class="page-intro-lede">{lede}</p>}
+  {hasLede && <p class="page-intro-lede"><slot name="lede">{lede}</slot></p>}
 </header>
 
 <style>

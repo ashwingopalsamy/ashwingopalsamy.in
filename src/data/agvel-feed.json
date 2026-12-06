@@ -1,0 +1,62 @@
+{
+ "version": "https://jsonfeed.org/version/1.1",
+ "title": "Agvel",
+ "home_page_url": "https://agvel.org/",
+ "feed_url": "https://agvel.org/feed.json",
+ "description": "Agvel. AI, put to the test. New benchmarks, datasets and papers.",
+ "language": "en",
+ "icon": "https://agvel.org/icon-512.png",
+ "favicon": "https://agvel.org/favicon.svg",
+ "authors": [
+  {
+   "name": "Ashwin Gopalsamy",
+   "url": "https://ashwingopalsamy.in"
+  }
+ ],
+ "items": [
+  {
+   "id": "https://agvel.org/research/inferred-not-stated/#2026-12-04",
+   "url": "https://agvel.org/research/inferred-not-stated/",
+   "title": "Paper: Inferred, Not Stated",
+   "summary": "A confidence field makes models name a country no address states.",
+   "content_text": "A confidence field makes models name a country no address states.",
+   "date_published": "2026-12-04T00:00:00Z",
+   "tags": [
+    "Paper"
+   ]
+  },
+  {
+   "id": "https://agvel.org/datasets/thirukkural/#2026-11-15",
+   "url": "https://agvel.org/datasets/thirukkural/",
+   "title": "Dataset: Thirukkural v1.1.0",
+   "summary": "All 1,330 kurals in Tamil, every source and ruling logged.",
+   "content_text": "All 1,330 kurals in Tamil, every source and ruling logged.",
+   "date_published": "2026-11-15T00:00:00Z",
+   "tags": [
+    "Dataset"
+   ]
+  },
+  {
+   "id": "https://agvel.org/benchmarks/kuralbench/#2026-11-01",
+   "url": "https://agvel.org/benchmarks/kuralbench/",
+   "title": "Benchmark: KuralBench v1.4.0",
+   "summary": "Does a model know the Thirukkural? Scored by fixed rules.",
+   "content_text": "Does a model know the Thirukkural? Scored by fixed rules.",
+   "date_published": "2026-11-01T00:00:00Z",
+   "tags": [
+    "Benchmark"
+   ]
+  },
+  {
+   "id": "https://agvel.org/datasets/central-bank-rates/#2026-10-08",
+   "url": "https://agvel.org/datasets/central-bank-rates/",
+   "title": "Dataset: Central bank policy rates",
+   "summary": "Seven central banks since 2000, in one schema.",
+   "content_text": "Seven central banks since 2000, in one schema.",
+   "date_published": "2026-10-08T00:00:00Z",
+   "tags": [
+    "Dataset"
+   ]
+  }
+ ]
+}

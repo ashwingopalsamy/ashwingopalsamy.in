@@ -1,9 +1,18 @@
 ---
+import { getCollection } from "astro:content";
 import Page from "../layouts/Page.astro";
-import HomeRefinedPreview from "../components/HomeRefinedPreview.astro";
-import { site } from "../data/home";
+import Connect from "../components/Connect.astro";
+import SocialProfilePreviews from "../components/SocialProfilePreviews.astro";
+import Cta from "../components/bento/Cta.astro";
+import Lucide from "../components/bento/Lucide.astro";
+import Roll from "../components/bento/Roll.astro";
+import Seal from "../components/bento/Seal.astro";
+import { resumeUrl, site, socials } from "../data/home";
+import { getAgvelWork } from "../lib/agvel";
+import { getGithubContributions } from "../lib/github-contributions";
 import { webSiteJsonLd } from "../lib/jsonld";
-import { absUrl } from "../lib/urls";
+import { absUrl, slashPath } from "../lib/urls";
+import { agvelTiles, craftTiles, noteChip } from "../lib/work-tiles";
 
 const profilePage = {
   "@context": "https://schema.org",
@@ -18,8 +27,148 @@ const alternateFeeds = [
   { href: absUrl("/library/feed.xml"), title: "Library RSS", type: "application/rss+xml" },
   { href: absUrl("/library/feed.json"), title: "Library JSON Feed", type: "application/feed+json" },
 ];
+
+const agvel = await getAgvelWork();
+const latest = agvel[0];
+const craft = (await getCollection("craft")).sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+const tiles = [...agvelTiles(agvel.slice(0, 4)), ...craftTiles(craft)].slice(0, 6);
+
+const isProd = import.meta.env.PROD;
+const notes = (await getCollection("notes"))
+  .filter((n) => !isProd || !n.data.draft)
+  .sort((a, b) => b.data.date.getTime() - a.data.date.getTime())
+  .slice(0, 4);
+
+const quickLinks = socials.filter((s) => s.id === "github" || s.id === "linkedin" || s.id === "x");
+const contributions = await getGithubContributions();
+
+const ROLL = ["good machinery.", "cars.", "anthropology.", "history.", "long-form craft."];
+const ext = { target: "_blank", rel: "noopener noreferrer" };
 ---
 
-<Page bodyClass="home" jsonLd={[profilePage, webSiteJsonLd()]} alternateFeeds={alternateFeeds}>
-  <HomeRefinedPreview />
+<Page layout="bento" bodyClass="home" jsonLd={[profilePage, webSiteJsonLd()]} alternateFeeds={alternateFeeds}>
+  <section class="b-card b-s8 b-tall b-sky b-rv" id="top" aria-label="Ashwin Gopalsamy">
+    <div class="b-mid-v">
+      {latest && (
+        <a class="b-eyebrow" href={latest.href} {...ext}><span class="b-pd"></span>{latest.name} is out at Agvel</a>
+      )}
+      <h1 class="b-two">
+        Hey! I'm Ashwin. I build the infrastructure behind global payments. <span class="b-g">Staff Software Engineer at <a class="b-u" href="https://developers.pismo.io/pismo-docs" {...ext}>Pismo, a Visa company</a>. I study AI at <a class="b-u" href="https://cdso.utexas.edu/msai" {...ext}>UT Austin</a> and put AI to the test at <a class="b-u" href="https://agvel.org/" {...ext}>Agvel</a>.</span>
+      </h1>
+    </div>
+    <div class="b-foot">
+      <a class="b-cap b-ink b-press" href={site.cal} {...ext}>Let's talk<Lucide name="arrow-right" /></a>
+      {resumeUrl && (
+        <a class="b-cap b-glass b-hov b-press" href={resumeUrl} download="AshwinGopalsamy_Resume.pdf" data-astro-prefetch="false">Resume</a>
+      )}
+      <SocialProfilePreviews links={quickLinks} contributions={contributions} />
+      <Seal />
+    </div>
+  </section>
+
+  <section class="b-card b-s4 b-tall b-dk b-rv" style="--k:1" aria-label="Off the clock">
+    <div class="b-mid-v">
+      <p class="b-two">Off the clock, I'm happiest around</p>
+      <Roll items={ROLL} />
+    </div>
+    <div class="b-foot">
+      <a class="b-cap b-ink b-press" href="/library/">Library</a>
+      <a class="b-cap b-glass b-hov b-press" href="/more/photos/">Photos</a>
+      <a class="b-cap b-glass b-hov b-press" href="/more/cafe/">Cafes</a>
+    </div>
+  </section>
+
+  <section class="b-card b-rv" id="work" aria-labelledby="h-work">
+    <h2 class="b-two b-sm" id="h-work">The work. <span class="b-g">Research at Agvel, each release with its method, its sources and a version you can cite. Then the side projects I took far enough to keep.</span> <a class="b-u" href="/work/">All work</a></h2>
+    <div class="b-tiles">
+      {tiles.map((t) => (
+        <a class="b-tile" href={t.href} {...(t.external ? ext : {})}>
+          <span class="b-th"><span class="b-chip"><Lucide name={t.icon} />{t.kind}</span>{t.badge && <span class="b-badge">{t.badge}</span>}</span>
+          <b>{t.name}</b>
+          <span class="b-d">{t.line}</span>
+          <span class="b-tf"><span class="b-mono">{t.fig}</span><Lucide name={t.external ? "arrow-up-right" : "arrow-right"} /></span>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <section class="b-card b-s7 b-mid b-rv" id="latest" aria-labelledby="h-latest">
+    <h2 class="b-sh" id="h-latest">Latest writing</h2>
+    <div class="b-stream">
+      {notes.map((n) => (
+        <a class="b-srow" href={slashPath(`/blog/${n.id}`)}>
+          <time class="b-mono" datetime={n.data.date.toISOString().slice(0, 10)}>{n.data.date.toISOString().slice(0, 10)}</time>
+          <span class="b-chip">{noteChip(n.data.tags)}</span>
+          <span class="b-sx"><b>{n.data.title}</b>{n.data.description && <span class="b-d">{n.data.description}</span>}</span>
+          <Lucide name="arrow-right" />
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <section class="b-card b-s5 b-mid b-rv" style="--k:1" aria-labelledby="h-now">
+    <h2 class="b-sh" id="h-now">Right now</h2>
+    <div class="b-road">
+      <div><span class="b-pt b-live"></span><span><b>Pismo, a Visa company</b><span class="b-d">Staff Software Engineer on card payment authorization, in Go.</span></span><span class="b-badge">Since 2025</span></div>
+      <div><span class="b-pt b-live"></span><span><b>UT Austin</b><span class="b-d">Master of Science in Artificial Intelligence.</span></span><span class="b-badge">Since 2026</span></div>
+      <div><span class="b-pt b-live"></span><span><b>Agvel</b><span class="b-d">Independent research on how AI systems actually behave.</span></span><span class="b-badge">Since 2026</span></div>
+    </div>
+  </section>
+
+  <section class="b-card b-s6 b-mid b-rv" aria-labelledby="h-music">
+    <h2 class="b-two b-sm" id="h-music">On repeat. <span class="b-g">A track I keep coming back to.</span></h2>
+    <div class="b-slot"><Connect part="music" /></div>
+  </section>
+
+  <section class="b-card b-s6 b-mid b-rv" style="--k:1" aria-labelledby="h-place">
+    <h2 class="b-two b-sm" id="h-place">Pollachi, India. <span class="b-g">Where I work from, among coconut groves near the Western Ghats.</span></h2>
+    <div class="b-slot"><Connect part="place" /></div>
+  </section>
+
+  <section class="b-card b-dk b-rv b-quote" aria-labelledby="h-quote">
+    <div class="b-cite">
+      <h2 class="b-two b-sm" id="h-quote">Words I keep. <span class="b-g">A line I come back to, a different one each day.</span></h2>
+      <Connect part="quote" />
+    </div>
+  </section>
+
+  <Cta title="Have something in mind? Let's talk.">
+    {resumeUrl && <a class="b-cap b-glass b-hov b-press" href={resumeUrl} download="AshwinGopalsamy_Resume.pdf" data-astro-prefetch="false">Resume</a>}
+    <a class="b-cap b-ink b-press" href={site.cal} {...ext}>Let's talk<Lucide name="arrow-right" /></a>
+  </Cta>
 </Page>
+
+<style>
+  /* this site's own pieces sit at the foot of their card */
+  .b-slot {
+    margin-top: auto;
+    padding-top: 32px;
+  }
+
+  /* the quote is the card's voice: set at the card headline's size, the
+     row only as tall as the quote needs */
+  .b-quote .b-cite {
+    min-height: 0;
+    align-items: start;
+  }
+
+  .b-quote :global(.quote-text) {
+    font-size: var(--b-h2);
+    font-weight: 480;
+    letter-spacing: -0.016em;
+    line-height: 1.26;
+  }
+
+  /* one line under each title, as Agvel's stream keeps it */
+  .b-srow .b-d {
+    display: block;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  /* the profile previews open above their buttons, past the card's edge */
+  #top {
+    overflow: visible;
+  }
+</style>

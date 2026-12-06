@@ -9,6 +9,8 @@ import "../styles/geometry.css";
 import "../styles/global.css";
 import "../styles/controls.css";
 import "../styles/motion.css";
+// Agvel's bento, for layout="bento"; every rule is scoped to it, so rail pages are untouched.
+import "../styles/bento.css";
 import { site } from "../data/home";
 import { buildMeta } from "../lib/build";
 import { organizationJsonLd, personJsonLd } from "../lib/jsonld";
@@ -20,6 +22,7 @@ import SiteHeader from "../components/SiteHeader.astro";
 import SiteFooter from "../components/SiteFooter.astro";
 import CommandPalette from "../components/CommandPalette.astro";
 import LabPanel from "../components/LabPanel.astro";
+import BentoReveal from "../components/bento/Reveal.astro";
 
 interface Props {
   title?: string;
@@ -56,6 +59,9 @@ interface Props {
   /** article:tag (one per entry) and article:section for ogType=article notes. */
   articleTags?: string[];
   articleSection?: string;
+  /** "rail" (default): the centred rail. "bento": Agvel's full-bleed card grid (bento.css), the
+      header across the viewport and the footer as the last row on the page base. */
+  layout?: "rail" | "bento";
 }
 
 const {
@@ -79,7 +85,9 @@ const {
   modifiedTime,
   articleTags,
   articleSection,
+  layout = "rail",
 } = Astro.props;
+const bento = layout === "bento";
 const canonical = new URL(Astro.url.pathname, site.url);
 const explicitMarkdownAlternate = alternates?.find((alt) => alt.type === "text/markdown");
 const generatedMarkdownMirror = coreMarkdownMirrorPath(Astro.url.pathname);
@@ -104,6 +112,7 @@ const documentTitle = isHome
   data-build-id={buildMeta.buildId}
   data-build-at={buildMeta.builtAt}
   data-build-commit={buildMeta.commit ?? undefined}
+  data-layout={bento ? "bento" : undefined}
 >
   <head>
     <meta charset="utf-8" />
@@ -192,6 +201,9 @@ const documentTitle = isHome
           target = target || document;
           apply(current, false, target);
           stampSky(target);
+          // Bento cards are hidden until their reveal script runs (bento.css keys on .js); set before
+          // paint, and on the incoming document, since a swap replaces every root attribute.
+          if (target.documentElement.getAttribute("data-layout") === "bento") target.documentElement.classList.add("js");
           if (target !== document && introHasAnimated()) target.documentElement.dataset.introAnimated = "true";
         }
 
@@ -459,19 +471,21 @@ const documentTitle = isHome
       </div>
       <CommandPalette />
     </div>
-    <div class:list={["column", "column-body", bodyClass]}>
+    <div class:list={bento ? ["b-body", bodyClass] : ["column", "column-body", bodyClass]}>
       <main
         id="main"
+        class={bento ? "b-page" : undefined}
         data-route-content
         data-navigation-phase="idle"
         data-pagefind-body={pagefind ? "" : undefined}
         data-pagefind-ignore={pagefind ? undefined : "true"}
       >
-        {label && <h1 class="page-label">{label}</h1>}
+        {label && !bento && <h1 class="page-label">{label}</h1>}
         <slot />
       </main>
-      <SiteFooter />
+      <SiteFooter variant={layout} />
     </div>
+    {bento && <BentoReveal />}
     <div class="viewport-frame" transition:persist="viewport-frame" aria-hidden="true"></div>
     <div class="page-scrollbar" transition:persist="page-scrollbar" aria-hidden="true"><div class="page-scrollbar-thumb"></div></div>
     {import.meta.env.DEV && <LabPanel />}

@@ -1,38 +1,57 @@
 ---
 import { getCollection } from "astro:content";
 import Page from "../layouts/Page.astro";
-import ContentList from "../components/ContentList.astro";
-import PageIntro from "../components/PageIntro.astro";
-import type { CraftItem } from "../data/home";
+import Cta from "../components/bento/Cta.astro";
+import Lucide from "../components/bento/Lucide.astro";
+import Seal from "../components/bento/Seal.astro";
+import { AGVEL_LIMIT, AGVEL_URL, getAgvelWork } from "../lib/agvel";
 import { collectionPageJsonLd } from "../lib/jsonld";
 import { ogPath } from "../lib/og-url";
 import { absUrl, slashPath } from "../lib/urls";
+import { agvelTiles, craftTiles, type WorkTile } from "../lib/work-tiles";
 
 const entries = (await getCollection("craft")).sort(
   (a, b) => b.data.date.getTime() - a.data.date.getTime()
 );
+const agvel = (await getAgvelWork()).slice(0, AGVEL_LIMIT);
+const latest = agvel[0];
 
-const items: CraftItem[] = entries.map((e) => ({
-  name: e.data.title,
-  sentence: e.data.note ?? e.data.description,
-  href: slashPath(`/work/${e.data.slug}`),
-}));
+const groups: { id: string; title: string; ghost: string; tiles: WorkTile[] }[] = [
+  {
+    id: "agvel",
+    title: "Agvel.",
+    ghost: "Each release ships with its method, its sources and a version you can cite.",
+    tiles: agvelTiles(agvel),
+  },
+  {
+    id: "side-projects",
+    title: "Side projects.",
+    ghost: "Smaller tools and explainers, taken far enough to keep.",
+    tiles: craftTiles(entries),
+  },
+];
 
 const description =
-  "Selected tools and side projects by Ashwin Gopalsamy: small, finished things built with care.";
+  "Ashwin Gopalsamy's work: independent AI research at Agvel, with open benchmarks, datasets and papers, plus a few side projects.";
 
 const jsonLd = collectionPageJsonLd({
   url: "/work",
   name: "Work",
   description,
-  items: entries.map((e) => ({
-    url: slashPath(`/work/${e.data.slug}`),
-    name: e.data.title,
-  })),
+  items: [
+    ...agvel.map((a) => ({ url: a.href, name: a.name })),
+    ...entries.map((e) => ({
+      url: slashPath(`/work/${e.data.slug}`),
+      name: e.data.title,
+    })),
+  ],
 });
+
+const ext = { target: "_blank", rel: "noopener noreferrer" };
 ---
 
 <Page
+  layout="bento"
   title="Work"
   description={description}
   ogImage={ogPath("work")}
@@ -43,6 +62,66 @@ const jsonLd = collectionPageJsonLd({
     { href: absUrl("/library/feed.json"), title: "Library JSON Feed", type: "application/feed+json" },
   ]}
 >
-  <PageIntro title="work" lede="Tools and side projects I have taken far enough to keep." />
-  <ContentList id="work" items={items} variant="craft" />
+  <section class="b-card b-s8 b-hero b-sky b-rv" id="top" aria-labelledby="h-top">
+    <div class="b-mid-v">
+      <nav class="b-crumbs" aria-label="Breadcrumb"><a href="/">Home</a><Lucide name="chevron-right" /><span aria-current="page">Work</span></nav>
+      <h1 class="b-two" id="h-top">Work. <span class="b-g">I test how AI systems actually behave, starting with money, and publish the benchmarks, datasets and papers at <a class="b-u" href={AGVEL_URL} {...ext}>Agvel</a>. Beside it, a few side projects.</span></h1>
+    </div>
+    <div class="b-foot">
+      <a class="b-cap b-ink b-press" href={AGVEL_URL} {...ext}>Open Agvel<Lucide name="arrow-up-right" /></a>
+      <a class="b-cap b-glass b-hov b-press" href="#side-projects">Side projects</a>
+      <Seal />
+    </div>
+  </section>
+
+  <section class="b-card b-s4 b-hero b-dk b-rv" style="--k:1" aria-labelledby="h-glance">
+    <h2 class="b-sh" id="h-glance">At a glance</h2>
+    <div class="b-kf">
+      <div><b>{agvel.length}</b><span>Agvel releases</span></div>
+      <div><b>{entries.length}</b><span>Side projects</span></div>
+      <div><b>2026</b><span>Agvel started</span></div>
+    </div>
+  </section>
+
+  {groups.map((g) => (
+    <section class="b-card b-rv" id={g.id} aria-labelledby={`h-${g.id}`}>
+      <h2 class="b-two b-sm" id={`h-${g.id}`}>{g.title} <span class="b-g">{g.ghost}</span></h2>
+      <div class="b-tiles" data-cols={g.tiles.length === 4 ? "4" : undefined}>
+        {g.tiles.map((t) => (
+          <a class="b-tile" href={t.href} {...(t.external ? ext : {})}>
+            <span class="b-th"><span class="b-chip"><Lucide name={t.icon} />{t.kind}</span>{t.badge && <span class="b-badge">{t.badge}</span>}</span>
+            <b>{t.name}</b>
+            <span class="b-d">{t.line}</span>
+            <span class="b-tf"><span class="b-mono">{t.fig}</span><Lucide name={t.external ? "arrow-up-right" : "arrow-right"} /></span>
+          </a>
+        ))}
+      </div>
+    </section>
+  ))}
+
+  {latest && (
+    <Cta title={`Start with ${latest.name}`}>
+      <a class="b-cap b-glass b-hov b-press" href={AGVEL_URL} {...ext}>All of Agvel</a>
+      <a class="b-cap b-ink b-press" href={latest.href} {...ext}>Open it<Lucide name="arrow-up-right" /></a>
+    </Cta>
+  )}
 </Page>
+
+<style>
+  /* four tiles sit four across rather than three and one */
+  .b-tiles[data-cols="4"] {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  @media (max-width: 60rem) {
+    .b-tiles[data-cols="4"] {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 38rem) {
+    .b-tiles[data-cols="4"] {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

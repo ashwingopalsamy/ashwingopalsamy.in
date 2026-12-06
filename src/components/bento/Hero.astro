@@ -1,0 +1,39 @@
+---
+// The page's opening card, as Agvel opens every page: the hour's sky,
+// breadcrumbs, a two-tone headline, the page's capsules (default slot) and
+// the seal. Pair it with an s4 card beside it.
+import Lucide from "./Lucide.astro";
+import Seal from "./Seal.astro";
+
+interface Crumb {
+  label: string;
+  href: string;
+}
+
+interface Props {
+  /** the ink half of the headline, without its full stop */
+  title: string;
+  /** the ghost half; or pass markup in the "ghost" slot */
+  ghost?: string;
+  /** trail before this page; Home alone by default */
+  crumbs?: Crumb[];
+  /** this page's crumb; the title by default */
+  current?: string;
+}
+
+const { title, ghost, crumbs = [{ label: "Home", href: "/" }], current } = Astro.props;
+---
+
+<section class="b-card b-s8 b-hero b-sky b-rv" id="top" aria-labelledby="h-top">
+  <div class="b-mid-v">
+    <nav class="b-crumbs" aria-label="Breadcrumb">
+      {crumbs.map((c) => <><a href={c.href}>{c.label}</a><Lucide name="chevron-right" /></>)}
+      <span aria-current="page">{current ?? title}</span>
+    </nav>
+    <h1 class="b-two" id="h-top">{title}. <span class="b-g"><slot name="ghost">{ghost}</slot></span></h1>
+  </div>
+  <div class="b-foot">
+    <slot />
+    <Seal />
+  </div>
+</section>

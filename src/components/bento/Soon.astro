@@ -1,0 +1,36 @@
+---
+// A More page with nothing real to show yet, in the bento layout: the sky
+// card names the page and what it will hold, a dark card says it is on the
+// way, and the closing tile leads back to More.
+import Cta from "./Cta.astro";
+import Hero from "./Hero.astro";
+import Lucide from "./Lucide.astro";
+
+interface Props {
+  title: string;
+  description: string;
+}
+
+const { title, description } = Astro.props;
+---
+
+<Hero title={title} ghost={description} crumbs={[{ label: "Home", href: "/" }, { label: "More", href: "/more/" }]}>
+  <a class="b-cap b-ink b-press" href="/more/"><Lucide name="arrow-left" />More</a>
+  <a class="b-cap b-glass b-hov b-press" href="/library/">Library</a>
+</Hero>
+
+<section class="b-card b-s4 b-hero b-dk b-rv" style="--k:1" aria-labelledby="h-soon">
+  <h2 class="b-sh" id="h-soon">Coming soon</h2>
+  <p class="b-two b-sm b-soon">Not yet. <span class="b-g">It opens once every entry is real.</span></p>
+</section>
+
+<Cta title="Meanwhile, the library is open">
+  <a class="b-cap b-glass b-hov b-press" href="/more/">All of More</a>
+  <a class="b-cap b-ink b-press" href="/library/">Library<Lucide name="arrow-right" /></a>
+</Cta>
+
+<style>
+  .b-soon {
+    margin-top: auto;
+  }
+</style>

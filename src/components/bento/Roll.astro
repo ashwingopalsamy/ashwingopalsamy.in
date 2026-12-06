@@ -1,0 +1,78 @@
+---
+// The rolling list: a word turns over every 2400ms, the current one in amber, the rest receding in
+// perspective. The first pose is rendered here, so it is right before any script runs; the script only
+// moves it on, and holds still while the tab is hidden or under reduced motion.
+import { pose } from "./roll";
+
+interface Props {
+  items: string[];
+  label?: string;
+  class?: string;
+}
+
+const { items, label = "Topics", class: cls } = Astro.props;
+const n = items.length;
+---
+<ul class:list={["b-roll", cls]} aria-label={label}>
+  {items.map((item, i) => {
+    const p = pose(i, 0, n);
+    return <li class={p.k === 0 ? "on" : undefined} style={`transform:${p.transform};opacity:${p.opacity}`}>{item}</li>;
+  })}
+</ul>
+
+<script>
+  import { onPageCleanup, pageSignal } from "../../scripts/lifecycle";
+  import { pose } from "./roll";
+
+  interface Rolling {
+    items: HTMLElement[];
+    ks: number[];
+    ri: number;
+  }
+
+  const INTERVAL = 2400;
+  let started: AbortSignal | null = null;
+
+  function place(list: Rolling) {
+    const n = list.items.length;
+    list.items.forEach((li, i) => {
+      const p = pose(i, list.ri, n);
+      // the item waiting above jumps to the back unseen, without a transition
+      const wrap = list.ks[i] === -1 && p.k === n - 2;
+      if (wrap) li.style.transition = "none";
+      li.style.transform = p.transform;
+      li.style.opacity = String(p.opacity);
+      li.classList.toggle("on", p.k === 0);
+      if (wrap) {
+        void li.offsetWidth;
+        li.style.transition = "";
+      }
+      list.ks[i] = p.k;
+    });
+  }
+
+  function init() {
+    const signal = pageSignal();
+    if (started === signal || signal.aborted) return;
+    started = signal;
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const lists: Rolling[] = Array.from(document.querySelectorAll<HTMLElement>(".b-roll"))
+      .map((ul) => {
+        const items = Array.from(ul.children) as HTMLElement[];
+        return { items, ks: items.map((_, i) => pose(i, 0, items.length).k), ri: 0 };
+      })
+      .filter((list) => list.items.length > 1);
+    if (!lists.length) return;
+    const timer = window.setInterval(() => {
+      if (document.hidden) return;
+      lists.forEach((list) => {
+        list.ri = (list.ri + 1) % list.items.length;
+        place(list);
+      });
+    }, INTERVAL);
+    onPageCleanup(() => window.clearInterval(timer), signal);
+  }
+
+  init();
+  document.addEventListener("astro:page-load", init);
+</script>

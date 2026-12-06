@@ -1,96 +1,122 @@
 ---
 import Page from "../layouts/Page.astro";
-import PageIntro from "../components/PageIntro.astro";
-import SectionHeading from "../components/SectionHeading.astro";
+import Cta from "../components/bento/Cta.astro";
+import Lucide from "../components/bento/Lucide.astro";
+import Seal from "../components/bento/Seal.astro";
+import { resumeUrl, site, socials } from "../data/home";
 import { ogPath } from "../lib/og-url";
+import { profileIconPaths } from "../lib/profile-icons";
 
 const ogImage = ogPath("about");
+const handles = socials.filter((s) => s.id === "github" || s.id === "linkedin" || s.id === "x");
+const email = socials.find((s) => s.id === "email");
+const ext = { target: "_blank", rel: "noopener noreferrer" };
 ---
 
 <Page
+  layout="bento"
   title="About"
   description="Biographical background, technical focus, and professional history of Ashwin Gopalsamy."
   ogImage={ogImage}
   ogImageAlt="About · Ashwin Gopalsamy"
 >
-  <PageIntro
-    title="about"
-    lede="Software engineer focused on sub-second payment authorization and distributed systems."
-  />
+  <section class="b-card b-s8 b-hero b-sky b-rv" id="top" aria-labelledby="h-top">
+    <div class="b-mid-v">
+      <nav class="b-crumbs" aria-label="Breadcrumb"><a href="/">Home</a><Lucide name="chevron-right" /><span aria-current="page">About</span></nav>
+      <h1 class="b-two" id="h-top">I'm Ashwin Gopalsamy. <span class="b-g">A staff software engineer who builds payment authorization systems, a graduate student in artificial intelligence, and the person behind <a class="b-u" href="https://agvel.org/" {...ext}>Agvel</a>.</span></h1>
+    </div>
+    <div class="b-foot">
+      <a class="b-cap b-ink b-press" href={site.cal} {...ext}>Let's talk<Lucide name="arrow-right" /></a>
+      {resumeUrl && (
+        <a class="b-cap b-glass b-hov b-press" href={resumeUrl} download="AshwinGopalsamy_Resume.pdf" data-astro-prefetch="false">Resume</a>
+      )}
+      <Seal />
+    </div>
+  </section>
 
-  <div class="page-prose" data-enter>
-    <section class="about-section">
-      <SectionHeading title="Engineering and Infrastructure" />
-      <p class="about-p">
-        I am a <span class="about-k">Staff Software Engineer at Pismo, a Visa company</span>,
-        working on distributed payment authorization systems. My work focuses on the ingress
-        layer that parses, validates, and routes ISO 8583 messages from global card networks
-        under strict PCI-DSS constraints and sub-second latency budgets.
-      </p>
-      <p class="about-p">
-        My primary language is <span class="about-k">Go</span>. Before Pismo, I spent three years
-        at <span class="about-k">Solaris SE</span> building core-banking microservices,
-        interest-bearing financial products, transaction processing engines, and card network
-        integrations. Earlier in my career, I spent time at Hexaware Technologies and Microsoft.
-      </p>
-    </section>
+  <section class="b-card b-s4 b-hero b-dk b-ub b-rv" style="--k:1" aria-labelledby="h-who">
+    <img class="b-av" src="/portrait.webp" width="96" height="96" alt="" decoding="async" />
+    <div class="b-who">
+      <b id="h-who">Ashwin Gopalsamy</b>
+      <span>Staff Software Engineer at Pismo, a Visa company. Pollachi, India.</span>
+    </div>
+    <div class="b-handles">
+      {handles.map((h) => (
+        <a class="b-cap b-glass b-hov b-press" href={h.href} target="_blank" rel="me noopener noreferrer">
+          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="currentColor"><path d={profileIconPaths[h.id] ?? ""} /></svg>{h.label}
+        </a>
+      ))}
+    </div>
+  </section>
 
-    <section class="about-section">
-      <SectionHeading title="Education and Research" />
-      <p class="about-p">
-        I am currently pursuing a <span class="about-k">Master of Science in Artificial Intelligence at UT Austin</span>,
-        studying machine learning foundations alongside my engineering work. I completed my undergraduate degree in Information Technology
-        at <span class="about-k">Anna University</span>. My research interests
-        center on agent architectures, structured representation fidelity, and verifiable protocol systems.
-      </p>
-    </section>
+  <section class="b-card b-rv" id="engineering" aria-labelledby="h-eng">
+    <div class="b-cite">
+      <h2 class="b-two b-sm" id="h-eng">Engineering and infrastructure. <span class="b-g">I work on the ingress layer that parses, validates and routes ISO 8583 messages from global card networks, under PCI-DSS and sub-second latency budgets.</span></h2>
+      <div class="b-kv" style="margin-top:0">
+        <div>Role<b>Staff Software Engineer</b></div>
+        <div>Company<b>Pismo, a Visa company</b></div>
+        <div>Language<b>Go</b></div>
+        <div>Before<b>Solaris SE, three years of core banking</b></div>
+        <div>Earlier<b>Hexaware Technologies, Microsoft</b></div>
+      </div>
+    </div>
+  </section>
 
-    <section class="about-section">
-      <SectionHeading title="Location and Craft" />
-      <p class="about-p">
-        I work remotely from <span class="about-k">Pollachi, Tamil Nadu</span>, surrounded by
-        coconut groves near the foothills of the Western Ghats.
-      </p>
-      <p class="about-p">
-        Outside software engineering, I spend time exploring automotive machinery, anthropology,
-        regional history, photography, and reading. You can explore my technical writings in the{" "}
-        <a class="ui-link" href="/library/">Library</a>, inspect software projects in <a class="ui-link" href="/work/">Work</a>,
-        or read my machine-readable interfaces at <a class="ui-link" href="/ai/">/ai</a> and <a class="ui-link" href="/developers/">/developers</a>.
-      </p>
-    </section>
-  </div>
+  <section class="b-card b-s7 b-mid b-rv" id="study" aria-labelledby="h-study">
+    <h2 class="b-two b-sm" id="h-study">Education and research. <span class="b-g">I study machine learning alongside the engineering work. My interests are agent architectures, structured representation fidelity and verifiable protocol systems.</span></h2>
+    <div class="b-kv">
+      <div>Studying<b>MS in Artificial Intelligence, UT Austin</b></div>
+      <div>Degree<b>B.Tech in Information Technology, Anna University</b></div>
+      <div>Research<b><a href="https://agvel.org/" {...ext}>Agvel</a></b></div>
+    </div>
+  </section>
+
+  <section class="b-card b-s5 b-mid b-rv" style="--k:1" id="off" aria-labelledby="h-off">
+    <h2 class="b-sh" id="h-off">Off the clock</h2>
+    <div class="b-lim">
+      <div><span class="b-ic"><Lucide name="car" /></span><span><b>Machinery and cars</b><span>Good machinery, and the cars built around it.</span></span></div>
+      <div><span class="b-ic"><Lucide name="landmark" /></span><span><b>Anthropology and history</b><span>Regional history most of all.</span></span></div>
+      <div><span class="b-ic"><Lucide name="camera" /></span><span><b>Photography</b><span>Some of it ends up on the <a href="/more/photos/">photos</a> page.</span></span></div>
+      <div><span class="b-ic"><Lucide name="book-open" /></span><span><b>Reading</b><span>Long-form craft, kept in the <a href="/library/">library</a>.</span></span></div>
+    </div>
+  </section>
+
+  <section class="b-card b-s6 b-mid b-rv" aria-labelledby="h-sofar">
+    <h2 class="b-sh" id="h-sofar">So far</h2>
+    <div class="b-road">
+      <div><span class="b-pt b-live"></span><span><b>Agvel</b><span class="b-d">Independent research on how AI systems actually behave.</span></span><span class="b-badge">2026</span></div>
+      <div><span class="b-pt b-live"></span><span><b>UT Austin</b><span class="b-d">Master of Science in Artificial Intelligence.</span></span><span class="b-badge">2026</span></div>
+      <div><span class="b-pt b-live"></span><span><b>Pismo, a Visa company</b><span class="b-d">Staff Software Engineer, card payment authorization.</span></span><span class="b-badge">2025</span></div>
+      <div><span class="b-pt"></span><span><b>Solaris SE</b><span class="b-d">Core banking: accounts, savings and the credit card interest engine.</span></span><span class="b-badge">2022</span></div>
+      <div><span class="b-pt"></span><span><b>Hexaware Technologies</b><span class="b-d">Enterprise distributed systems.</span></span><span class="b-badge">2021</span></div>
+      <div><span class="b-pt"></span><span><b>Anna University</b><span class="b-d">B.Tech in Information Technology.</span></span><span class="b-badge">2017</span></div>
+    </div>
+  </section>
+
+  <section class="b-card b-s6 b-mid b-dk b-rv" style="--k:1" id="contact" aria-labelledby="h-contact">
+    <h2 class="b-two b-sm" id="h-contact">Pollachi, Tamil Nadu. <span class="b-g">I work remotely, among coconut groves near the foothills of the Western Ghats. For work, a question or a correction, write in.</span></h2>
+    <div class="b-foot">
+      <a class="b-cap b-ink b-press" href={site.cal} {...ext}>Let's talk<Lucide name="arrow-right" /></a>
+      {email && <a class="b-cap b-glass b-hov b-press" href={email.href}>Email</a>}
+    </div>
+  </section>
+
+  <Cta title="See what I make and write">
+    <a class="b-cap b-glass b-hov b-press" href="/work/">Work</a>
+    <a class="b-cap b-ink b-press" href="/library/">Library<Lucide name="arrow-right" /></a>
+  </Cta>
 </Page>
 
 <style>
-  .about-section {
-    margin-bottom: 2rem;
+  /* the contact card's capsules sit at its foot, as the hero's do */
+  #contact .b-foot {
+    margin-top: auto;
+    padding-top: 32px;
   }
 
-  .about-p {
-    max-width: 100%;
-    margin-bottom: var(--step-4);
-    color: var(--ghost);
-    line-height: var(--leading-relaxed);
-    transition: color var(--t-color);
-  }
-
-  .about-k {
-    color: var(--ink);
-  }
-
-  @media (hover: hover) and (pointer: fine) {
-    .about-p:hover {
-      color: color-mix(in oklch, var(--ink) 80%, var(--muted));
-    }
-  }
-
-  @media (max-width: 38rem) {
-    .about-p {
-      text-align: justify;
-      text-justify: inter-word;
-      hyphens: auto;
-      -webkit-hyphens: auto;
-      text-wrap: pretty;
-    }
+  /* links inside lines read as ink, never underlined */
+  .b-lim a,
+  .b-kv a {
+    color: var(--b-ink, inherit);
   }
 </style>

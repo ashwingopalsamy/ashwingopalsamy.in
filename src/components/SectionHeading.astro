@@ -7,10 +7,12 @@ interface Props {
 
 const { id, title, accent } = Astro.props;
 const hasAction = Astro.slots.has("action");
+const hasMark = Astro.slots.has("mark");
 ---
 
 <header class="section-heading" style={accent ? `--section-accent: ${accent}` : undefined}>
   <div class="section-heading-copy">
+    {hasMark && <span class="section-heading-mark" aria-hidden="true"><slot name="mark" /></span>}
     {accent && <span class="section-heading-marker" aria-hidden="true"></span>}
     <h2 id={id}>{title}</h2>
   </div>
@@ -44,6 +46,19 @@ const hasAction = Astro.slots.has("action");
     font-weight: 580;
     letter-spacing: -0.015em;
     line-height: var(--leading-tight);
+  }
+
+  .section-heading-mark {
+    display: inline-flex;
+    inline-size: var(--step-4);
+    block-size: var(--step-4);
+    flex: 0 0 var(--step-4);
+    color: var(--ink);
+  }
+
+  .section-heading-mark > :global(svg) {
+    inline-size: 100%;
+    block-size: 100%;
   }
 
   .section-heading-marker {
