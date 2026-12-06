@@ -27,7 +27,7 @@
    .ui-link  __ext                    inline link: paragraph weight, lifts with
                                       its hovered block; no underline, no wash.
                                       __ext = external glyph, shown on hover
-   .ui-badge  --mono                  20px static label; data-tone adds the dot
+   .ui-badge  --mono                  20px static label
    .ui-row  --static --multiline      __title __sub __meta __glyph(--ext --back)
    .ui-disc  __chev __body            <details>; its <summary> is a .ui-row
    .ui-seg  --sm --bare               __track __item __ind __ov (glass track)
@@ -45,7 +45,6 @@
    :disabled, aria-disabled="true"    cap, chip     disabled look
    aria-pressed / aria-current=page   chip          selected (active filter)
    aria-selected / -current / -pressed  seg item    selected
-   data-tone=reading|live|new|down    badge      dot colour
    data-ready  data-stuck             .ui-seg       segmented.ts: ink-through on;
    data-overflow                      __track       chrome glass; edge fade
    data-slide=a|b + --slide-*         __ind         FLIP from the previous box
@@ -582,28 +581,6 @@
 .ui-badge--mono:is(code, .design-guide *, .carbon-specimen *) {
   font-family: "JetBrains Mono", "JetBrains Mono Fallback", ui-monospace, monospace;
   font-size: calc(var(--text-xs) * 0.92);
-}
-
-.ui-badge[data-tone] {
-  padding-inline-start: calc(var(--step) * 1.5);
-}
-
-.ui-badge[data-tone]::before {
-  content: "";
-  flex: none;
-  inline-size: var(--dot-6);
-  block-size: var(--dot-6);
-  border-radius: 50%;
-  background: var(--badge-dot, var(--ghost));
-}
-
-.ui-badge[data-tone="reading"] { --badge-dot: var(--acc-blue); }
-.ui-badge[data-tone="live"] { --badge-dot: var(--acc-green); }
-.ui-badge[data-tone="new"] { --badge-dot: var(--acc-violet); }
-.ui-badge[data-tone="down"] { --badge-dot: var(--acc-red); }
-
-.ui-badge[data-tone="live"]::before {
-  box-shadow: 0 0 0 var(--dot-3) color-mix(in oklch, var(--badge-dot) 22%, transparent);
 }
 
 /* ------------------------------------------------------------------

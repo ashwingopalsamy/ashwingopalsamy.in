@@ -36,12 +36,6 @@ interface EndpointGroup {
   endpoints: Endpoint[];
 }
 
-const endpointStatusLabels: Record<EndpointStatus, string> = {
-  "discovery-only": "discovery only",
-  legacy: "legacy",
-  unavailable: "unavailable",
-};
-
 const endpointGroups: EndpointGroup[] = [
   {
     id: "briefing",
@@ -198,7 +192,6 @@ const truth: Array<[string, string]> = [
                 <a class="b-drow" href={e.href} data-astro-prefetch="false">
                   <span class="b-ic"><Lucide name={groupIcons[group.id]} /></span>
                   <span><b class="b-mono">/{e.name}</b><span class="b-d">{e.note}</span></span>
-                  {e.status && <span class="b-chip">{endpointStatusLabels[e.status]}</span>}
                   <Lucide name="arrow-right" />
                 </a>
               </li>
@@ -277,7 +270,7 @@ const truth: Array<[string, string]> = [
     color: var(--b-ghost);
   }
 
-  /* rows: icon, path and note, status when there is one, arrow */
+  /* rows: icon, path and note, a format chip when there is one, arrow */
   .ai-set {
     list-style: none;
     padding: 0;

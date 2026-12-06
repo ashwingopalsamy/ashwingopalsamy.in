@@ -502,36 +502,6 @@
   white-space: nowrap;
 }
 
-.b-pd {
-  width: 6px;
-  height: 6px;
-  border-radius: 999px;
-  background: var(--b-green);
-  flex: none;
-}
-
-.b-eyebrow {
-  display: inline-flex;
-  align-items: center;
-  align-self: flex-start;
-  gap: 8px;
-  height: 32px;
-  padding: 0 12px;
-  margin-bottom: 24px;
-  border-radius: 999px;
-  background: color-mix(in oklch, var(--b-canvas) 72%, transparent);
-  box-shadow: inset 0 0 0 1px var(--b-edge-soft);
-  color: var(--b-ink2);
-  font-size: 13px;
-  font-weight: 500;
-  white-space: nowrap;
-}
-
-.b-eyebrow .b-pd {
-  width: 7px;
-  height: 7px;
-}
-
 /* ---- the bento ---- */
 .b-page {
   display: grid;
@@ -1226,10 +1196,6 @@
   color: var(--b-ghost);
   text-decoration: line-through;
   text-decoration-color: color-mix(in oklch, var(--b-red) 70%, transparent);
-}
-
-.b-ex .b-pd.b-r {
-  background: var(--b-red);
 }
 
 /* a footnote pinned to the bottom of its card */

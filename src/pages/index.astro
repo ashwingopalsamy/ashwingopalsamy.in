@@ -29,7 +29,6 @@ const alternateFeeds = [
 ];
 
 const agvel = await getAgvelWork();
-const latest = agvel[0];
 const craft = (await getCollection("craft")).sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
 const tiles = [...agvelTiles(agvel.slice(0, 4)), ...craftTiles(craft)].slice(0, 6);
 
@@ -49,9 +48,6 @@ const ext = { target: "_blank", rel: "noopener noreferrer" };
 <Page layout="bento" bodyClass="home" jsonLd={[profilePage, webSiteJsonLd()]} alternateFeeds={alternateFeeds}>
   <section class="b-card b-s8 b-tall b-sky b-rv" id="top" aria-label="Ashwin Gopalsamy">
     <div class="b-mid-v">
-      {latest && (
-        <a class="b-eyebrow" href={latest.href} {...ext}><span class="b-pd"></span>{latest.name} is out at Agvel</a>
-      )}
       <h1 class="b-two">
         Hey! I'm Ashwin. I build the infrastructure behind global payments. <span class="b-g">Staff Software Engineer at <a class="b-u" href="https://developers.pismo.io/pismo-docs" {...ext}>Pismo, a Visa company</a>. I study AI at <a class="b-u" href="https://cdso.utexas.edu/msai" {...ext}>UT Austin</a> and put AI to the test at <a class="b-u" href="https://agvel.org/" {...ext}>Agvel</a>.</span>
       </h1>

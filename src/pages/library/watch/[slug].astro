@@ -5,7 +5,6 @@ import { watchJsonLd } from "../../../lib/jsonld";
 import { slashPath } from "../../../lib/urls";
 import DetailHeader from "../../../components/DetailHeader.astro";
 import Icon from "../../../components/Icon.astro";
-import StatusPill from "../../../components/StatusPill.astro";
 import "../../../styles/prose.css";
 
 export async function getStaticPaths() {
@@ -38,7 +37,7 @@ const dateLabel = entry.data.date.toLocaleDateString("en-GB", { year: "numeric",
         {entry.data.status !== "finished" && (
           <>
             <span class="detail-sep" aria-hidden="true">·</span>
-            <StatusPill label={entry.data.status} />
+            <span>{entry.data.status[0].toUpperCase() + entry.data.status.slice(1)}</span>
           </>
         )}
         {ratingLabel && (
