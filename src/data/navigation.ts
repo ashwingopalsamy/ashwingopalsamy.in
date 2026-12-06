@@ -21,11 +21,18 @@ export function isNavigationItemActive(pathname: string, href: string): boolean 
   return target === "/" ? current === "/" : current.startsWith(target);
 }
 
+/** Sections the More hub opens. They light "more" when the nav has no item of their own. */
+const moreSections = ["/library/", "/blog/", "/ai/"];
+
 export function activeNavigationIndex(
   pathname: string,
-  items: readonly SiteNavItem[],
+  items: readonly Pick<SiteNavItem, "href">[],
 ): number {
-  return items.findIndex((item) => isNavigationItemActive(pathname, item.href));
+  const direct = items.findIndex((item) => isNavigationItemActive(pathname, item.href));
+  if (direct >= 0) return direct;
+  const current = normalizeNavigationPath(pathname);
+  if (!moreSections.some((section) => current.startsWith(section))) return -1;
+  return items.findIndex((item) => item.href === "/more/");
 }
 
 export interface BackTarget {

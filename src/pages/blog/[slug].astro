@@ -26,24 +26,21 @@ export async function getStaticPaths() {
 const { entry, prev, next } = Astro.props;
 const isProd = import.meta.env.PROD;
 
-/** Up to three related notes: shared tags score, tie-break by recency. */
+/** Up to three notes to read next: shared tags score, tie-break by recency; the newest others when
+ *  none shares a tag. */
 async function relatedNotes(): Promise<{ id: string; title: string }[]> {
-  const all = (await getCollection("notes")).filter(
-    (e) => !isProd || !e.data.draft,
-  );
+  const others = (await getCollection("notes"))
+    .filter((e) => (!isProd || !e.data.draft) && e.id !== entry.id)
+    .sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
   const mine = entry.data.tags ?? [];
-  if (mine.length === 0) return [];
-  const scored = all
-    .filter((e) => e.id !== entry.id)
-    .map((e) => {
-      const theirs = e.data.tags ?? [];
-      const overlap = theirs.filter((t) => mine.includes(t)).length;
-      return { e, overlap, date: e.data.date.getTime() };
-    })
+  const scored = others
+    .map((e) => ({ e, overlap: (e.data.tags ?? []).filter((t) => mine.includes(t)).length }))
     .filter((x) => x.overlap > 0)
-    .sort((a, b) => b.overlap - a.overlap || b.date - a.date)
-    .slice(0, 3);
-  return scored.map((x) => ({ id: x.e.id, title: x.e.data.title }));
+    .sort((a, b) => b.overlap - a.overlap)
+    .map((x) => x.e);
+  return (scored.length > 0 ? scored : others)
+    .slice(0, 3)
+    .map((e) => ({ id: e.id, title: e.data.title }));
 }
 const related = await relatedNotes();
 ---

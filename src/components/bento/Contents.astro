@@ -1,0 +1,85 @@
+---
+// The contents card beside an article (Agvel's paper page): numbered sections, a reading bar, and the
+// article's own actions in the default slot. It sits in the 4 columns beside a b-s8 article card and
+// hides below 52rem, where the article takes the full width.
+interface Props {
+  headings: { slug: string; text: string }[];
+  /** id of the article card the reading bar measures */
+  article: string;
+}
+
+const { headings, article } = Astro.props;
+const hasFoot = Astro.slots.has("default");
+---
+
+<aside class="b-card b-s4 b-tocw b-rv" style="--k:1" aria-labelledby="h-toc">
+  <div class="b-toc" data-toc={article}>
+    <h2 class="b-sh" id="h-toc">Contents</h2>
+    <div class="b-bar" aria-hidden="true"><i></i></div>
+    <nav aria-label="Contents">
+      {headings.map((h, i) => <a href={`#${h.slug}`}><span class="b-n">{i + 1}</span><span>{h.text}</span></a>)}
+    </nav>
+    {hasFoot && <div class="b-foot"><slot /></div>}
+  </div>
+</aside>
+
+<script>
+  import { onPageCleanup, pageSignal } from "../../scripts/lifecycle";
+
+  // The entry for the section being read is lit, and the bar fills as the article scrolls by.
+  function enhanceContents() {
+    const toc = document.querySelector<HTMLElement>("[data-toc]");
+    const article = toc && document.getElementById(toc.dataset.toc ?? "");
+    if (!toc || !article || toc.dataset.enhanced === "true") return;
+    toc.dataset.enhanced = "true";
+    const signal = pageSignal();
+    const bar = toc.querySelector<HTMLElement>(".b-bar i");
+    const nav = toc.querySelector<HTMLElement>("nav");
+    const links = [...toc.querySelectorAll<HTMLAnchorElement>("nav a")];
+    const byId = new Map(links.map((a) => [decodeURIComponent(a.hash.slice(1)), a]));
+
+    const light = (id: string) => {
+      for (const [key, a] of byId) {
+        const on = key === id;
+        a.classList.toggle("b-on", on);
+        if (on) a.setAttribute("aria-current", "location");
+        else a.removeAttribute("aria-current");
+        // a long list scrolls inside the card: keep the lit entry in its view, never the page's
+        if (on && nav) {
+          const top = a.offsetTop - nav.offsetTop;
+          if (top < nav.scrollTop || top + a.offsetHeight > nav.scrollTop + nav.clientHeight) {
+            nav.scrollTo({ top: top - (nav.clientHeight - a.offsetHeight) / 2 });
+          }
+        }
+      }
+    };
+    const spy = new IntersectionObserver(
+      (entries) => entries.forEach((e) => { if (e.isIntersecting) light(e.target.id); }),
+      { rootMargin: "-20% 0px -70% 0px" },
+    );
+    for (const id of byId.keys()) {
+      const heading = document.getElementById(id);
+      if (heading) spy.observe(heading);
+    }
+
+    let frame = 0;
+    const progress = () => {
+      frame = 0;
+      const r = article.getBoundingClientRect();
+      const span = r.height - innerHeight * 0.5;
+      const p = Math.min(1, Math.max(0, (innerHeight * 0.3 - r.top) / (span > 0 ? span : 1)));
+      bar?.style.setProperty("--p", p.toFixed(3));
+    };
+    addEventListener("scroll", () => { if (!frame) frame = requestAnimationFrame(progress); }, { passive: true, signal });
+    progress();
+
+    onPageCleanup(() => {
+      spy.disconnect();
+      if (frame) cancelAnimationFrame(frame);
+      delete toc.dataset.enhanced;
+    }, signal);
+  }
+
+  enhanceContents();
+  document.addEventListener("astro:page-load", enhanceContents);
+</script>

@@ -1,11 +1,15 @@
 ---
 import Icon from "../components/Icon.astro";
-import PageIntro from "../components/PageIntro.astro";
+import Contents from "../components/bento/Contents.astro";
+import Cta from "../components/bento/Cta.astro";
+import Hero from "../components/bento/Hero.astro";
+import Lucide from "../components/bento/Lucide.astro";
 import { site } from "../data/home";
 import Page from "../layouts/Page.astro";
 import { designDocument } from "../lib/design-document";
 import { ogPath } from "../lib/og-url";
 import { absUrl } from "../lib/urls";
+import "../styles/prose.css";
 
 const neutralTokens = Object.entries(designDocument.frontmatter.colors).filter(([name]) =>
   name.startsWith("neutral-"),
@@ -79,6 +83,21 @@ const soundAccents = [
   { name: "chime" as const, label: "Chime", desc: "528 + 792 Hz gentle ambient chime · 450 ms" },
 ];
 
+const lede =
+  "Every decision here was made at least twice: once quickly, and once after the first version felt wrong. This is the record of what I settled on and why. It is not a style guide. It is closer to a set of running notes from someone who keeps rebuilding the same site until it stops bothering him.";
+
+const chapters = [
+  { slug: "colour", text: "Valyrian Steel and the one accent" },
+  { slug: "type", text: "Two typefaces, one job each" },
+  { slug: "layout", text: "One rail, every page" },
+  { slug: "navigation", text: "The sliding pill and the back arrow" },
+  { slug: "motion", text: "Seven durations, three springs" },
+  { slug: "sound", text: "A tiny Web Audio engine" },
+  { slug: "interactions", text: "The details that compound" },
+  { slug: "presence", text: "A live clock in the footer" },
+  { slug: "easter-eggs", text: "The things you might not find" },
+];
+
 const description = "A working account of the choices behind ashwingopalsamy.in.";
 const jsonLd = {
   "@context": "https://schema.org",
@@ -97,6 +116,7 @@ const jsonLd = {
 ---
 
 <Page
+  layout="bento"
   title="How I design this site"
   description={description}
   ogImage={ogPath("design")}
@@ -104,17 +124,24 @@ const jsonLd = {
   jsonLd={jsonLd}
   alternates={[{ href: absUrl("/design.md"), type: "text/markdown", title: "Design notes for ashwingopalsamy.in" }]}
 >
-  <article class="design-guide" data-design-guide data-enter>
-    <div class="reading-progress" aria-hidden="true"><div data-progress-bar></div></div>
+  <Hero title="How I design this site" ghost={lede} />
 
-    <PageIntro
-      title="How I design this site"
-      lede="Every decision here was made at least twice: once quickly, and once after the first version felt wrong. This is the record of what I settled on and why. It is not a style guide. It is closer to a set of running notes from someone who keeps rebuilding the same site until it stops bothering him."
-      eyebrow="design"
-    />
+  <section class="b-card b-s4 b-hero b-dk b-rv" style="--k:1" aria-labelledby="h-glance">
+    <h2 class="b-sh" id="h-glance">At a glance</h2>
+    <div class="b-kf">
+      <div><b>{neutralTokens.length}</b><span>Greys</span></div>
+      <div><b>{semanticTokens.length}</b><span>Accents</span></div>
+      <div><b>{chapters.length}</b><span>Sections</span></div>
+    </div>
+  </section>
 
-    <section id="colour" class="design-chapter">
-      <h2>Valyrian Steel and the one accent</h2>
+  <Contents headings={chapters} article="body" />
+
+  <article class="b-card b-s8 b-art b-rv" id="body" data-design-guide>
+    <div class="prose">
+
+    <section class="design-chapter" aria-labelledby="colour">
+      <h2 id="colour">Valyrian Steel and the one accent</h2>
       <p>Most of the site runs on nine shades of grey. Not because grey is safe, but because limiting colour to a single role gives it weight. Five semantic tones live alongside the neutral ramp for callouts, presence states, and the command palette. Each semantic colour only appears in context: paired with copy, position, shape, or an icon. Colour is never the only signal.</p>
       <p>The nine greys are OKLCH at hue 240. Plain sRGB neutrals warm as they approach white, leaving an unintentional yellow cast on light surfaces. OKLCH at hue 240 stays perceptually neutral across the full ramp: the same temperature of light at every step. Light mode uses step 1 as canvas and step 9 as ink. Dark mode reverses them exactly, and the same hierarchy holds.</p>
 
@@ -196,8 +223,8 @@ const jsonLd = {
       <p class="semantic-caption">Each swatch shows the light-mode value on the left and the dark-mode value on the right. The hue stays constant; only the lightness shifts.</p>
     </section>
 
-    <section id="type" class="design-chapter">
-      <h2>Two typefaces, one job each</h2>
+    <section class="design-chapter" aria-labelledby="type">
+      <h2 id="type">Two typefaces, one job each</h2>
       <p><span class="col-k">Geist</span> carries navigation, prose, and UI. There is no serif and no italic. <span class="col-k">JetBrains Mono</span> is for code, tokens, hashes, timestamps, and measurements only. Each font stays inside its lane, which means each one can lean into what it does well.</p>
       <p>Emphasis here comes from value, not weight. A word in <span class="col-k">ink</span> against a sentence in ghost does what italic or bold usually does, without adding typographic clutter. When weight does change, it changes in deliberate steps. Click through them below.</p>
 
@@ -247,8 +274,8 @@ const jsonLd = {
       </div>
     </section>
 
-    <section id="layout" class="design-chapter">
-      <h2>One rail, every page</h2>
+    <section class="design-chapter" aria-labelledby="layout">
+      <h2 id="layout">One rail, every page</h2>
       <p>Header, content, and footer share one fixed rail: <code class="inline-code">clamp(680px, 52vw, 800px)</code> wide, with 20 px gutters on each side. At 800 px and around 64 characters per line, a paragraph sits at the comfortable top of the reading range. Wider feels like a newspaper column that requires head movement; narrower starts to feel cramped on a desktop screen.</p>
       <p>The same rail for every route. No "wide" library view, no "narrow" notes layout. Consistency means the reader's eye always starts from the same place.</p>
 
@@ -283,8 +310,8 @@ const jsonLd = {
       <p>Below 608 px the layout shifts: the top navigation disappears and five fixed tabs appear above the safe area at the bottom. The body reserves space beneath the bar via <code class="inline-code">--mobile-chrome-clearance</code>, so the last line of any page is never hidden behind it. Section spacing is larger above a heading than below it, which gives the eye a clear signal that a new topic is starting.</p>
     </section>
 
-    <section id="navigation" class="design-chapter">
-      <h2>The sliding pill and the back arrow</h2>
+    <section class="design-chapter" aria-labelledby="navigation">
+      <h2 id="navigation">The sliding pill and the back arrow</h2>
       <p>The navigation indicator is one element that translates. Not two navs with active and inactive classes, not a JavaScript-measured offset: one <code class="inline-code">span</code> that slides with a <code class="inline-code">translate3d()</code> the GPU can composite without touching layout. Pressing a link changes a <code class="inline-code">data-active-index</code> attribute on the nav element. CSS rules drive the transform. Nothing repaints.</p>
 
       <div class="nav-specimen" data-nav-specimen data-active-index="0">
@@ -338,8 +365,8 @@ const jsonLd = {
       <p>Pressing <span class="kbd-combo"><kbd class="ui-kbd"><Icon name="command" size={12} strokeWidth={2.2} label="Command" /></kbd><kbd class="ui-kbd">K</kbd></span> or <kbd class="ui-kbd">/</kbd> opens the command palette, and so does the search button in the header. The search manifest is fully embedded at build time, so every result is instant with no network round-trip.</p>
     </section>
 
-    <section id="motion" class="design-chapter">
-      <h2>Seven durations, three springs</h2>
+    <section class="design-chapter" aria-labelledby="motion">
+      <h2 id="motion">Seven durations, three springs</h2>
       <p>Every animation on the site draws from seven durations, each tied to how much attention the movement should ask for. 70 ms for the press itself, faster than the eye expects, which makes a control feel physically responsive. 110 ms when only colour changes and nothing moves. 120 ms for a departure, always shorter than the matching arrival. 150 ms for movement under 8 px, 200 ms for a component moving, 240 ms for something arriving that was not there, 280 ms for an overlay that deserves a breath.</p>
       <p>Releasing a press is not a duration, it is a spring. A small capsule overshoots a little and settles; a wide row or card comes back without a wobble, because on a wide target a wobble reads as a mistake. Click a circle to see how a duration feels. The same dot, seven different paces.</p>
 
@@ -406,8 +433,8 @@ const jsonLd = {
       <p>With reduced motion enabled, all travel is removed. What remains: colour transitions, opacity on show and hide, and focus feedback. The experience is complete without animation.</p>
     </section>
 
-    <section id="sound" class="design-chapter">
-      <h2>A tiny Web Audio engine</h2>
+    <section class="design-chapter" aria-labelledby="sound">
+      <h2 id="sound">A tiny Web Audio engine</h2>
       <p>The site has fourteen interaction sounds. None of them are audio files. Each one is a few lines of Web Audio API: create an oscillator, set a frequency, ramp the gain down to near zero. The complete engine is a single TypeScript module with no runtime dependency, gentle organic micro-pitch variation to prevent auditory fatigue, and a master gain of 0.09 - quiet enough that it reads as a texture rather than a notification.</p>
       <p>Sound is on by default, controlled by the toggle in the footer, and persisted in <code class="inline-code">localStorage</code>. Open tabs stay in sync via the <code class="inline-code">storage</code> event. The <code class="inline-code">AudioContext</code> is only created from a real user gesture - before that, any call to <code class="inline-code">playAccent()</code> is a no-op.</p>
 
@@ -432,8 +459,8 @@ const jsonLd = {
       <p>Sound carries no meaning alone. Every accent is redundant with a visual change: the theme toggle shows the sun shift before any tone plays. Someone with sound off misses nothing. The mute confirm plays before the gate flips, so the last sound you hear when muting is the descending toggle-off chord.</p>
     </section>
 
-    <section id="interactions" class="design-chapter">
-      <h2>The details that compound</h2>
+    <section class="design-chapter" aria-labelledby="interactions">
+      <h2 id="interactions">The details that compound</h2>
       <p>Individually, none of these are remarkable. Together, they account for most of the time I spend on this site.</p>
 
       <h3>Pills, at five heights</h3>
@@ -594,8 +621,8 @@ const jsonLd = {
       <p>Regular selection is ink on canvas. Quote text uses the same ink-on-canvas treatment, keeping selection consistent across the page.</p>
     </section>
 
-    <section id="presence" class="design-chapter">
-      <h2>A live clock in the footer</h2>
+    <section class="design-chapter" aria-labelledby="presence">
+      <h2 id="presence">A live clock in the footer</h2>
       <p>The footer shows the current time in Pollachi, Tamil Nadu (Asia/Kolkata, UTC+5:30). Clicking it reveals your own local time and zone for comparison. The dot inside the clock capsule is the presence indicator: a small coloured circle that changes based on the current hour in IST.</p>
       <p>Three states, driven by the hour. Available from 08:00 to 20:00. Winding down from 20:00 to midnight and from 06:00 to 08:00. Asleep from midnight to 06:00. Each state gets a different colour token and a label drawn at random from a small pool, so the wording stays fresh across visits.</p>
 
@@ -624,8 +651,8 @@ const jsonLd = {
       <p>When I am asleep, a <code class="inline-code">data-accent="off-hours"</code> attribute is applied to the root element. This desaturates the red accent slightly via a CSS override, making the whole site feel quieter. It is a small thing that is easy to miss.</p>
     </section>
 
-    <section id="easter-eggs" class="design-chapter">
-      <h2>The things you might not find</h2>
+    <section class="design-chapter" aria-labelledby="easter-eggs">
+      <h2 id="easter-eggs">The things you might not find</h2>
       <p>These are here because they should be, not because anyone asked. None of them affect the site's function.</p>
 
       <h3>The console API</h3>
@@ -659,38 +686,21 @@ const jsonLd = {
 
     <footer class="design-endnote">
       <p class="design-endnote-lede">
-        The exact token values, timing curves, and color math live at <a class="ui-link inline-mono" href="/design.md" data-astro-prefetch="false">/design.md</a>. This page is the part I rewrite when the site teaches me something new about itself.
+        The exact token values, timing curves, and color math live at <a class="inline-mono" href="/design.md" data-astro-prefetch="false">/design.md</a>. This page is the part I rewrite when the site teaches me something new about itself.
       </p>
-      <div class="design-endnote-links">
-        <a class="ui-cap ui-cap--glass ui-cap--32 ui-cap--trail" href="/agent-readiness.md" data-astro-prefetch="false">
-          <span class="ui-cap__label">Machine-readiness notes</span>
-          <span class="ui-arw" aria-hidden="true">
-            <Icon name="arrow-right" size={14} strokeWidth={2} />
-            <Icon name="arrow-right" size={14} strokeWidth={2} />
-          </span>
-        </a>
-        <a class="ui-cap ui-cap--glass ui-cap--32 ui-cap--trail" href="/colophon/">
-          <span class="ui-cap__label">Colophon</span>
-          <span class="ui-arw" aria-hidden="true">
-            <Icon name="arrow-right" size={14} strokeWidth={2} />
-            <Icon name="arrow-right" size={14} strokeWidth={2} />
-          </span>
-        </a>
-        <a class="ui-cap ui-cap--glass ui-cap--32 ui-cap--trail" href="/DESIGN.md" data-astro-prefetch="false">
-          <span class="ui-cap__label">Canonical source</span>
-          <span class="ui-arw" aria-hidden="true">
-            <Icon name="arrow-right" size={14} strokeWidth={2} />
-            <Icon name="arrow-right" size={14} strokeWidth={2} />
-          </span>
-        </a>
-      </div>
     </footer>
+    </div>
   </article>
+
+  <Cta title="Read the canonical source" label="More on this site">
+    <a class="b-cap b-glass b-hov b-press" href="/agent-readiness.md" data-astro-prefetch="false">Machine-readiness notes<Lucide name="arrow-right" /></a>
+    <a class="b-cap b-glass b-hov b-press" href="/colophon/">Colophon<Lucide name="arrow-right" /></a>
+    <a class="b-cap b-glass b-hov b-press" href="/DESIGN.md" data-astro-prefetch="false">Canonical source<Lucide name="arrow-right" /></a>
+  </Cta>
 </Page>
 
 <script>
   import { onPageCleanup, pageSignal } from "../scripts/lifecycle";
-  import { onScrollFrame } from "../scripts/scroll-scheduler";
   import { playAccent, isSoundEnabled, type Accent } from "../scripts/sound";
   import { tickPresence } from "../scripts/presence";
   import { copyControl } from "../scripts/clipboard";
@@ -702,25 +712,6 @@ const jsonLd = {
     if (!root || root.dataset.enhanced === "true" || signal.aborted) return;
     root.dataset.enhanced = "true";
     initSegmented(root, { signal });
-
-    const progress = root.querySelector<HTMLElement>("[data-progress-bar]");
-    if (progress) {
-      let measuredProgress = 0;
-      onScrollFrame(
-        () => {
-          if (signal.aborted || !root.isConnected) return;
-          const transform = `scaleX(${measuredProgress})`;
-          if (progress.style.transform !== transform) progress.style.transform = transform;
-        },
-        signal,
-        ({ y, viewport }) => {
-          if (signal.aborted || !root.isConnected) return;
-          const start = root.offsetTop;
-          const distance = Math.max(1, root.offsetHeight - viewport);
-          measuredProgress = Math.min(1, Math.max(0, (y - start) / distance));
-        },
-      );
-    }
 
     const swatches = Array.from(root.querySelectorAll<HTMLButtonElement>("[data-swatch-index]"));
     const swatchToken = root.querySelector<HTMLElement>("[data-swatch-token]");
@@ -1008,73 +999,8 @@ const jsonLd = {
 </script>
 
 <style>
-  .design-guide {
-    position: relative;
-    max-inline-size: 100%;
-    min-inline-size: 0;
-  }
-
-  .reading-progress {
-    position: fixed;
-    inset: 0 0 auto;
-    z-index: var(--z-progress);
-    height: 2px;
-    pointer-events: none;
-  }
-
-  .reading-progress > div {
-    width: 100%;
-    height: 100%;
-    background: var(--ink);
-    transform: scaleX(0);
-    transform-origin: left center;
-  }
-
-  .design-chapter {
-    margin-top: 4.5rem;
-  }
-
-  .design-chapter:first-of-type {
-    margin-top: 2.5rem;
-  }
-
-  .design-chapter h2 {
-    max-inline-size: 100%;
-    margin: 0 0 var(--step-4);
-    color: var(--ink);
-    font-size: var(--text-xl);
-    font-weight: var(--font-semibold);
-    line-height: var(--leading-tight);
-    letter-spacing: -0.02em;
-    text-wrap: balance;
-  }
-
-  .design-chapter h3 {
-    margin: 2.5rem 0 var(--step-3);
-    color: var(--ink);
-    font-size: var(--text-base);
-    font-weight: var(--font-semibold);
-    letter-spacing: -0.01em;
-  }
-
-  .design-chapter > p {
-    max-inline-size: 100%;
-    margin: 0 0 1.25rem;
-    color: var(--ghost);
-    font-size: var(--text-md);
-    line-height: var(--leading-relaxed);
-    text-align: justify;
-    text-justify: inter-word;
-    hyphens: auto;
-    -webkit-hyphens: auto;
-    text-wrap: pretty;
-    transition: color var(--t-color);
-  }
-
-  @media (hover: hover) and (pointer: fine) {
-    .design-chapter > p:hover {
-      color: color-mix(in oklch, var(--ink) 80%, var(--muted));
-    }
+  .design-chapter + .design-chapter {
+    margin-top: var(--h2-mt, 3rem);
   }
 
   .col-k {
@@ -1346,7 +1272,6 @@ const jsonLd = {
     color: var(--muted);
     font-size: var(--text-xs);
     line-height: var(--leading-normal);
-    text-align: start;
   }
 
   /* ---- specimen frames ---------------------------------------------- */
@@ -1907,40 +1832,14 @@ const jsonLd = {
   }
 
   .design-endnote {
-    display: flex;
-    flex-direction: column;
-    gap: 1.25rem;
-    max-inline-size: 100%;
-    margin-top: 3.5rem;
-    margin-bottom: var(--step-5);
-    padding-top: var(--step-6);
+    margin-top: var(--step-6);
+    padding-top: var(--step-5);
     border-top: 1px solid var(--rule);
   }
 
   .design-endnote-lede {
     margin: 0;
     color: var(--ghost);
-    font-size: var(--text-md);
-    line-height: var(--leading-relaxed);
-    text-align: justify;
-    text-justify: inter-word;
-    hyphens: auto;
-    -webkit-hyphens: auto;
-    text-wrap: pretty;
-    transition: color var(--t-color);
-  }
-
-  @media (hover: hover) and (pointer: fine) {
-    .design-endnote-lede:hover {
-      color: color-mix(in oklch, var(--ink) 80%, var(--muted));
-    }
-  }
-
-  .design-endnote-links {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--step-2);
   }
 
   @media (max-width: 480px) {
@@ -1979,10 +1878,6 @@ const jsonLd = {
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .reading-progress {
-      display: none;
-    }
-
     .nav-sample-pill,
     .logo-demo-mark,
     .logo-demo-back-icon {

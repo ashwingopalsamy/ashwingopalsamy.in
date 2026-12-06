@@ -5,8 +5,10 @@ import { craftJsonLd } from "../../lib/jsonld";
 import { ogPath } from "../../lib/og-url";
 import { absUrl, slashPath } from "../../lib/urls";
 import { profileIconPaths } from "../../lib/profile-icons";
-import DetailHeader from "../../components/DetailHeader.astro";
-import RowTags from "../../components/RowTags.astro";
+import Hero from "../../components/bento/Hero.astro";
+import Contents from "../../components/bento/Contents.astro";
+import Cta from "../../components/bento/Cta.astro";
+import Lucide from "../../components/bento/Lucide.astro";
 import "../../styles/prose.css";
 
 export async function getStaticPaths() {
@@ -15,12 +17,16 @@ export async function getStaticPaths() {
 }
 
 const { entry } = Astro.props;
-const { Content } = await render(entry);
+const { Content, headings } = await render(entry);
 const { title, date, description, tech, github, note } = entry.data;
 const url = slashPath(`/work/${entry.data.slug}`);
+const sections = headings.filter((h) => h.depth === 2).map((h) => ({ slug: h.slug, text: h.text }));
+const hasContents = sections.length >= 2;
+const when = new Date(date);
 ---
 
 <Page
+  layout="bento"
   title={title}
   description={description}
   ogImage={ogPath(`work/${entry.data.slug}`)}
@@ -31,32 +37,52 @@ const url = slashPath(`/work/${entry.data.slug}`);
     { href: absUrl("/library/feed.json"), title: "Library JSON Feed", type: "application/feed+json" },
   ]}
 >
-  <article>
-    <DetailHeader title={title} lede={description || note}>
-      <Fragment slot="meta">
-        <time datetime={new Date(date).toISOString()}>{new Date(date).toLocaleDateString("en-GB", { year: "numeric", month: "short", day: "numeric" })}</time>
-        <RowTags tags={tech} linked={new Set<string>()} label="Built with" />
-      </Fragment>
-      {github && (
-        <Fragment slot="action">
-          <a class="ui-cap ui-cap--glass ui-cap--32 ui-cap--icon" href={github} target="_blank" rel="noopener noreferrer" aria-label="GitHub repository">
-            <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true">
-              <path d={profileIconPaths.github} />
-            </svg>
-            <span class="ui-tip" role="tooltip">GitHub repository</span>
-          </a>
-        </Fragment>
-      )}
-    </DetailHeader>
+  <Hero
+    title={title}
+    ghost={description || note}
+  >
+    <Fragment slot="byline">
+      <time datetime={when.toISOString()}><Lucide name="calendar" />{when.toLocaleDateString("en-GB", { year: "numeric", month: "short", day: "numeric" })}</time>
+    </Fragment>
+    {github && (
+      <a class="b-cap b-glass b-hov b-press" href={github} target="_blank" rel="noopener noreferrer" aria-label="GitHub repository">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d={profileIconPaths.github} /></svg>GitHub
+      </a>
+    )}
+  </Hero>
 
-    <div class="prose detail-body" data-enter>
+  <section class="b-card b-s4 b-hero b-dk b-rv" style="--k:1" aria-labelledby="h-built">
+    <h2 class="b-sh" id="h-built">Built with</h2>
+    <div class="work-tech" role="group" aria-label="Built with">
+      {tech.map((t) => <span class="b-chip"><Lucide name="code-xml" />{t}</span>)}
+    </div>
+    <div class="b-kf">
+      <div><b>{when.getFullYear()}</b><span>Year</span></div>
+    </div>
+  </section>
+
+  <article class:list={["b-card b-art b-rv", { "b-s8": hasContents }]} id="body" aria-label={title}>
+    <div class="prose">
       <Content />
     </div>
   </article>
+
+  {hasContents && (
+    <Contents headings={sections} article="body">
+      <a class="b-cap b-glass b-hov b-press" href="#top"><Lucide name="arrow-up" />Top</a>
+    </Contents>
+  )}
+
+  <Cta title="More side projects" label="Back to work">
+    <a class="b-cap b-ink b-press" href="/work/"><Lucide name="arrow-left" />Work</a>
+  </Cta>
 </Page>
 
 <style>
-  .detail-body {
-    max-width: 62ch;
+  .work-tech {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 16px;
   }
 </style>

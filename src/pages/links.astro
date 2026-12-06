@@ -3,125 +3,74 @@ import Page from "../layouts/Page.astro";
 import { ogPath } from "../lib/og-url";
 import { profileLinks, profileLinkSections } from "../data/profile-links";
 import { profileIconPaths } from "../lib/profile-icons";
-import Icon from "../components/Icon.astro";
-import PageIntro from "../components/PageIntro.astro";
-import SectionHeading from "../components/SectionHeading.astro";
+import Hero from "../components/bento/Hero.astro";
+import Cta from "../components/bento/Cta.astro";
+import Lucide from "../components/bento/Lucide.astro";
 
 /**
- * /links - every way to find me, in one place. Platform name leads as the
- * primary label; the handle sits quiet beneath it. Each row is a two-line
- * .ui-row with the brand mark leading and the external glyph trailing.
- * Grouped into domain-based sections with SectionHeading.
+ * /links - every way to find me, in one place, one card per group. Each tile
+ * leads with the brand mark; the platform is the name, the handle sits quiet
+ * beneath it.
  */
 
 const sections = profileLinkSections.map((sec) => ({
   ...sec,
   links: profileLinks.filter((l) => l.category === sec.id),
 }));
-
 ---
 
-<Page title="Links" description="Every way to find Ashwin Gopalsamy (GitHub, LinkedIn, X, email, and the rest) in one place."
+<Page layout="bento" title="Links" description="Every way to find Ashwin Gopalsamy (GitHub, LinkedIn, X, email, and the rest) in one place."
   ogImage={ogPath("links")}
   ogImageAlt="Links · Ashwin Gopalsamy"
 >
-  <PageIntro title="links" lede="Every way to find me, in one place." />
+  <Hero title="Links" ghost="Every way to find me, in one place." />
 
-  <div class="links-sections" data-enter-batch>
-    {
-      sections.map((section) => (
-        <section class="links-group" data-enter>
-          <SectionHeading title={section.title} />
-          <ul class="links-grid surface-stack">
-            {
-              section.links.map((l) => (
-                <li class="link-item">
-                  <a
-                    class="ui-row ui-row--multiline"
-                    href={l.href}
-                    target={l.mail ? undefined : "_blank"}
-                    rel={l.mail ? undefined : "me noopener noreferrer"}
-                  >
-                    <svg class="link-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="currentColor">
-                      <path d={profileIconPaths[l.id]} />
-                    </svg>
-                    <span class="ui-row__title link-text">
-                      {l.platform}
-                      <span class="ui-row__sub">{l.handle}</span>
-                    </span>
-                    <span class="ui-row__glyph ui-row__glyph--ext" aria-hidden="true"><Icon name="arrow-up-right" size={16} /></span>
-                  </a>
-                </li>
-              ))
-            }
-          </ul>
-        </section>
-      ))
-    }
-  </div>
+  <section class="b-card b-s4 b-hero b-dk b-rv" style="--k:1" aria-labelledby="h-glance">
+    <h2 class="b-sh" id="h-glance">At a glance</h2>
+    <div class="b-kf">
+      <div><b>{profileLinks.length}</b><span>Profiles</span></div>
+      <div><b>{sections.length}</b><span>Groups</span></div>
+    </div>
+  </section>
+
+  {
+    sections.map((section) => (
+      <section class="b-card b-rv" aria-labelledby={`h-${section.id}`}>
+        <h2 class="b-sh" id={`h-${section.id}`}>{section.title}</h2>
+        <div class="b-tiles links-tiles">
+          {section.links.map((l) => (
+            <a
+              class="b-tile"
+              href={l.href}
+              target={l.mail ? undefined : "_blank"}
+              rel={l.mail ? undefined : "me noopener noreferrer"}
+            >
+              <span class="b-th">
+                <span class="b-chip">
+                  <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="currentColor"><path d={profileIconPaths[l.id]} /></svg>
+                </span>
+              </span>
+              <b>{l.platform}</b>
+              <span class="b-d">{l.handle}</span>
+              <span class="b-tf"><Lucide name="arrow-up-right" /></span>
+            </a>
+          ))}
+        </div>
+      </section>
+    ))
+  }
+
+  <Cta title="Prefer a conversation?" label="Contact">
+    <a class="b-cap b-ink b-press" href="/contact/">Contact<Lucide name="arrow-right" /></a>
+  </Cta>
 </Page>
 
 <style>
-  .links-sections {
-    display: flex;
-    flex-direction: column;
+  .links-tiles .b-tile {
+    min-height: 0;
   }
 
-  .links-group {
-    display: flex;
-    flex-direction: column;
-    margin-top: 0;
-  }
-
-  /* one rule between groups, --space-rule on each side */
-  .links-group + .links-group {
-    border-top: var(--hairline) solid var(--rule);
-    padding-top: var(--space-rule);
-    margin-top: var(--space-rule);
-  }
-
-  .links-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--step-1) var(--step-5);
-  }
-
-  @media (max-width: 32rem) {
-    .links-grid {
-      grid-template-columns: 1fr;
-    }
-  }
-
-  .link-item {
-    min-inline-size: 0;
-  }
-
-  .link-icon {
-    flex: none;
-    inline-size: calc(var(--step) * 5);
-    block-size: calc(var(--step) * 5);
-    color: var(--ghost);
-    transition: color var(--t-color);
-  }
-
-  .link-text {
+  .links-tiles .b-d {
     overflow-wrap: anywhere;
-  }
-
-  @media (hover: hover) and (pointer: fine) {
-    .ui-row:hover > .link-icon {
-      color: var(--ink);
-    }
-  }
-
-  .ui-row:focus-visible > .link-icon {
-    color: var(--ink);
-  }
-
-  @media (max-width: 38rem) {
-    .links-group + .links-group {
-      padding-top: calc(var(--step) * 7);
-      margin-top: calc(var(--step) * 7);
-    }
   }
 </style>

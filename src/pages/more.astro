@@ -22,7 +22,8 @@ const kinds: Record<string, { icon: string; kind: string }> = {
   someday: { icon: "list-checks", kind: "List" },
   people: { icon: "users", kind: "People" },
 };
-const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+// "ai" is an initialism, so it reads "AI"; the rest take a capital first letter
+const cap = (s: string) => (s === "ai" ? "AI" : s.charAt(0).toUpperCase() + s.slice(1));
 
 // Counted as library.astro counts its tabs: drafts are hidden in production.
 const [books, watch, allNotes, articles] = await Promise.all([
@@ -69,12 +70,10 @@ const shelves = [
           >
             <span class="b-th">
               <span class="b-chip"><Lucide name={meta.icon} />{meta.kind}</span>
-              {soon && <span class="b-badge">Soon</span>}
             </span>
             <b>{cap(destination.title)}</b>
             <span class="b-d">{destination.description}</span>
-            {soon && <span class="visually-hidden">Coming soon.</span>}
-            <span class="b-tf"><span class="b-mono">{destination.href}</span>{!soon && <Lucide name="arrow-right" />}</span>
+            <span class="b-tf">{soon ? <span>Coming soon</span> : <Lucide name="arrow-right" />}</span>
           </Tile>
         );
       })}

@@ -4,9 +4,8 @@ export const AGVEL_FEED_URL = "https://agvel.org/feed.json";
 export const AGVEL_URL = "https://agvel.org/";
 export const AGVEL_LIMIT = 6;
 
-/** kind: the feed's first tag, lowercased ("benchmark", "dataset", "paper"); key: the URL's last path segment;
- *  version: the release version in the title ("v1.1.0"), or "" when it has none. */
-export type AgvelItem = { name: string; sentence: string; href: string; date: string; kind: string; key: string; version: string };
+/** kind: the feed's first tag, lowercased ("benchmark", "dataset", "paper"); key: the URL's last path segment. */
+export type AgvelItem = { name: string; sentence: string; href: string; date: string; kind: string; key: string };
 
 export interface AgvelLoadOptions {
   fetcher?: typeof fetch;
@@ -56,7 +55,6 @@ export function parseAgvelFeed(payload: unknown): AgvelItem[] | null {
       date: when.toISOString(),
       kind: Array.isArray(tags) && typeof tags[0] === "string" ? tags[0].trim().toLowerCase() : "",
       key: new URL(url).pathname.split("/").filter(Boolean).pop() ?? "",
-      version: title.trim().match(/\s(v\d+(?:\.\d+){0,2})$/)?.[1] ?? "",
     };
     const seen = newest.get(url);
     if (!seen || item.date > seen.date) newest.set(url, item);

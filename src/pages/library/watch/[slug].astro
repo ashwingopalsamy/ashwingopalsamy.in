@@ -3,8 +3,9 @@ import { getCollection, render } from "astro:content";
 import Page from "../../../layouts/Page.astro";
 import { watchJsonLd } from "../../../lib/jsonld";
 import { slashPath } from "../../../lib/urls";
-import DetailHeader from "../../../components/DetailHeader.astro";
-import Icon from "../../../components/Icon.astro";
+import Cta from "../../../components/bento/Cta.astro";
+import Hero from "../../../components/bento/Hero.astro";
+import Lucide from "../../../components/bento/Lucide.astro";
 import "../../../styles/prose.css";
 
 export async function getStaticPaths() {
@@ -24,54 +25,43 @@ const ratingLabel =
       : entry.data.rating === "mixed"
         ? "Mixed"
         : null;
+const statusLabel = entry.data.status[0].toUpperCase() + entry.data.status.slice(1);
+const tags = entry.data.tags ?? [];
 const dateLabel = entry.data.date.toLocaleDateString("en-GB", { year: "numeric", month: "short", day: "numeric" });
 ---
 
-<Page title={entry.data.title} description={description} jsonLd={watchJsonLd(entry, url)}>
-  <article>
-    <DetailHeader title={entry.data.title} lede={entry.data.take}>
-      <Fragment slot="meta">
-        <span>{entry.data.platform}</span>
-        <span class="detail-sep" aria-hidden="true">·</span>
-        <time datetime={entry.data.date.toISOString()}>{dateLabel}</time>
-        {entry.data.status !== "finished" && (
-          <>
-            <span class="detail-sep" aria-hidden="true">·</span>
-            <span>{entry.data.status[0].toUpperCase() + entry.data.status.slice(1)}</span>
-          </>
-        )}
-        {ratingLabel && (
-          <>
-            <span class="detail-sep" aria-hidden="true">·</span>
-            <span>{ratingLabel}</span>
-          </>
-        )}
-        {entry.data.tags && entry.data.tags.length > 0 && (
-          <>
-            <span class="detail-sep" aria-hidden="true">·</span>
-            <ul class="detail-tag-list">
-              {entry.data.tags.map((tag) => (
-                <li>
-                  <span class="ui-chip ui-cap--lead detail-chip">
-                    <Icon name="hash" size={12} strokeWidth={2.2} class="ui-chip__hash" />
-                    <span class="ui-cap__label">{tag}</span>
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </>
-        )}
-      </Fragment>
-    </DetailHeader>
-    <div class="prose" data-enter>
+<Page layout="bento" title={entry.data.title} description={description} jsonLd={watchJsonLd(entry, url)}>
+  <Hero
+    title={entry.data.title}
+    ghost={entry.data.take}
+  >
+    <Fragment slot="byline">
+      <time datetime={entry.data.date.toISOString()}><Lucide name="calendar" />{dateLabel}</time>
+      <span><Lucide name="tv" />{entry.data.platform}</span>
+    </Fragment>
+  </Hero>
+
+  <section class="b-card b-s4 b-hero b-dk b-rv" style="--k:1" aria-labelledby="h-glance">
+    <h2 class="b-sh" id="h-glance">At a glance</h2>
+    {tags.length > 0 && (
+      <div role="group" aria-label="Tags">
+        {tags.map((tag) => <span class="b-chip"><Lucide name="hash" />{tag}</span>)}
+      </div>
+    )}
+    <div class="b-kv">
+      <div><span>Platform</span><b>{entry.data.platform}</b></div>
+      <div><span>Status</span><b>{statusLabel}</b></div>
+      {ratingLabel && <div><span>Rating</span><b>{ratingLabel}</b></div>}
+    </div>
+  </section>
+
+  <article class="b-card b-art b-rv" id="body">
+    <div class="prose">
       <Content />
     </div>
   </article>
-</Page>
 
-<style>
-  /* labels here, not links: the chip's look without its pointer behaviour */
-  .detail-chip {
-    pointer-events: none;
-  }
-</style>
+  <Cta title="More from the watchlist">
+    <a class="b-cap b-ink b-press" href="/library/?view=watch">All watched<Lucide name="arrow-right" /></a>
+  </Cta>
+</Page>

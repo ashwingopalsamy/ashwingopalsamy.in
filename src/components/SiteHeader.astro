@@ -3,7 +3,6 @@ import Icon from "./Icon.astro";
 import {
   activeNavigationIndex,
   desktopNavigation,
-  isNavigationItemActive,
   mobileNavigation,
   resolveBackTarget,
 } from "../data/navigation";
@@ -54,8 +53,8 @@ const backTarget = resolveBackTarget(path);
 
   <nav class="site-nav nav-glass chrome-surface" aria-label="Pages" data-no-active={desktopActiveIndex < 0 ? "true" : undefined} data-active-index={String(Math.max(0, desktopActiveIndex))}>
     <span class="nav-selection" aria-hidden="true"></span>
-    {desktopNavigation.map((item) => {
-      const active = isNavigationItemActive(path, item.href);
+    {desktopNavigation.map((item, index) => {
+      const active = index === desktopActiveIndex;
       return (
         <a
           class:list={["quiet-link", { active }]}
@@ -75,8 +74,8 @@ const backTarget = resolveBackTarget(path);
 
   <nav class="site-nav-bottom" aria-label="Pages" data-no-active={mobileActiveIndex < 0 ? "true" : undefined} data-active-index={String(Math.max(0, mobileActiveIndex))}>
     <span class="nav-selection" aria-hidden="true"></span>
-    {mobileNavigation.map((item) => {
-      const active = isNavigationItemActive(path, item.href);
+    {mobileNavigation.map((item, index) => {
+      const active = index === mobileActiveIndex;
       return (
         <a
           class:list={["tab", { active }]}

@@ -1,75 +1,49 @@
 ---
 import Page from "../layouts/Page.astro";
 import { faqEntries, faqPageJsonLd } from "../data/faq";
-import PageIntro from "../components/PageIntro.astro";
+import Hero from "../components/bento/Hero.astro";
+import Contents from "../components/bento/Contents.astro";
+import Cta from "../components/bento/Cta.astro";
+import Lucide from "../components/bento/Lucide.astro";
+
+const items = faqEntries.map((entry, i) => ({ ...entry, slug: `q-${i + 1}` }));
+const sections = items.map((q) => ({ slug: q.slug, text: q.question }));
 ---
 
 <Page
+  layout="bento"
   title="FAQ"
   description="Frequently asked questions about Ashwin Gopalsamy, his engineering work, this site, and its read-only agent interfaces."
   jsonLd={faqPageJsonLd()}
 >
-  <PageIntro title="faq" lede="The questions that come up often enough to keep an answer here." />
-  <div class="faq-layout" data-enter>
-    {/* Static rows: reading content, so no puddle, no press, and no part in
-         the sibling dim. Answers stay in the DOM for agents. */}
-    <section class="faq-stream" aria-label="Frequently asked questions">
+  <Hero title="FAQ" ghost="The questions that come up often enough to keep an answer here." />
+
+  <section class="b-card b-s4 b-hero b-dk b-rv" style="--k:1" aria-labelledby="h-glance">
+    <h2 class="b-sh" id="h-glance">At a glance</h2>
+    <div class="b-kf">
+      <div><b>{items.length}</b><span>Questions</span></div>
+    </div>
+  </section>
+
+  {/* Answers stay in the DOM for agents. */}
+  <article class="b-card b-s8 b-art b-rv" id="body" aria-label="Frequently asked questions">
+    <div class="prose">
       {
-        faqEntries.map((entry) => (
-          <article class="ui-row ui-row--static ui-row--multiline faq-row">
-            <div class="faq-body">
-              <h2 class="faq-q">{entry.question}</h2>
-              <p class="faq-a">{entry.answer}</p>
-            </div>
-          </article>
+        items.map((q) => (
+          <>
+            <h2 id={q.slug}>{q.question}</h2>
+            <p>{q.answer}</p>
+          </>
         ))
       }
-    </section>
-  </div>
+    </div>
+  </article>
+
+  <Contents headings={sections} article="body">
+    <a class="b-cap b-glass b-hov b-press" href="#top"><Lucide name="arrow-up" />Top</a>
+  </Contents>
+
+  <Cta title="Still a question?" label="Contact">
+    <a class="b-cap b-ink b-press" href="/contact/">Contact<Lucide name="arrow-right" /></a>
+  </Cta>
 </Page>
-
-<style>
-  .faq-layout {
-    inline-size: 100%;
-    max-inline-size: 100%;
-    min-inline-size: 0;
-  }
-
-  .faq-stream {
-    display: flex;
-    flex-direction: column;
-    gap: var(--step-2);
-  }
-
-  .faq-body {
-    flex: 1;
-    min-inline-size: 0;
-  }
-
-  .faq-q {
-    margin: 0 0 var(--step-1);
-    color: var(--ink);
-    font-size: var(--text-md);
-    font-weight: var(--font-semibold);
-    letter-spacing: -0.015em;
-    line-height: var(--leading-snug);
-  }
-
-  .faq-a {
-    margin: 0;
-    color: var(--ghost);
-    font-size: var(--text-base);
-    line-height: var(--leading-relaxed);
-    text-wrap: pretty;
-  }
-
-  @media (max-width: 38rem) {
-    .faq-a {
-      text-align: justify;
-      text-justify: inter-word;
-      hyphens: auto;
-      -webkit-hyphens: auto;
-      text-wrap: pretty;
-    }
-  }
-</style>

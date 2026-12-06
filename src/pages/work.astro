@@ -64,7 +64,6 @@ const ext = { target: "_blank", rel: "noopener noreferrer" };
 >
   <section class="b-card b-s8 b-hero b-sky b-rv" id="top" aria-labelledby="h-top">
     <div class="b-mid-v">
-      <nav class="b-crumbs" aria-label="Breadcrumb"><a href="/">Home</a><Lucide name="chevron-right" /><span aria-current="page">Work</span></nav>
       <h1 class="b-two" id="h-top">Work. <span class="b-g">I test how AI systems actually behave, starting with money, and publish the benchmarks, datasets and papers at <a class="b-u" href={AGVEL_URL} {...ext}>Agvel</a>. Beside it, a few side projects.</span></h1>
     </div>
     <div class="b-foot">
@@ -89,10 +88,10 @@ const ext = { target: "_blank", rel: "noopener noreferrer" };
       <div class="b-tiles" data-cols={g.tiles.length === 4 ? "4" : undefined}>
         {g.tiles.map((t) => (
           <a class="b-tile" href={t.href} {...(t.external ? ext : {})}>
-            <span class="b-th"><span class="b-chip"><Lucide name={t.icon} />{t.kind}</span>{t.badge && <span class="b-badge">{t.badge}</span>}</span>
+            <span class="b-th"><span class="b-chip"><Lucide name={t.icon} />{t.kind}</span></span>
             <b>{t.name}</b>
             <span class="b-d">{t.line}</span>
-            <span class="b-tf"><span class="b-mono">{t.fig}</span><Lucide name={t.external ? "arrow-up-right" : "arrow-right"} /></span>
+            <span class="b-tf"><Lucide name={t.external ? "arrow-up-right" : "arrow-right"} /></span>
           </a>
         ))}
       </div>

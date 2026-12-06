@@ -4,10 +4,12 @@ import { collectionPageJsonLd } from "../../../lib/jsonld";
 import { getTagBuckets, tagHref, tagPageDescription, type TagBucket } from "../../../lib/tags";
 import { ogPath } from "../../../lib/og-url";
 import { absUrl } from "../../../lib/urls";
-import Icon from "../../../components/Icon.astro";
-import PageIntro from "../../../components/PageIntro.astro";
+import Cta from "../../../components/bento/Cta.astro";
+import Hero from "../../../components/bento/Hero.astro";
+import Lucide from "../../../components/bento/Lucide.astro";
 
 const buckets: TagBucket[] = await getTagBuckets();
+const linked = buckets.reduce((sum, b) => sum + b.count, 0);
 const description =
   "Topics with enough notes and library entries to browse: Go, payments, distributed systems, and related engineering tags.";
 
@@ -23,6 +25,7 @@ const jsonLd = collectionPageJsonLd({
 ---
 
 <Page
+  layout="bento"
   title="Tags"
   description={description}
   ogImage={ogPath("library/tags")}
@@ -33,19 +36,33 @@ const jsonLd = collectionPageJsonLd({
     { href: absUrl("/library/feed.json"), title: "Library JSON Feed", type: "application/feed+json" },
   ]}
 >
-  <PageIntro title="tags" lede="Topics that appear often enough to browse across the library." />
+  <Hero
+    title="Tags"
+    ghost="Topics that appear often enough to browse across the library."
+  />
 
-  <ul class="surface-stack" data-enter>
-    {buckets.map((b) => (
-      <li>
-        <a class="ui-row ui-row--multiline" href={tagHref(b.tag)}>
-          <span class="ui-row__title">
-            <Icon name="hash" size={14} strokeWidth={2} class="ui-chip__hash ui-chip__hash--inline" />{b.tag}
-            <span class="ui-row__sub">{tagPageDescription(b.tag, b.count)}</span>
-          </span>
-          <span class="ui-row__glyph" aria-hidden="true"><Icon name="arrow-right" size={16} /></span>
+  <section class="b-card b-s4 b-hero b-dk b-rv" style="--k:1" aria-labelledby="h-glance">
+    <h2 class="b-sh" id="h-glance">At a glance</h2>
+    <div class="b-kf">
+      <div><b>{buckets.length}</b><span>Tags</span></div>
+      <div><b>{linked}</b><span>Linked entries</span></div>
+    </div>
+  </section>
+
+  <section class="b-card b-rv" aria-labelledby="h-all">
+    <h2 class="b-two b-sm" id="h-all">Browse by topic. <span class="b-g">Most used first.</span></h2>
+    <div class="b-tiles">
+      {buckets.map((b) => (
+        <a class="b-tile" href={tagHref(b.tag)}>
+          <b>{b.tag}</b>
+          <span class="b-d">{tagPageDescription(b.tag, b.count)}</span>
+          <div class="b-tf"><Lucide name="arrow-right" /></div>
         </a>
-      </li>
-    ))}
-  </ul>
+      ))}
+    </div>
+  </section>
+
+  <Cta title="Back to the library">
+    <a class="b-cap b-ink b-press" href="/library/">Library<Lucide name="arrow-right" /></a>
+  </Cta>
 </Page>

@@ -9,8 +9,9 @@ import {
 import { collectionPageJsonLd } from "../../../lib/jsonld";
 import { ogPath } from "../../../lib/og-url";
 import { absUrl, slashPath } from "../../../lib/urls";
-import Icon from "../../../components/Icon.astro";
-import PageIntro from "../../../components/PageIntro.astro";
+import Cta from "../../../components/bento/Cta.astro";
+import Hero from "../../../components/bento/Hero.astro";
+import Lucide from "../../../components/bento/Lucide.astro";
 
 export async function getStaticPaths() {
   const buckets = await getTagBuckets();
@@ -39,6 +40,7 @@ const fmt = (d: Date) =>
 ---
 
 <Page
+  layout="bento"
   title={`#${bucket.tag}`}
   description={description}
   ogImage={ogPath(`library/tags/${bucket.tag}`)}
@@ -49,29 +51,34 @@ const fmt = (d: Date) =>
     { href: absUrl("/library/feed.json"), title: "Library JSON Feed", type: "application/feed+json" },
   ]}
 >
-  <PageIntro title={bucket.tag} lede={description}>
-    <Icon slot="mark" name="hash" size={14} strokeWidth={2} class="ui-chip__hash ui-chip__hash--inline" />
-  </PageIntro>
+  <Hero
+    title={`#${bucket.tag}`}
+    ghost={description}
+  />
 
-  <ul class="surface-stack" data-enter>
-    {notes.map((n) => (
-      <li>
-        <a class="ui-row" href={slashPath(`/blog/${n.id}`)}>
-          <span class="ui-row__title">{n.title}</span>
-          <time class="ui-row__meta" datetime={n.date.toISOString()}>{fmt(n.date)}</time>
-          <span class="ui-row__glyph" aria-hidden="true"><Icon name="arrow-right" size={16} /></span>
+  <section class="b-card b-s4 b-hero b-dk b-rv" style="--k:1" aria-labelledby="h-glance">
+    <h2 class="b-sh" id="h-glance">At a glance</h2>
+    <div class="b-kf">
+      <div><b>{bucket.count}</b><span>Linked entries</span></div>
+      <div><b>{notes.length}</b><span>{notes.length === 1 ? "Note" : "Notes"}</span></div>
+    </div>
+  </section>
+
+  <section class="b-card b-rv" aria-labelledby="h-notes">
+    <h2 class="b-two b-sm" id="h-notes">Notes. <span class="b-g">Newest first.</span></h2>
+    <div class="b-stream">
+      {notes.map((n) => (
+        <a class="b-srow" href={slashPath(`/blog/${n.id}`)} aria-label={`Open ${n.title}`}>
+          <time class="b-mono" datetime={n.date.toISOString().slice(0, 10)}>{fmt(n.date)}</time>
+          <span class="b-sx"><b>{n.title}</b></span>
+          <Lucide name="arrow-right" />
         </a>
-      </li>
-    ))}
-  </ul>
-</Page>
+      ))}
+    </div>
+  </section>
 
-<style>
-  /* the title's own symbol: it scales with the title (14px would read as a
-     subscript at this size), stays ghost, and sits on the x-height */
-  :global(.page-intro h1 > .ui-chip__hash--inline) {
-    inline-size: 0.6em;
-    block-size: 0.6em;
-    vertical-align: 0.04em;
-  }
-</style>
+  <Cta title="More topics">
+    <a class="b-cap b-glass b-hov b-press" href="/library/">Library</a>
+    <a class="b-cap b-ink b-press" href="/library/tags/">All tags<Lucide name="arrow-right" /></a>
+  </Cta>
+</Page>

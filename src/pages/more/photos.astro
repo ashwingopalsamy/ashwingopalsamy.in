@@ -91,7 +91,7 @@ const photoSorts: EngineSort[] = [
     <Soon title="Photos" description={comingSoonDescription} />
   ) : (
     <>
-      <Hero title="Photos" ghost="Frames worth a second look." crumbs={[{ label: "Home", href: "/" }, { label: "More", href: "/more/" }]}>
+      <Hero title="Photos" ghost="Frames worth a second look.">
         {newest && <a class="b-cap b-ink b-press" href={photoHref(newest.id)}>Open the newest<Lucide name="arrow-right" /></a>}
       </Hero>
 

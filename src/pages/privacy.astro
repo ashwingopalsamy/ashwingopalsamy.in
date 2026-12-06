@@ -1,136 +1,112 @@
 ---
 import Page from "../layouts/Page.astro";
-import PageIntro from "../components/PageIntro.astro";
-import SectionHeading from "../components/SectionHeading.astro";
+import Contents from "../components/bento/Contents.astro";
+import Cta from "../components/bento/Cta.astro";
+import Hero from "../components/bento/Hero.astro";
+import Lucide from "../components/bento/Lucide.astro";
 import { CANONICAL_KNOWLEDGE } from "../data/canonical-knowledge";
 import { ogPath } from "../lib/og-url";
+import "../styles/prose.css";
 
 const ogImage = ogPath("privacy");
+
+const sections = [
+  { slug: "overview", text: "Overview and Philosophy" },
+  { slug: "cookies", text: "Cookies and Identifiers" },
+  { slug: "edge", text: "Edge Infrastructure and First-Party Observability" },
+  { slug: "agents", text: "AI Agents and Machine Interfaces" },
+  { slug: "inquiries", text: "Contact Inquiries" },
+  { slug: "contact", text: "Contact Information" },
+];
 ---
 
 <Page
+  layout="bento"
   title="Privacy Policy"
   description="Privacy policy and data governance practices for ashwingopalsamy.in."
   ogImage={ogImage}
   ogImageAlt="Privacy Policy · Ashwin Gopalsamy"
 >
-  <PageIntro
-    title="privacy policy"
-    lede="Clear, transparent data practices: what is measured, why, and how long it is kept."
-  />
+  <Hero title="Privacy policy" ghost="Clear, transparent data practices: what is measured, why, and how long it is kept.">
+    <a class="b-cap b-ink b-press" href="#body">Read<Lucide name="arrow-down" /></a>
+    <a class="b-cap b-glass b-hov b-press" href={CANONICAL_KNOWLEDGE.canonicalLinks.email}><Lucide name="mail" />Contact</a>
+  </Hero>
 
-  <div class="page-prose" data-enter>
-    <section class="privacy-section">
-      <SectionHeading title="Overview and Philosophy" />
-      <p class="privacy-p">
+  <section class="b-card b-s4 b-hero b-dk b-rv" style="--k:1" aria-labelledby="h-glance">
+    <h2 class="b-sh" id="h-glance">At a glance</h2>
+    <div class="b-kf">
+      <div><b>0</b><span>Tracking cookies</span></div>
+      <div><b>3</b><span>Months retained</span></div>
+      <div><b>0</b><span>IP addresses logged</span></div>
+    </div>
+  </section>
+
+  <article class="b-card b-s8 b-art b-rv" id="body" aria-label="Privacy policy">
+    <div class="prose">
+      <h2 id="overview">Overview and Philosophy</h2>
+      <p>
         This personal website is designed to be a quiet, static, and privacy-respecting space on the web.
         I believe the web should function without surveillance, invasive telemetry, or monetization of visitor attention.
       </p>
-    </section>
 
-    <section class="privacy-section">
-      <SectionHeading title="Cookies and Identifiers" />
-      <p class="privacy-p">
+      <h2 id="cookies">Cookies and Identifiers</h2>
+      <p>
         This website does not set any tracking cookies, local storage tracking identifiers, or third-party marketing beacons.
         There are no advertising networks or cross-site tracking mechanisms present.
       </p>
-      <p class="privacy-p">
+      <p>
         Preferences such as dark mode or sound toggle are stored locally in your browser storage (localStorage)
         and are never transmitted to any server.
       </p>
-    </section>
 
-    <section class="privacy-section">
-      <SectionHeading title="Edge Infrastructure and First-Party Observability" />
-      <p class="privacy-p">
+      <h2 id="edge">Edge Infrastructure and First-Party Observability</h2>
+      <p>
         The website is hosted on Cloudflare Pages. Requests are processed at edge points of presence
         to deliver content, enforce security headers, and prevent denial-of-service attacks.
       </p>
-      <p class="privacy-p">
+      <p>
         We utilize Cloudflare Web Analytics and first-party edge telemetry (Cloudflare Analytics Engine) to monitor operational health,
         request performance, status codes, deployment stability, AI crawler patterns, page performance (Core Web Vitals, including which
         page element was involved and the connection type and device memory class your browser reports), and aggregate feature usage
         (such as search frequency, command palette open mode, resume downloads, and client-side error signatures).
       </p>
-      <p class="privacy-p">
+      <p>
         This operational telemetry is privacy-preserving: it does not use cookies, does not collect personal identifiers,
         does not log IP addresses or raw search text, does not record keystrokes or cursor coordinates, and data points are retained
         in Cloudflare Analytics Engine for a rolling 3-month operational window.
       </p>
-    </section>
 
-    <section class="privacy-section">
-      <SectionHeading title="AI Agents and Machine Interfaces" />
-      <p class="privacy-p">
-        AI systems, automated scrapers, and agents accessing machine-readable surfaces (such as <a class="ui-link" href="/llms.txt">/llms.txt</a>,{" "}
-        <a class="ui-link" href="/mcp">/mcp</a>, <a class="ui-link" href="/a2a">/a2a</a>, and <a class="ui-link" href="/openapi.json">/openapi.json</a>)
+      <h2 id="agents">AI Agents and Machine Interfaces</h2>
+      <p>
+        AI systems, automated scrapers, and agents accessing machine-readable surfaces (such as <a href="/llms.txt">/llms.txt</a>,{" "}
+        <a href="/mcp">/mcp</a>, <a href="/a2a">/a2a</a>, and <a href="/openapi.json">/openapi.json</a>)
         operate strictly in read-only discovery mode. No personal agent credentials or user interaction logs are stored.
       </p>
-      <p class="privacy-p">
-        Our content usage policies are published via standard machine headers (<span class="mono">Content-Signal: ai-train=yes, search=yes, ai-input=yes</span>)
-        and declared in <a class="ui-link" href="/ai.txt">/ai.txt</a> and <a class="ui-link" href="/robots.txt">/robots.txt</a>.
+      <p>
+        Our content usage policies are published via standard machine headers (<code>Content-Signal: ai-train=yes, search=yes, ai-input=yes</code>)
+        and declared in <a href="/ai.txt">/ai.txt</a> and <a href="/robots.txt">/robots.txt</a>.
       </p>
-    </section>
 
-    <section class="privacy-section">
-      <SectionHeading title="Contact Inquiries" />
-      <p class="privacy-p">
+      <h2 id="inquiries">Contact Inquiries</h2>
+      <p>
         If you contact me by email, your email address and message contents are used solely for direct communication
         between us and are never shared, sold, or used for automated marketing.
       </p>
-    </section>
 
-    <section class="privacy-section">
-      <SectionHeading title="Contact Information" />
-      <p class="privacy-p">
+      <h2 id="contact">Contact Information</h2>
+      <p>
         For any privacy questions or data requests, contact me at{" "}
-        <a class="ui-link mono" href={CANONICAL_KNOWLEDGE.canonicalLinks.email}>{CANONICAL_KNOWLEDGE.email}</a>.
+        <a href={CANONICAL_KNOWLEDGE.canonicalLinks.email}>{CANONICAL_KNOWLEDGE.email}</a>.
       </p>
-    </section>
-  </div>
+    </div>
+  </article>
+
+  <Contents headings={sections} article="body">
+    <a class="b-cap b-glass b-hov b-press" href="#top"><Lucide name="arrow-up" />Top</a>
+  </Contents>
+
+  <Cta title="Questions about your data?" label="Contact">
+    <a class="b-cap b-glass b-hov b-press" href="/">Home</a>
+    <a class="b-cap b-ink b-press" href={CANONICAL_KNOWLEDGE.canonicalLinks.email}><Lucide name="mail" />Email me</a>
+  </Cta>
 </Page>
-
-<style>
-  .privacy-section {
-    margin-bottom: 2rem;
-  }
-
-  .privacy-p {
-    max-width: 62ch;
-    margin-bottom: var(--step-4);
-    color: var(--ghost);
-    line-height: var(--leading-relaxed);
-    transition: color var(--t-color);
-  }
-
-  .mono {
-    font-family: "JetBrains Mono", "JetBrains Mono Fallback", ui-monospace, monospace;
-    font-size: 0.9em;
-    color: var(--ink);
-  }
-
-  /* the address follows the paragraph's face and size, without mono's
-     1px drop; the header above stays mono */
-  a.mono {
-    top: 0;
-    font-family: inherit;
-    font-size: inherit;
-    font-variant-numeric: tabular-nums;
-  }
-
-  @media (hover: hover) and (pointer: fine) {
-    .privacy-p:hover {
-      color: color-mix(in oklch, var(--ink) 80%, var(--muted));
-    }
-  }
-
-  @media (max-width: 38rem) {
-    .privacy-p {
-      text-align: justify;
-      text-justify: inter-word;
-      hyphens: auto;
-      -webkit-hyphens: auto;
-      text-wrap: pretty;
-    }
-  }
-</style>

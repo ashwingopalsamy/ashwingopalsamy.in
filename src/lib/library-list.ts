@@ -52,13 +52,6 @@ export const libraryLabels = {
   watch: "Watched",
 } as const satisfies Record<LibraryKind, string>;
 
-export const libraryKindLabels = {
-  notes: "Note",
-  books: "Book",
-  articles: "Article",
-  watch: "Watched",
-} as const satisfies Record<LibraryKind, string>;
-
 export interface LibraryShelf {
   kind: LibraryKind;
   total: number;

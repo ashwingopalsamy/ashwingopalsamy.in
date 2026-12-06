@@ -61,30 +61,16 @@ const filterable = facets.length > 2;
 </div>
 
 <style>
-  /* The row is .page-bar (global.css). The rims hang outside the rail, so
-     the first and last ink sit on it. */
-  .engine-filter {
-    margin-inline-start: calc(var(--track-inset) * -1);
-  }
-
-  .engine-sort {
-    margin-inline-end: calc(var(--track-inset) * -1);
-  }
-
+  /* The row is .page-bar (global.css). The rims sit on the rail, never
+     past it, like every other edge on the page. */
   .engine-bar .ui-count {
     margin-inline-start: var(--step-1);
   }
 
-  /* Phones: the rim is the shape on the edge, so it sits on the rail on
-     both sides and a scrolling track spans it exactly. */
+  /* Phones: a scrolling track spans the rail exactly. */
   @media (max-width: 38rem) {
     .engine-filter {
       max-inline-size: 100%;
-      margin-inline-start: 0;
-    }
-
-    .engine-sort {
-      margin-inline: 0;
     }
   }
 </style>

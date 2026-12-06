@@ -48,7 +48,7 @@ const linkLabels = {
     <Soon title="People" description={comingSoon} />
   ) : (
     <>
-      <Hero title="People" ghost="Good people worth knowing." crumbs={[{ label: "Home", href: "/" }, { label: "More", href: "/more/" }]} />
+      <Hero title="People" ghost="Good people worth knowing." />
 
       <section class="b-card b-s4 b-hero b-dk b-rv" style="--k:1" aria-labelledby="h-list">
         <h2 class="b-sh" id="h-list">The list</h2>
@@ -66,7 +66,7 @@ const linkLabels = {
           {people.map(({ id, data }) => (
             <li class="person" data-engine-item data-tags={data.field} data-k-name={data.name} data-k-met={data.met}>
               <article class="b-tile" aria-labelledby={`person-${id}`}>
-                <span class="b-th"><span class="b-chip">{data.field}</span><span class="b-badge"><span class="visually-hidden">Known </span>Since {data.met}</span></span>
+                <span class="b-th"><span class="b-chip">{data.field}</span></span>
                 <div class="person__id">
                   <span class="person__av" style={`--hue: ${nameHue(data.name)}`} aria-hidden="true">{initials(data.name)}</span>
                   <span class="person__who">

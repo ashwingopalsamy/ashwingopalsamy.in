@@ -97,9 +97,6 @@ const socialImageHeight = socialImage.options.height ?? Math.round(source.height
     </section>
 
     <section class="b-card b-s4 b-dk b-ub b-rv" style="--k:1" aria-labelledby="h-photo">
-      <nav class="b-crumbs" aria-label="Breadcrumb">
-        <a href="/">Home</a><Lucide name="chevron-right" /><a href="/more/">More</a><Lucide name="chevron-right" /><a href="/more/photos/">Photos</a>
-      </nav>
       <div data-photo-caption>
         <h1 class="b-two b-sm" id="h-photo">{pageTitle}</h1>
         {photo.data.generatedPreview && <p class="b-note">Generated preview · not a personal photograph</p>}

@@ -39,7 +39,9 @@
           timers.add(t);
         }
       });
-    }, { threshold: 0.12 });
+    // A card arrives once its top is a tenth of the viewport in. Not a share of its own area: a long
+    // article card is many viewports tall and would never show 12% of itself at once.
+    }, { rootMargin: "0px 0px -10% 0px", threshold: 0 });
     targets.forEach((el) => io.observe(el));
     onPageCleanup(() => {
       io.disconnect();

@@ -14,7 +14,7 @@ interface Props {
 const { title, description } = Astro.props;
 ---
 
-<Hero title={title} ghost={description} crumbs={[{ label: "Home", href: "/" }, { label: "More", href: "/more/" }]}>
+<Hero title={title} ghost={description}>
   <a class="b-cap b-ink b-press" href="/more/"><Lucide name="arrow-left" />More</a>
   <a class="b-cap b-glass b-hov b-press" href="/library/">Library</a>
 </Hero>

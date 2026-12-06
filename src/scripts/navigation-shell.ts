@@ -3,7 +3,7 @@ import type {
   TransitionBeforeSwapEvent,
 } from "astro:transitions/client";
 import {
-  isNavigationItemActive,
+  activeNavigationIndex,
   normalizeNavigationPath,
   resolveBackTarget,
 } from "../data/navigation";
@@ -37,10 +37,12 @@ export function updateNavigation(pathname = location.pathname, root: Document = 
 
   root.querySelectorAll<HTMLElement>(".site-nav, .site-nav-bottom").forEach((navigation) => {
     const links = Array.from(navigation.querySelectorAll<HTMLAnchorElement>("a[href]"));
-    let selected = -1;
+    const selected = activeNavigationIndex(
+      pathname,
+      links.map((link) => ({ href: new URL(link.href, location.href).pathname })),
+    );
     links.forEach((link, index) => {
-      const active = isNavigationItemActive(pathname, new URL(link.href, location.href).pathname);
-      if (active) selected = index;
+      const active = index === selected;
       if (link.classList.contains("active") !== active) link.classList.toggle("active", active);
       if (active) {
         if (link.getAttribute("aria-current") !== "page") link.setAttribute("aria-current", "page");

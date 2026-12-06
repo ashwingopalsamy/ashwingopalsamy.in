@@ -27,12 +27,6 @@
   }
 }
 
-/* Note layout width */
-.note[data-note-tour="go-1-27"] {
-  max-inline-size: min(100%, 52rem);
-  margin-inline: auto;
-}
-
 /* Section Headings & Dividers - 1:1 Match to Original Standalone App */
 .note[data-note-tour="go-1-27"] .prose h2 {
   font-size: var(--text-xl);

@@ -105,7 +105,6 @@ const groupIcons: Record<string, string> = {
   indexes: "rss",
 };
 
-const endpointCount = endpointGroups.reduce((count, group) => count + group.endpoints.length, 0);
 
 const previousWork = CANONICAL_KNOWLEDGE.previousEmployment[0];
 const previousStr = previousWork ? `${previousWork.company} (core banking)` : "Solaris SE (core banking)";
@@ -128,7 +127,7 @@ const truth: Array<[string, string]> = [
   ogImage={ogPath("ai")}
   ogImageAlt="AI · Ashwin Gopalsamy"
 >
-  <Hero title="AI" ghost="A maintained reference for systems that need current facts, source material, or read-only interfaces." crumbs={[{ label: "Home", href: "/" }, { label: "More", href: "/more/" }]}>
+  <Hero title="AI" ghost="A maintained reference for systems that need current facts, source material, or read-only interfaces.">
     <a class="b-cap b-ink b-press" href="/llms.txt" data-astro-prefetch="false">llms.txt<Lucide name="arrow-right" /></a>
     <a class="b-cap b-glass b-hov b-press" href="/knowledge.json" data-astro-prefetch="false">knowledge.json</a>
   </Hero>
@@ -176,14 +175,13 @@ const truth: Array<[string, string]> = [
   <section class="b-card b-rv" id="machine-readable" aria-labelledby="machine-readable-title">
     <div class="b-cite ai-cat">
       <h2 class="b-two b-sm" id="machine-readable-title">Machine-readable. <span class="b-g">A curated index of the site's context, agent interfaces, discovery metadata, and public feeds.</span></h2>
-      <p><span class="b-badge endpoint-count">{endpointCount} surfaces</span></p>
     </div>
   </section>
 
   {
     endpointGroups.map((group, i) => (
       <section class:list={["b-card b-rv", i === 2 && "b-s7", i === 3 && "b-s5"]} aria-labelledby={`endpoint-group-${group.id}`}>
-        <h2 class="b-sh" id={`endpoint-group-${group.id}`}>{group.label}<span class="b-badge">{group.endpoints.length} {group.endpoints.length === 1 ? "surface" : "surfaces"}</span></h2>
+        <h2 class="b-sh" id={`endpoint-group-${group.id}`}>{group.label}</h2>
         <p class="b-d ai-gd">{group.description}</p>
         <ul class="b-stream b-dset ai-set" role="list">
           {
@@ -215,7 +213,6 @@ const truth: Array<[string, string]> = [
             <a class="b-drow" href={`/blog/${e.id}.md`} data-astro-prefetch="false">
               <span class="b-ic"><Lucide name="file-code" /></span>
               <span><b>{e.data.title}</b></span>
-              <span class="b-chip b-mono">.md</span>
               <Lucide name="arrow-right" />
             </a>
           </li>
@@ -256,12 +253,7 @@ const truth: Array<[string, string]> = [
   }
 
   .ai-cat {
-    grid-template-columns: minmax(0, 1fr) auto;
     min-height: 0;
-    align-items: start;
-  }
-  .ai-cat p {
-    justify-self: end;
   }
 
   .ai-gd {
@@ -270,7 +262,7 @@ const truth: Array<[string, string]> = [
     color: var(--b-ghost);
   }
 
-  /* rows: icon, path and note, a format chip when there is one, arrow */
+  /* rows: icon, path and note, arrow */
   .ai-set {
     list-style: none;
     padding: 0;
@@ -281,9 +273,6 @@ const truth: Array<[string, string]> = [
   .b-dset.ai-set :global(.b-drow) {
     grid-template-columns: 40px minmax(0, 1fr) 16px;
   }
-  .b-dset.ai-set :global(.b-drow:has(> .b-chip)) {
-    grid-template-columns: 40px minmax(0, 1fr) auto 16px;
-  }
   .ai-set :global(.b-drow b) {
     overflow-wrap: anywhere;
   }
@@ -291,24 +280,5 @@ const truth: Array<[string, string]> = [
     display: block;
     line-height: 1.5;
   }
-  .ai-set :global(.b-drow .b-chip) {
-    display: inline-flex;
-  }
 
-  @media (max-width: 38rem) {
-    .ai-cat {
-      grid-template-columns: minmax(0, 1fr);
-    }
-    .ai-cat p {
-      justify-self: start;
-    }
-    .b-dset.ai-set :global(.b-drow:has(> .b-chip)) {
-      grid-template-columns: 40px minmax(0, 1fr) 16px;
-    }
-    .ai-set :global(.b-drow > .b-chip) {
-      grid-column: 2;
-      grid-row: 2;
-      justify-self: start;
-    }
-  }
 </style>

@@ -12,7 +12,7 @@ import { getAgvelWork } from "../lib/agvel";
 import { getGithubContributions } from "../lib/github-contributions";
 import { webSiteJsonLd } from "../lib/jsonld";
 import { absUrl, slashPath } from "../lib/urls";
-import { agvelTiles, craftTiles, noteChip } from "../lib/work-tiles";
+import { agvelTiles, craftTiles } from "../lib/work-tiles";
 
 const profilePage = {
   "@context": "https://schema.org",
@@ -43,6 +43,7 @@ const contributions = await getGithubContributions();
 
 const ROLL = ["good machinery.", "cars.", "anthropology.", "history.", "long-form craft."];
 const ext = { target: "_blank", rel: "noopener noreferrer" };
+const fmtDate = (d: Date) => d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
 ---
 
 <Page layout="bento" bodyClass="home" jsonLd={[profilePage, webSiteJsonLd()]} alternateFeeds={alternateFeeds}>
@@ -79,10 +80,10 @@ const ext = { target: "_blank", rel: "noopener noreferrer" };
     <div class="b-tiles">
       {tiles.map((t) => (
         <a class="b-tile" href={t.href} {...(t.external ? ext : {})}>
-          <span class="b-th"><span class="b-chip"><Lucide name={t.icon} />{t.kind}</span>{t.badge && <span class="b-badge">{t.badge}</span>}</span>
+          <span class="b-th"><span class="b-chip"><Lucide name={t.icon} />{t.kind}</span></span>
           <b>{t.name}</b>
           <span class="b-d">{t.line}</span>
-          <span class="b-tf"><span class="b-mono">{t.fig}</span><Lucide name={t.external ? "arrow-up-right" : "arrow-right"} /></span>
+          <span class="b-tf"><Lucide name={t.external ? "arrow-up-right" : "arrow-right"} /></span>
         </a>
       ))}
     </div>
@@ -93,9 +94,8 @@ const ext = { target: "_blank", rel: "noopener noreferrer" };
     <div class="b-stream">
       {notes.map((n) => (
         <a class="b-srow" href={slashPath(`/blog/${n.id}`)}>
-          <time class="b-mono" datetime={n.data.date.toISOString().slice(0, 10)}>{n.data.date.toISOString().slice(0, 10)}</time>
-          <span class="b-chip">{noteChip(n.data.tags)}</span>
-          <span class="b-sx"><b>{n.data.title}</b>{n.data.description && <span class="b-d">{n.data.description}</span>}</span>
+          <time class="b-mono" datetime={n.data.date.toISOString().slice(0, 10)}>{fmtDate(n.data.date)}</time>
+          <span class="b-sx"><b>{n.data.title}</b></span>
           <Lucide name="arrow-right" />
         </a>
       ))}
@@ -105,9 +105,9 @@ const ext = { target: "_blank", rel: "noopener noreferrer" };
   <section class="b-card b-s5 b-mid b-rv" style="--k:1" aria-labelledby="h-now">
     <h2 class="b-sh" id="h-now">Right now</h2>
     <div class="b-road">
-      <div><span class="b-pt b-live"></span><span><b>Pismo, a Visa company</b><span class="b-d">Staff Software Engineer on card payment authorization, in Go.</span></span><span class="b-badge">Since 2025</span></div>
-      <div><span class="b-pt b-live"></span><span><b>UT Austin</b><span class="b-d">Master of Science in Artificial Intelligence.</span></span><span class="b-badge">Since 2026</span></div>
-      <div><span class="b-pt b-live"></span><span><b>Agvel</b><span class="b-d">Independent research on how AI systems actually behave.</span></span><span class="b-badge">Since 2026</span></div>
+      <div><b>Pismo, a Visa company</b><span class="b-d">Staff Software Engineer on card payment authorization, in Go.</span></div>
+      <div><b>UT Austin</b><span class="b-d">Master of Science in Artificial Intelligence.</span></div>
+      <div><b>Agvel</b><span class="b-d">Independent research on how AI systems actually behave.</span></div>
     </div>
   </section>
 

@@ -59,7 +59,6 @@
   --b-h2: clamp(1.3rem, 1.02rem + .85vw, 1.8rem);
   /* the faces this site loads */
   --b-sans: "Geist Variable", "Geist Fallback", system-ui, -apple-system, sans-serif;
-  --b-mono: "JetBrains Mono", "JetBrains Mono Fallback", ui-monospace, monospace;
 }
 
 :root[data-layout="bento"][data-theme="dark"] {
@@ -275,10 +274,12 @@
   display: none;
 }
 
-/* the header spans the viewport, its pieces aligned to the card text, floating over the first row */
+/* the header spans the viewport, floating over the first row. Its outer edges are the page's rail: the
+   back chip starts and the nav pill ends exactly where every card's content does, and nothing inside a
+   card reaches past that line */
 :root[data-layout="bento"] .column-header {
   max-inline-size: none;
-  padding-inline: calc(var(--b-m) + var(--b-pad) - 6px);
+  padding-inline: calc(var(--b-m) + var(--b-pad));
 }
 
 :root[data-layout="bento"] .site-header {
@@ -351,9 +352,9 @@
   display: block;
 }
 
+/* no monospace anywhere: a figure or date keeps the body face, with numbers of one width */
 .b-mono {
-  font-family: var(--b-mono);
-  letter-spacing: .01em;
+  font-variant-numeric: tabular-nums;
 }
 
 .b-sp {
@@ -453,17 +454,7 @@
 .b-cap::before,
 .b-circ::before,
 .b-flinks a::before,
-.b-crumbs a::before {
-  content: "";
-  position: absolute;
-  inset: min(0px, calc(50% - 22px));
-}
-
 .b-flinks a,
-.b-crumbs a {
-  position: relative;
-}
-
 .b-press:active {
   transform: scale(.96);
   transition: transform var(--b-dur-press) var(--b-ease-snap);
@@ -483,7 +474,8 @@
   white-space: nowrap;
 }
 
-:root[data-theme="dark"] .b-chip {
+:root[data-theme="dark"] .b-chip,
+.b-dk .b-chip {
   background: oklch(.3 .004 240);
   color: var(--b-c3);
 }
@@ -711,7 +703,7 @@
   gap: 8px 24px;
   margin-top: auto;
   padding-top: 40px;
-  font: 400 12px var(--b-mono);
+  font: 400 12px var(--b-sans);
   color: var(--b-ghost);
 }
 
@@ -771,31 +763,26 @@
 
 /* stream */
 .b-stream {
-  margin: 16px calc(var(--b-pad) * -1 + 12px) 0;
+  margin-top: 16px;
 }
 
+/* a row: date, then title and line, then the arrow. Its text sits on the content edge, so it takes no
+   wash on hover: the arrow answers instead */
 .b-srow {
   display: grid;
-  grid-template-columns: 88px 92px minmax(0, 1fr) 16px;
-  grid-template-areas: "t k x a";
+  grid-template-columns: 112px minmax(0, 1fr) 16px;
+  grid-template-areas: "t x a";
   gap: 16px;
   align-items: center;
-  padding: 12px;
-  border-radius: 12px;
+  padding: 12px 0;
   color: var(--b-ghost);
-  transition: background-color var(--b-dur-afterglow) var(--b-ease-snap), transform var(--b-dur-shift) var(--b-spring-soft);
+  transition: transform var(--b-dur-shift) var(--b-spring-soft);
 }
 
 .b-srow time {
   grid-area: t;
-  font-size: 12px;
-  position: relative;
-  top: 1px;
-}
-
-.b-srow .b-chip {
-  grid-area: k;
-  justify-self: start;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
 }
 
 .b-srow .b-sx {
@@ -819,13 +806,15 @@
 }
 
 @media (hover: hover) {
-  .b-srow:hover {
-    background: var(--b-wash);
-    transition-duration: var(--b-dur-tint);
+  .b-srow > .lucide,
+  .b-drow > .lucide {
+    transition: color var(--b-dur-tint), translate var(--b-dur-shift) var(--b-spring-soft);
   }
 
-  .b-srow:hover > .lucide {
+  .b-srow:hover > .lucide,
+  .b-drow:hover > .lucide {
     color: var(--b-ink);
+    translate: 3px 0;
   }
 }
 
@@ -835,54 +824,16 @@
 }
 
 /* roadmap */
+/* a list of places and states: name, its line, nothing drawn between them */
 .b-road {
-  position: relative;
   margin-top: 24px;
   display: flex;
   flex-direction: column;
-  gap: 28px;
-}
-
-.b-road > div {
-  position: relative;
-  display: grid;
-  grid-template-columns: 11px minmax(0, 1fr) auto;
-  column-gap: 16px;
-  align-items: start;
-}
-
-.b-road > div:not(:last-child)::after {
-  content: "";
-  position: absolute;
-  left: 5px;
-  top: 13.5px;
-  width: 1px;
-  height: calc(100% + 28px);
-  background: var(--b-edge);
-}
-
-.b-road .b-pt {
-  width: 11px;
-  height: 11px;
-  border-radius: 999px;
-  margin-top: 8px;
-  background: var(--b-card);
-  box-shadow: inset 0 0 0 1.5px var(--b-faint);
-  position: relative;
-  z-index: 1;
-}
-
-.b-road .b-pt.b-live {
-  background: var(--b-green);
-  box-shadow: 0 0 0 3px var(--b-card);
-}
-
-.b-road .b-pt.b-next {
-  background: var(--b-card);
-  box-shadow: inset 0 0 0 1.5px var(--b-amber), 0 0 0 3px var(--b-card);
+  gap: 24px;
 }
 
 .b-road b {
+  display: block;
   font-size: 16px;
   font-weight: 500;
 }
@@ -993,7 +944,6 @@
 .b-fctl {
   display: flex;
   gap: 4px;
-  margin-left: -12px;
 }
 
 /* this site's GitHub, sound and theme circles, in Agvel's footer tone */
@@ -1034,34 +984,123 @@
   min-height: max(560px, calc(72svh - 2 * var(--b-m)));
 }
 
-.b-crumbs {
+/* ---- article pages (Agvel's paper page): a byline under the headline, the reading card, its contents ---- */
+.b-byline {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 4px;
-  margin-bottom: 20px;
+  gap: 8px 16px;
+  margin-top: 24px;
   font-size: 13px;
   color: var(--b-ghost);
+  font-variant-numeric: tabular-nums;
 }
 
-.b-crumbs a {
+.b-byline > * {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.b-byline .lucide {
+  width: 14px;
+  height: 14px;
+}
+
+/* an article's headline carries a sentence of lede, so it gets a wider line */
+.b-hero:has(.b-byline) .b-two {
+  max-width: 34ch;
+}
+
+/* the reading card: one measure, centred in the card */
+.b-art {
+  min-width: 0;
+}
+
+.b-art > .prose {
+  width: 100%;
+  max-width: 68ch;
+  margin-inline: auto;
+  padding-block: 16px 32px;
+}
+
+/* contents: the card fills the column beside the article; only its inside sticks, so it stops at the
+   article's end */
+.b-tocw {
+  overflow: visible;
+}
+
+.b-toc {
+  position: sticky;
+  top: 96px;
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100svh - 120px);
+}
+
+.b-toc .b-bar {
+  height: 2px;
+  margin: 16px 0 12px;
+  border-radius: 2px;
+  background: var(--b-edge);
+  overflow: hidden;
+}
+
+.b-toc .b-bar i {
+  display: block;
+  height: 100%;
+  background: var(--b-ink);
+  transform-origin: 0 50%;
+  transform: scaleX(var(--p, 0));
+  transition: transform 120ms linear;
+}
+
+/* a long contents list scrolls inside the card rather than running past the viewport */
+.b-toc nav {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+
+/* entries sit on the content edge; the section being read is lit in ink */
+.b-toc nav a {
+  position: relative;
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  padding: 8px 0;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--b-ghost);
   transition: color var(--b-dur-tint);
 }
 
+.b-toc nav .b-n {
+  flex: none;
+  width: 16px;
+  font: 400 12px var(--b-sans);
+  color: var(--b-ghost);
+}
+
 @media (hover: hover) {
-  .b-crumbs a:hover {
+  .b-toc nav a:hover {
     color: var(--b-ink);
   }
 }
 
-.b-crumbs .lucide {
-  width: 14px;
-  height: 14px;
-  color: var(--b-faint);
+.b-toc nav a.b-on {
+  color: var(--b-ink);
 }
 
-.b-crumbs [aria-current] {
+.b-toc nav a.b-on .b-n {
   color: var(--b-ink2);
+}
+
+.b-toc .b-foot {
+  margin-top: 24px;
 }
 
 /* icon disc; at the head of a card it sits 24px above the title */
@@ -1186,7 +1225,7 @@
 }
 
 .b-ex dd {
-  font: 500 13px var(--b-mono);
+  font: 500 13px var(--b-sans);
   color: var(--b-ink);
   overflow-wrap: anywhere;
 }
@@ -1228,7 +1267,7 @@
   border-radius: 999px;
   display: grid;
   place-items: center;
-  font: 500 12px var(--b-mono);
+  font: 500 12px var(--b-sans);
   color: var(--b-ink2);
   box-shadow: inset 0 0 0 1px var(--b-edge-strong);
 }
@@ -1281,7 +1320,7 @@
 
 .b-kv.b-m b,
 .b-kv b.b-m {
-  font: 400 13px var(--b-mono);
+  font: 400 13px var(--b-sans);
   font-variant-numeric: tabular-nums;
 }
 
@@ -1293,7 +1332,7 @@
 
 .b-kv.b-st > div > span {
   color: var(--b-ink);
-  font: 400 13px var(--b-mono);
+  font: 400 13px var(--b-sans);
   overflow-wrap: anywhere;
 }
 
@@ -1310,10 +1349,9 @@
   grid-template-columns: 40px minmax(0, 1fr) auto 16px;
   gap: 16px;
   align-items: center;
-  padding: 12px;
-  border-radius: 12px;
+  padding: 12px 0;
   color: var(--b-ghost);
-  transition: background-color var(--b-dur-afterglow) var(--b-ease-snap), transform var(--b-dur-shift) var(--b-spring-soft);
+  transition: transform var(--b-dur-shift) var(--b-spring-soft);
 }
 
 .b-drow:not(:has(> .b-chip)) {
@@ -1332,17 +1370,6 @@
   font-size: 13px;
 }
 
-@media (hover: hover) {
-  .b-drow:hover {
-    background: var(--b-wash);
-    transition-duration: var(--b-dur-tint);
-  }
-
-  .b-drow:hover > .lucide {
-    color: var(--b-ink);
-  }
-}
-
 .b-drow:active {
   transform: scale(.99);
   transition: transform var(--b-dur-press) var(--b-ease-snap);
@@ -1356,7 +1383,7 @@
 .b-dc {
   display: flex;
   flex-direction: column;
-  font: 400 12px/1.6 var(--b-mono);
+  font: 400 12px/1.6 var(--b-sans);
   color: var(--b-ghost);
 }
 
@@ -1365,7 +1392,7 @@
   flex-direction: column;
   align-items: flex-start;
   gap: 4px;
-  font: 400 11px var(--b-mono);
+  font: 400 11px var(--b-sans);
   color: var(--b-ghost);
 }
 
@@ -1422,13 +1449,13 @@
 }
 
 .b-lh b {
-  font: 500 14px var(--b-mono);
+  font: 500 14px var(--b-sans);
   color: var(--b-ink);
 }
 
 .b-lic p {
   margin-top: 8px;
-  font: 400 12px/1.75 var(--b-mono);
+  font: 400 12px/1.75 var(--b-sans);
   color: var(--b-ghost);
   overflow-wrap: anywhere;
 }
@@ -1459,7 +1486,7 @@
 }
 
 .b-ta {
-  font: 400 12px/1.75 var(--b-mono);
+  font: 400 12px/1.75 var(--b-sans);
   color: var(--b-ink2);
   overflow-wrap: anywhere;
 }
@@ -1519,7 +1546,7 @@
   padding-top: 12px;
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
   gap: 8px;
   font-size: 12px;
   color: var(--b-ink2);
@@ -1700,6 +1727,11 @@
   .b-s4.b-hero .b-who {
     margin-top: 32px;
   }
+
+  /* contents beside an article only while there is a side to put them on */
+  .b-tocw {
+    display: none;
+  }
 }
 
 @media (max-width: 38rem) {
@@ -1715,8 +1747,8 @@
   }
 
   .b-srow {
-    grid-template-columns: auto minmax(0, 1fr) 16px;
-    grid-template-areas: "t k a" "x x x";
+    grid-template-columns: minmax(0, 1fr) 16px;
+    grid-template-areas: "t a" "x x";
     gap: 4px 12px;
   }
 

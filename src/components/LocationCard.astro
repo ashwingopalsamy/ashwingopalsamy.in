@@ -42,7 +42,7 @@ const PIN_LON = 76.9558;
   <div class="loc-fallback" hidden>
     <p class="loc-fallback-title">Pollachi, Tamil Nadu</p>
     <p class="loc-fallback-sub">Coordinates below</p>
-    <p class="loc-fallback-coords mono">10.657°N 76.956°E</p>
+    <p class="loc-fallback-coords">10.657°N 76.956°E</p>
   </div>
 
   <div class="loc-pill">
@@ -158,8 +158,8 @@ const PIN_LON = 76.9558;
 
   .loc-fallback-coords {
     margin: var(--step-1) 0 0;
-    font-family: "JetBrains Mono", "JetBrains Mono Fallback", ui-monospace, monospace;
     font-size: var(--text-xs);
+    font-variant-numeric: tabular-nums;
     color: var(--faint);
   }
 
