@@ -1420,6 +1420,44 @@
   transition: transform var(--b-dur-press) var(--b-ease-snap);
 }
 
+/* link rows with a disc (.b-go.b-ico): disc, 16, title and line, state, arrow, the .b-lim geometry. The
+   disc names what the row is; a hovered row deepens its disc and lifts the icon as the arrow moves */
+.b-lst.b-go.b-ico > :is(a, div) {
+  grid-template-columns: 40px minmax(0, 1fr) auto 16px;
+}
+
+.b-lst.b-go.b-ico > :is(a, div):not(:has(> .b-st)) {
+  grid-template-columns: 40px minmax(0, 1fr) 16px;
+}
+
+/* a brand mark (a filled path, not a stroke) sits a notch smaller to weigh the same as a Lucide icon */
+.b-ic > .b-brand {
+  width: 15px;
+  height: 15px;
+}
+
+.b-lst.b-go.b-ico > a > .b-ic {
+  transition: background-color var(--b-dur-tint) var(--b-ease-snap);
+}
+
+.b-lst.b-go.b-ico > a > .b-ic > svg {
+  transition: transform var(--b-dur-shift) var(--b-spring-pop);
+}
+
+.b-lst.b-go.b-ico > div > .b-ic {
+  color: var(--b-ghost);
+}
+
+@media (hover: hover) {
+  .b-lst.b-go.b-ico > a:hover > .b-ic {
+    background: color-mix(in oklch, var(--b-ink) 9%, transparent);
+  }
+
+  .b-lst.b-go.b-ico > a:hover > .b-ic > svg {
+    transform: scale(1.12);
+  }
+}
+
 /* an external row's arrow leaves up and to the right */
 @media (hover: hover) {
   .b-lst.b-go > a:hover > .lucide-arrow-up-right {

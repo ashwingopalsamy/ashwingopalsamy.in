@@ -91,9 +91,10 @@ const ext = { target: "_blank", rel: "noopener noreferrer" };
         <h2 class="b-two b-sm" id={`h-${g.id}`}>{g.title} <span class="b-g">{g.ghost}</span></h2>
       </section>
       <section class="b-card b-s8 b-mid b-rv" style="--k:1" aria-label={g.title.replace(/\.$/, "")}>
-        <div class="b-lst b-go">
+        <div class="b-lst b-go b-ico">
           {g.tiles.map((t) => (
             <a href={t.href} {...(t.external ? ext : {})}>
+              <span class="b-ic"><Lucide draw name={t.icon} /></span>
               <span><b>{t.name}</b><span class="b-d">{t.line}</span></span>
               <span class="b-st">{t.kind}</span>
               <Lucide name={t.external ? "arrow-up-right" : "arrow-right"} />

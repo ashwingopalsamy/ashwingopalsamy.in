@@ -30,6 +30,8 @@ const kindFacets = facets(wishes, ({ data }) => data.kind, undefined,
   (left, right) => right.count - left.count || left.label.localeCompare(right.label));
 // the state in words, for the rows that have one
 const stateLine = ({ status }: { status: string }) => (status === "done" ? "Done" : status === "planned" ? "Planned" : "");
+// each kind of wish by its disc
+const kindIcons: Record<string, string> = { learn: "book-open", places: "map-pin", make: "hammer", do: "footprints" };
 const sorts: EngineSort[] = [
   { id: "recent", label: "Recent", key: "added", dir: "desc" },
   { id: "oldest", label: "Oldest", key: "added", dir: "asc" },
@@ -70,7 +72,7 @@ const sorts: EngineSort[] = [
       <section class="b-card b-rv" aria-label="Someday list" data-engine>
         {hasPlaceholders && <p class="b-note">Sample entries · not a real list</p>}
         <EngineBar label="the list" facets={kindFacets} sorts={sorts} noun={["item", "items"]} />
-        <div class="b-lst" data-engine-list>
+        <div class="b-lst b-ico" data-engine-list>
           {wishes.map((wish) => {
             const { data } = wish;
             const Row = data.href ? "a" : "span";
@@ -83,6 +85,7 @@ const sorts: EngineSort[] = [
                 data-k-added={data.added}
                 data-k-done={data.done ?? (data.status === "planned" ? "0" : "")}
               >
+                <span class="b-ic"><Lucide draw name={kindIcons[data.kind] ?? "sparkles"} /></span>
                 <Row class="wish__text" href={data.href}>
                   <b>{data.title}</b>
                   {data.note && <span class="b-d">{data.note}</span>}

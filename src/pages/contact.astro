@@ -3,6 +3,7 @@ import Page from "../layouts/Page.astro";
 import Hero from "../components/bento/Hero.astro";
 import Cta from "../components/bento/Cta.astro";
 import Lucide from "../components/bento/Lucide.astro";
+import { profileIconPaths } from "../lib/profile-icons";
 import { CANONICAL_KNOWLEDGE } from "../data/canonical-knowledge";
 import { profileLinks } from "../data/profile-links";
 import { ogPath } from "../lib/og-url";
@@ -69,10 +70,11 @@ const profiles = (["github", "linkedin", "x", "scholar", "researchgate"] as cons
 
   <section class="b-card b-rv" aria-labelledby="h-elsewhere">
     <h2 class="b-sh" id="h-elsewhere">Elsewhere</h2>
-    <div class="b-lst b-go">
+    <div class="b-lst b-go b-ico">
       {
         profiles.map((profile) => (
           <a href={profile.href} target="_blank" rel="noopener noreferrer">
+            <span class="b-ic"><svg class="b-brand" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d={profileIconPaths[profile.id] ?? ""} /></svg></span>
             <span><b>{profile.name}</b><span class="b-d">{profile.handle}</span></span>
             <Lucide name="arrow-up-right" />
           </a>

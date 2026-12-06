@@ -140,12 +140,14 @@ const carbonUrl = "https://www.websitecarbon.com/website/ashwingopalsamy-in/";
         If an agent is reading, start at <a href="/ai/">/ai</a>. Everything is meant to be
         parsed, not just read:
       </p>
-      <div class="b-lst b-go col-stream">
+      <div class="b-lst b-go b-ico col-stream">
         {
           endpoints.map(([href, note]) => {
             const kind = href.endsWith(".json") ? "JSON" : href.endsWith(".xml") ? "XML" : href.endsWith(".txt") ? "TXT" : href.endsWith(".md") ? "MD" : "HTML";
+            const icon = { JSON: "braces", XML: "code-xml", TXT: "file-text", MD: "hash", HTML: "globe" }[kind];
             return (
               <a href={href} data-astro-prefetch="false">
+                <span class="b-ic"><Lucide draw name={icon} /></span>
                 <span><b>{href}</b><span class="b-d">{note}</span></span>
                 <span class="b-st">{kind}</span>
                 <Lucide name="arrow-right" />

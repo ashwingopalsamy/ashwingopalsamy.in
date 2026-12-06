@@ -61,13 +61,14 @@ const shelves = [
   </section>
 
   <section class="b-card b-s8 b-mid b-rv" style="--k:1" aria-label="Every corner">
-    <div class="b-lst b-go">
+    <div class="b-lst b-go b-ico">
       {destinations.map((destination) => {
         const soon = destination.status === "coming-soon";
         const Row = soon ? "div" : "a";
         const meta = kinds[destination.id];
         return (
           <Row href={soon ? undefined : destination.href}>
+            <span class="b-ic"><Lucide draw name={meta.icon} /></span>
             <span><b>{cap(destination.title)}</b><span class="b-d">{destination.description}</span></span>
             <span class="b-st">{soon ? "Coming soon" : meta.kind}</span>
             {soon ? <span aria-hidden="true"></span> : <Lucide name="arrow-right" />}

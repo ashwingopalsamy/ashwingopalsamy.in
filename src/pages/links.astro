@@ -5,6 +5,7 @@ import { profileLinks, profileLinkSections } from "../data/profile-links";
 import Hero from "../components/bento/Hero.astro";
 import Cta from "../components/bento/Cta.astro";
 import Lucide from "../components/bento/Lucide.astro";
+import { profileIconPaths } from "../lib/profile-icons";
 
 /**
  * /links - every way to find me, in one place, one card per group. Each row
@@ -41,13 +42,14 @@ const sectionIcons: Record<string, string> = { engineering: "code", design: "pen
         <h2 class="b-two b-sm" id={`h-${section.id}`}>{section.title}.</h2>
       </section>
       <section class="b-card b-s8 b-mid b-rv" style="--k:1" aria-label={section.title}>
-        <div class="b-lst b-go links-list">
+        <div class="b-lst b-go b-ico links-list">
           {section.links.map((l) => (
             <a
               href={l.href}
               target={l.mail ? undefined : "_blank"}
               rel={l.mail ? undefined : "me noopener noreferrer"}
             >
+              <span class="b-ic"><svg class="b-brand" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d={profileIconPaths[l.id] ?? ""} /></svg></span>
               <span><b>{l.platform}</b><span class="b-d">{l.handle}</span></span>
               <Lucide name="arrow-up-right" />
             </a>

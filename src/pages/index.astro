@@ -82,9 +82,10 @@ const fmtDate = (d: Date) => d.toLocaleDateString("en-GB", { day: "numeric", mon
   </section>
 
   <section class="b-card b-s8 b-mid b-rv" style="--k:1" aria-label="The work">
-    <div class="b-lst b-go">
+    <div class="b-lst b-go b-ico">
       {tiles.map((t) => (
         <a href={t.href} {...(t.external ? ext : {})}>
+          <span class="b-ic"><Lucide draw name={t.icon} /></span>
           <span><b>{t.name}</b><span class="b-d">{t.line}</span></span>
           <span class="b-st">{t.kind}</span>
           <Lucide name={t.external ? "arrow-up-right" : "arrow-right"} />

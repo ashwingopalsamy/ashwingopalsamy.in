@@ -53,9 +53,10 @@ const machineReadable = [
 
   <section class="b-card b-rv" aria-labelledby="nf-pages-label">
     <h2 class="b-sh" id="nf-pages-label">Pages</h2>
-    <nav class="b-lst b-go" aria-labelledby="nf-pages-label">
+    <nav class="b-lst b-go b-ico" aria-labelledby="nf-pages-label">
       {pages.map((item) => (
         <a href={item.href}>
+          <span class="b-ic"><Lucide draw name={item.icon} /></span>
           <span><b>{item.label}</b><span class="b-d">{item.detail}</span></span>
           <Lucide name="arrow-right" />
         </a>
