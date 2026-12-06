@@ -1,19 +1,55 @@
 ---
-import LibraryRow from "./LibraryRow.astro";
-import type { LibraryCatalogItem } from "../lib/library-list";
+import Lucide from "./bento/Lucide.astro";
+import { libraryKindLabels, type LibraryCatalogItem } from "../lib/library-list";
 
 interface Props {
   items: LibraryCatalogItem[];
-  linkedTags: Set<string>;
-  density?: "overview" | "full";
 }
 
-const { items, linkedTags, density = "full" } = Astro.props;
+const { items } = Astro.props;
+const fmt = (date: Date) => date.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+const line = (item: LibraryCatalogItem) =>
+  item.kind === "notes" ? item.description ?? ""
+    : item.kind === "books" ? item.author
+    : item.kind === "watch" ? item.platform
+    : item.hostname || item.source;
+const ext = { target: "_blank", rel: "noopener noreferrer" };
 ---
 
-<ul class:list={["library-rows", "surface-stack", `is-${density}`]} data-engine-list>
+<div class="b-stream library-rows" data-engine-list>
   {items.length > 0
-    ? items.map((item) => <LibraryRow item={item} linkedTags={linkedTags} density={density} />)
-    : <li class="ui-row ui-row--static" aria-live="polite"><span class="ui-row__title">Nothing here yet.</span></li>}
-</ul>
+    ? items.map((item) => {
+        const external = item.kind === "articles";
+        const Tag = item.href ? "a" : "div";
+        return (
+          <Tag
+            class="b-srow"
+            data-engine-item
+            data-k-date={item.date.getTime()}
+            href={item.href ?? undefined}
+            aria-label={item.href ? (external ? `Open ${item.title}, external site` : `Open ${item.title}`) : undefined}
+            {...(item.href && external ? ext : {})}
+          >
+            <time class="b-mono" datetime={item.date.toISOString().slice(0, 10)}>{fmt(item.date)}</time>
+            <span class="b-chip">{libraryKindLabels[item.kind]}</span>
+            <span class="b-sx"><b>{item.title}</b><span class="b-d">{line(item)}</span></span>
+            {item.href ? <Lucide name={external ? "arrow-up-right" : "arrow-right"} /> : <span aria-hidden="true"></span>}
+          </Tag>
+        );
+      })
+    : <p class="b-note" aria-live="polite">Nothing here yet.</p>}
+</div>
 
+<style>
+  .library-rows :global(.b-sx) {
+    min-width: 0;
+  }
+
+  .library-rows :global(.b-sx b),
+  .library-rows :global(.b-sx .b-d) {
+    display: block;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+</style>

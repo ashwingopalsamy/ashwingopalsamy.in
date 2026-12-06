@@ -2,7 +2,9 @@
 import { getCollection } from "astro:content";
 import LibraryRows from "../components/LibraryRows.astro";
 import LibraryShelf from "../components/LibraryShelf.astro";
-import PageIntro from "../components/PageIntro.astro";
+import Cta from "../components/bento/Cta.astro";
+import Hero from "../components/bento/Hero.astro";
+import Lucide from "../components/bento/Lucide.astro";
 import Page from "../layouts/Page.astro";
 import { articleHostname, articleSource, bookHref, noteHref, watchHref } from "../lib/library";
 import {
@@ -16,7 +18,6 @@ import {
 } from "../lib/library-list";
 import { libraryCollectionPageJsonLd } from "../lib/jsonld";
 import { ogPath } from "../lib/og-url";
-import { linkedTagSet } from "../lib/tags";
 import { absUrl } from "../lib/urls";
 
 const [allBooks, allWatch, allNotes, allArticles] = await Promise.all([
@@ -66,7 +67,8 @@ const librarySorts = [
   { id: "newest", label: "Newest", dir: "desc" },
   { id: "oldest", label: "Oldest", dir: "asc" },
 ] as const;
-const linkedTags = await linkedTagSet();
+const newest = sortedNotes[0];
+const counts = Object.fromEntries(shelves.map((shelf) => [shelf.kind, shelf.total])) as Record<LibraryCatalogItem["kind"], number>;
 const collectionPage = libraryCollectionPageJsonLd([
   ...sortedBooks.map((entry) => ({ url: bookHref(entry) ? absUrl(bookHref(entry)!) : absUrl("/library/"), name: entry.data.title })),
   ...sortedWatch.map((entry) => ({ url: watchHref(entry) ? absUrl(watchHref(entry)!) : absUrl("/library/"), name: entry.data.title })),
@@ -76,6 +78,7 @@ const collectionPage = libraryCollectionPageJsonLd([
 ---
 
 <Page
+  layout="bento"
   title="Library"
   description="Writings, books, bookmarks, and things watched that Ashwin Gopalsamy keeps returning to."
   bodyClass="library"
@@ -87,10 +90,22 @@ const collectionPage = libraryCollectionPageJsonLd([
     { href: absUrl("/library/feed.json"), title: "Library JSON Feed", type: "application/feed+json" },
   ]}
 >
-  <PageIntro title="library" lede="Things I keep close, newest first." />
-  <div class="library-tabs" data-library data-engine>
-    <span class="library-sentinel" aria-hidden="true"></span>
-    <div class="library-veil" aria-hidden="true"></div>
+  <Hero title="Library" crumbs={[{ label: "Home", href: "/" }, { label: "More", href: "/more/" }]} ghost="Things I keep close, newest first: my notes, the books and articles I read, and what I watch.">
+    <a class="b-cap b-ink b-press" href="/library/?view=notes">{libraryLabels.notes}</a>
+    <a class="b-cap b-glass b-hov b-press" href="/library/feed.xml">RSS<Lucide name="rss" /></a>
+  </Hero>
+
+  <section class="b-card b-s4 b-hero b-dk b-rv" style="--k:1" aria-labelledby="h-shelves">
+    <h2 class="b-sh" id="h-shelves">On the shelves</h2>
+    <div class="b-kf">
+      <div><b>{counts.notes}</b><span>{libraryLabels.notes}</span></div>
+      <div><b>{counts.books}</b><span>{libraryLabels.books}</span></div>
+      <div><b>{counts.articles}</b><span>{libraryLabels.articles}</span></div>
+      <div><b>{counts.watch}</b><span>{libraryLabels.watch}</span></div>
+    </div>
+  </section>
+
+  <section class="b-card b-rv library-tabs" data-library data-engine aria-label="Library">
     <div class="page-bar library-bar">
       <div class="ui-seg page-bar__start library-seg">
         <div class="ui-seg__track" role="tablist" aria-label="Library sections">
@@ -132,7 +147,7 @@ const collectionPage = libraryCollectionPageJsonLd([
 
     <div class="library-panels">
       <section id="library-panel-all" class="library-panel" role="tabpanel" aria-labelledby="library-tab-all" hidden={initialView !== "all"}>
-        {shelves.map((shelf) => <LibraryShelf shelf={{ ...shelf, items: itemsByKind[shelf.kind] }} linkedTags={linkedTags} />)}
+        {shelves.map((shelf) => <LibraryShelf shelf={{ ...shelf, items: itemsByKind[shelf.kind] }} />)}
       </section>
       {shelves.map((shelf) => (
         <section
@@ -144,7 +159,7 @@ const collectionPage = libraryCollectionPageJsonLd([
           hidden={initialView !== shelf.kind}
         >
           <h2 class="visually-hidden">{libraryLabels[shelf.kind]}</h2>
-          <LibraryRows items={itemsByKind[shelf.kind]} linkedTags={linkedTags} />
+          <LibraryRows items={itemsByKind[shelf.kind]} />
         </section>
       ))}
     </div>
@@ -164,7 +179,14 @@ const collectionPage = libraryCollectionPageJsonLd([
         });
       })();
     </script>
-  </div>
+  </section>
+
+  {newest && (
+    <Cta title={`Latest writing: ${newest.data.title}`}>
+      <a class="b-cap b-glass b-hov b-press" href="/more/">All of More</a>
+      <a class="b-cap b-ink b-press" href={noteHref(newest)}>Read it<Lucide name="arrow-right" /></a>
+    </Cta>
+  )}
 </Page>
 
 <script>
@@ -174,9 +196,6 @@ const collectionPage = libraryCollectionPageJsonLd([
   import { initSegmented } from "../scripts/segmented";
   import { playAccent } from "../scripts/sound";
 
-  // the breakpoint the tabs dock from (the sticky rule below)
-  const WIDE = "(min-width: 42.5rem)";
-
   function enhanceLibrary() {
     const root = document.querySelector<HTMLElement>("[data-library]");
     if (!root || root.dataset.enhanced === "true") return;
@@ -185,29 +204,12 @@ const collectionPage = libraryCollectionPageJsonLd([
     if (!tabs) return;
     root.dataset.enhanced = "true";
     const seg = tabs.element;
-    const sentinel = root.querySelector<HTMLElement>(".library-sentinel");
-    const wide = matchMedia(WIDE);
-    let above = false;
 
     const replaceView = (view: string) => {
       const url = new URL(location.href);
       if (view === "all") url.searchParams.delete("view");
       else url.searchParams.set("view", view);
       history.replaceState(history.state, "", `${url.pathname}${url.search}${url.hash}`);
-    };
-
-    /* A switch made below the tabs starts the new panel right under them,
-       not wherever the old panel happened to be scrolled. The line is the
-       sticky offset where the tabs' row docks, and the header zone on
-       phones, where nothing docks. */
-    const bar = seg.closest<HTMLElement>(".library-bar") ?? seg;
-    const dock = () => {
-      const sticky = parseFloat(getComputedStyle(bar).top);
-      const line = Number.isFinite(sticky)
-        ? sticky
-        : parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
-      const top = root.getBoundingClientRect().top;
-      if (top < line) window.scrollTo({ top: window.scrollY + top - line, behavior: "instant" });
     };
 
     const syncLocation = () => {
@@ -219,30 +221,9 @@ const collectionPage = libraryCollectionPageJsonLd([
     seg.addEventListener("seg:change", (event) => {
       playAccent("tab");
       replaceView(event.detail.value);
-      dock();
     }, { signal });
 
     window.addEventListener("popstate", syncLocation, { signal });
-
-    /* Chrome glass only while docked. The sentinel sits one dock offset
-       above the tabs, so it leaves the viewport exactly when they stick:
-       no scroll listener, no per-frame reads. */
-    if (sentinel) {
-      const setStuck = () => {
-        const stuck = wide.matches && above;
-        for (const glass of bar.querySelectorAll<HTMLElement>(":scope > .ui-seg")) {
-          if (glass.hasAttribute("data-stuck") !== stuck) glass.toggleAttribute("data-stuck", stuck);
-        }
-      };
-      const observer = new IntersectionObserver((entries) => {
-        const entry = entries[entries.length - 1];
-        above = !entry.isIntersecting && entry.boundingClientRect.top < (entry.rootBounds?.top ?? 0);
-        setStuck();
-      });
-      observer.observe(sentinel);
-      wide.addEventListener("change", setStuck, { signal });
-      onPageCleanup(() => observer.disconnect(), signal);
-    }
 
     onPageCleanup(() => {
       delete root.dataset.enhanced;
@@ -255,146 +236,16 @@ const collectionPage = libraryCollectionPageJsonLd([
 </script>
 
 <style>
-  .library-tabs {
-    /* 16px under the header chips, as on the board */
-    --library-dock: calc(var(--header-zone) + var(--step-1));
-    position: relative;
+  /* the tabs at the start, the sort at the end, one line */
+  .library-bar {
+    margin-block-end: 24px;
   }
 
-  /* zero-height, one dock offset above the tabs (see the script) */
-  .library-sentinel {
-    position: absolute;
-    inset-block-start: calc(var(--library-dock) * -1);
-    inset-inline-start: 0;
-    inline-size: 1px;
-    block-size: 0;
-    pointer-events: none;
-  }
-
-  /* The row is .page-bar (global.css): the tabs are its filter in the
-     start slot, the sort holds the end, each at its own width. The rims
-     hang outside the rail, so the first and last ink sit on it. */
-  .library-bar > .ui-seg {
-    display: flex;
-    inline-size: fit-content;
-  }
-
-  .library-seg {
-    margin-inline-start: calc(var(--track-inset) * -1);
-  }
-
-  .library-sort {
-    margin-inline-end: calc(var(--track-inset) * -1);
-  }
-
-  /* Phones: the rim sits on the rail on both sides, as every page's bar. */
-  @media (max-width: 38rem) {
-    .library-seg,
-    .library-sort {
-      margin-inline: 0;
-    }
-  }
-
-  /* The count shares the label's line so the two meet on one baseline;
-     centred as separate flex items, the mono digits ride high. The space
-     keeps the tab's name "All 56"; this margin tops it up to the 8px gap. */
   .library-seg .ui-count {
     margin-inline-start: var(--step-1);
   }
 
   .library-panel {
     margin-top: 0;
-  }
-
-  .library-veil {
-    display: none;
-  }
-
-  /* From 38rem, at the small size as every other page's bar, so the tabs
-     and the sort share one line. */
-  @media (min-width: 38rem) {
-    .library-bar .ui-seg__item {
-      gap: var(--cap-gap-sm);
-      block-size: var(--cap-32);
-      padding-inline: var(--cap-px-32);
-      font-size: var(--text-ui-sm);
-    }
-
-    /* 32 to look at, 44 to hit, as .ui-seg--sm */
-    .library-bar .ui-seg__item::before {
-      content: "";
-      position: absolute;
-      inset-block: calc((var(--cap-32) - var(--hit)) / 2);
-      inset-inline: calc(var(--step-1) / -2);
-      border-radius: var(--r-pill);
-    }
-  }
-
-  /* Docked under the header: the row sticks, and only the segment takes
-     the pointer, so rows passing under the empty start stay live. The
-     glass turns to chrome (blur and all) only while stuck: segmented's
-     data-stuck, set by the sentinel above. */
-  @media (min-width: 42.5rem) {
-    .library-bar {
-      position: sticky;
-      inset-block-start: var(--library-dock);
-      z-index: var(--z-raised);
-      pointer-events: none;
-    }
-
-    .library-bar > .ui-seg {
-      pointer-events: auto;
-    }
-
-    /* Docked, the tabs are chrome too, so the header's veil carries on
-       under them: the same recipe at the same constant radius, fixed,
-       below the tabs and above the rows, on only while they are stuck. Its
-       top fades in where the header's veil fades out. The header's own
-       veil cannot reach this far: it sits in the header's layer, above
-       the tabs, and would blur them. */
-    .library-veil {
-      position: fixed;
-      inset-block-start: 0;
-      inset-inline: 0;
-      z-index: var(--z-veil);
-      display: block;
-      block-size: calc(var(--library-dock) + var(--cap-40) + var(--step-6));
-      background: linear-gradient(
-        180deg,
-        color-mix(in oklch, var(--canvas) 78%, transparent),
-        color-mix(in oklch, var(--canvas) 0%, transparent)
-      );
-      -webkit-backdrop-filter: blur(calc(var(--step) * 2.5));
-      backdrop-filter: blur(calc(var(--step) * 2.5));
-      -webkit-mask-image: linear-gradient(180deg, transparent calc(var(--header-zone) * 0.62), black var(--header-zone), black 62%, transparent);
-      mask-image: linear-gradient(180deg, transparent calc(var(--header-zone) * 0.62), black var(--header-zone), black 62%, transparent);
-      visibility: hidden;
-      opacity: 0;
-      pointer-events: none;
-      transition:
-        opacity var(--dur-shift) var(--ease-enter),
-        visibility 0s linear var(--dur-shift);
-    }
-
-    .library-tabs:has(> .library-bar > .library-seg[data-stuck]) > .library-veil {
-      visibility: visible;
-      opacity: 1;
-      transition:
-        opacity var(--dur-shift) var(--ease-enter),
-        visibility 0s;
-    }
-  }
-
-  @media (prefers-reduced-transparency: reduce) {
-    .library-veil {
-      -webkit-backdrop-filter: none;
-      backdrop-filter: none;
-    }
-  }
-
-  @media print, (forced-colors: active) {
-    .library-veil {
-      display: none;
-    }
   }
 </style>

@@ -437,7 +437,7 @@
 /* Photo routes keep their content plane still. Named image layers below
    supply the only movement, so controls and captions do not blur or drift
    while a photograph changes. */
-.column-body.photo-page > main[data-route-content] {
+:is(.column-body, .b-body).photo-page > main[data-route-content] {
   view-transition-name: photo-route;
 }
 
@@ -530,7 +530,7 @@
   animation: photo-caption-in var(--dur-shift) var(--ease-enter) both;
 }
 
-:root[data-astro-transition-fallback] .column-body.photo-page > main[data-route-content] {
+:root[data-astro-transition-fallback] :is(.column-body, .b-body).photo-page > main[data-route-content] {
   opacity: 1;
   transform: none;
   transition: none;

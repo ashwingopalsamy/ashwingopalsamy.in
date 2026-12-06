@@ -1,34 +1,21 @@
 ---
 import LibraryRows from "./LibraryRows.astro";
 import { libraryLabels, type LibraryShelf as Shelf } from "../lib/library-list";
-import SectionHeading from "./SectionHeading.astro";
 
 interface Props {
   shelf: Shelf;
-  linkedTags: Set<string>;
 }
 
-const { shelf, linkedTags } = Astro.props;
+const { shelf } = Astro.props;
 const id = `library-shelf-${shelf.kind}`;
-const label = libraryLabels[shelf.kind];
-const accents = {
-  books: "var(--acc-amber)",
-  notes: "var(--acc-violet)",
-  articles: "var(--acc-green)",
-  watch: "var(--acc-blue)",
-} as const;
 ---
 
-<section class:list={["library-shelf", `is-${shelf.kind}`]} aria-labelledby={id}>
-  <SectionHeading id={id} title={label} accent={accents[shelf.kind]} />
-  <LibraryRows items={shelf.items} linkedTags={linkedTags} density="overview" />
+<section class="library-shelf" aria-labelledby={id}>
+  <h2 class="b-sh" id={id}>{libraryLabels[shelf.kind]}</h2>
+  <LibraryRows items={shelf.items} />
 </section>
 
 <style>
-  .library-shelf {
-    margin-top: 0;
-  }
-
   /* The shelf holds the whole kind and shows its first three rows in the
      current order, so a sort (scripts/engine.ts reorders the rows) brings
      the oldest three forward too. */
@@ -37,13 +24,6 @@ const accents = {
   }
 
   .library-shelf + .library-shelf {
-    margin-top: var(--space-section);
-  }
-
-  /* Phones: shelves in one list sit 44px apart, as before v2. */
-  @media (max-width: 38rem) {
-    .library-shelf + .library-shelf {
-      margin-top: calc(var(--step) * 11);
-    }
+    margin-top: 24px;
   }
 </style>

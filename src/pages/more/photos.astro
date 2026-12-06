@@ -1,8 +1,10 @@
 ---
 import { getImage, Picture } from "astro:assets";
-import ComingSoon from "../../components/ComingSoon.astro";
+import Cta from "../../components/bento/Cta.astro";
+import Hero from "../../components/bento/Hero.astro";
+import Lucide from "../../components/bento/Lucide.astro";
+import Soon from "../../components/bento/Soon.astro";
 import EngineBar, { type EngineSort } from "../../components/EngineBar.astro";
-import PageIntro from "../../components/PageIntro.astro";
 import PhotoInfo from "../../components/PhotoInfo.astro";
 import PhotoViewer from "../../components/PhotoViewer.astro";
 import Page from "../../layouts/Page.astro";
@@ -60,6 +62,12 @@ const lightFacets = facets(
   undefined,
   (left, right) => (DAY_PARTS as readonly string[]).indexOf(left.id) - (DAY_PARTS as readonly string[]).indexOf(right.id),
 );
+const newest = byNewest[0]?.photo;
+const placeCount = new Set(photos.map(({ data }) => photoLocationLabel(data)).filter(Boolean)).size;
+const sinceYear = photos
+  .map(({ data }) => data.taken?.slice(0, 4))
+  .filter((year): year is string => Boolean(year))
+  .sort()[0];
 const photoSorts: EngineSort[] = [
   { id: "newest", label: "Newest", key: "taken", dir: "desc" },
   { id: "oldest", label: "Oldest", key: "taken", dir: "asc" },
@@ -67,6 +75,7 @@ const photoSorts: EngineSort[] = [
 ---
 
 <Page
+  layout="bento"
   title="Photos"
   description={hasPublishedPhotos ? pageDescription : `${pageDescription} Coming soon.`}
   ogImage={socialImage ? absUrl(socialImage.src) : ogPath("more/photos")}
@@ -79,86 +88,106 @@ const photoSorts: EngineSort[] = [
   robots={robots}
 >
   {photos.length === 0 ? (
-    <ComingSoon title="Photos" description={comingSoonDescription} />
+    <Soon title="Photos" description={comingSoonDescription} />
   ) : (
-    <section class="photo-index" aria-label="Photo gallery" data-engine data-photo-wall-root>
-      <PageIntro title="photos" lede="Frames worth a second look." />
-      {import.meta.env.DEV && hasDraftPhotos && (
-        <p class="photo-draft-note">
-          {hasGeneratedPreviews
-            ? "Generated previews · not personal photographs"
-            : "Unpublished photos are shown only in this local preview."}
-        </p>
-      )}
-      <EngineBar label="photos" facets={lightFacets} sorts={photoSorts} noun={["photo", "photos"]} />
-      <ol class="photo-wall" data-engine-list data-masonry-list>
-        {byNewest.map(({ photo, detailSources, dateLabel, locationLabel, exposure, viewerMeta }, index) => (
-          <li
-            class="photo-wall-item"
-            data-engine-item
-            data-tags={photo.data.taken ? dayPart(photo.data.taken) : undefined}
-            data-k-taken={takenEpoch(photo.data.taken)}
-          >
-            <figure class="photo-figure">
-              <a
-                class="photo-link"
-                href={photoHref(photo.id)}
-                data-photo-target={photo.id}
-                data-photo-avif={detailSources.avif}
-                data-photo-webp={detailSources.webp}
-                data-photo-jpeg={detailSources.jpeg}
-                data-photo-jpeg-src={detailSources.jpegSrc}
-                data-photo-sizes={detailSources.sizes}
-                data-pv-ratio={(photo.data.source.width / photo.data.source.height).toFixed(4)}
-                data-pv-title={photo.data.caption}
-                data-pv-meta={viewerMeta}
-                data-pv-exposure={exposure}
-              >
-                <div class="photo-media" data-photo-media data-photo-id={photo.id}>
-                  <Picture
-                    src={photo.data.source}
-                    alt={photo.data.alt}
-                    widths={photoWidths(photo.data.source.width)}
-                    sizes={sizes}
-                    formats={["avif", "webp"]}
-                    fallbackFormat="jpeg"
-                    loading={index === 0 ? "eager" : "lazy"}
-                    fetchpriority={index === 0 ? "high" : undefined}
-                    decoding="async"
-                    class="photo-image"
-                    pictureAttributes={{ class: "photo-picture" }}
-                  />
-                </div>
-                {exposure && (
-                  <span class="photo-exposure" aria-hidden="true">
-                    {photo.data.camera?.mode && <span class="photo-exposure__mode">{photo.data.camera.mode}</span>}
-                    <span class="photo-exposure__values">{exposure}</span>
-                  </span>
-                )}
-              </a>
-              {(photo.data.caption || dateLabel || locationLabel) && (
-                <figcaption class="photo-caption-area">
-                  {photo.data.caption && <p class="photo-caption">{photo.data.caption}</p>}
-                  {(dateLabel || locationLabel) && (
-                    <p class="photo-meta">
-                      {dateLabel && (
-                        <span>{dateLabel}</span>
-                      )}
-                      {dateLabel && locationLabel && <span aria-hidden="true"> · </span>}
-                      {locationLabel && <span>{locationLabel}</span>}
-                    </p>
+    <>
+      <Hero title="Photos" ghost="Frames worth a second look." crumbs={[{ label: "Home", href: "/" }, { label: "More", href: "/more/" }]}>
+        {newest && <a class="b-cap b-ink b-press" href={photoHref(newest.id)}>Open the newest<Lucide name="arrow-right" /></a>}
+      </Hero>
+
+      <section class="b-card b-s4 b-hero b-dk b-rv" style="--k:1" aria-labelledby="h-wall">
+        <h2 class="b-sh" id="h-wall">The wall</h2>
+        <div class="b-kf">
+          <div><b>{photos.length}</b><span>Photos</span></div>
+          <div><b>{placeCount}</b><span>Places</span></div>
+          {sinceYear && <div><b>{sinceYear}</b><span>Since</span></div>}
+        </div>
+      </section>
+
+      <section class="b-card b-rv" aria-label="Photo gallery" data-engine data-photo-wall-root>
+        {import.meta.env.DEV && hasDraftPhotos && (
+          <p class="b-note photo-draft-note">
+            {hasGeneratedPreviews
+              ? "Generated previews · not personal photographs"
+              : "Unpublished photos are shown only in this local preview."}
+          </p>
+        )}
+        <EngineBar label="photos" facets={lightFacets} sorts={photoSorts} noun={["photo", "photos"]} />
+        <ol class="photo-wall" data-engine-list data-masonry-list>
+          {byNewest.map(({ photo, detailSources, dateLabel, locationLabel, exposure, viewerMeta }, index) => (
+            <li
+              class="photo-wall-item"
+              data-engine-item
+              data-tags={photo.data.taken ? dayPart(photo.data.taken) : undefined}
+              data-k-taken={takenEpoch(photo.data.taken)}
+            >
+              <figure class="photo-figure">
+                <a
+                  class="photo-link"
+                  href={photoHref(photo.id)}
+                  data-photo-target={photo.id}
+                  data-photo-avif={detailSources.avif}
+                  data-photo-webp={detailSources.webp}
+                  data-photo-jpeg={detailSources.jpeg}
+                  data-photo-jpeg-src={detailSources.jpegSrc}
+                  data-photo-sizes={detailSources.sizes}
+                  data-pv-ratio={(photo.data.source.width / photo.data.source.height).toFixed(4)}
+                  data-pv-title={photo.data.caption}
+                  data-pv-meta={viewerMeta}
+                  data-pv-exposure={exposure}
+                >
+                  <div class="photo-media" data-photo-media data-photo-id={photo.id}>
+                    <Picture
+                      src={photo.data.source}
+                      alt={photo.data.alt}
+                      widths={photoWidths(photo.data.source.width)}
+                      sizes={sizes}
+                      formats={["avif", "webp"]}
+                      fallbackFormat="jpeg"
+                      loading={index === 0 ? "eager" : "lazy"}
+                      fetchpriority={index === 0 ? "high" : undefined}
+                      decoding="async"
+                      class="photo-image"
+                      pictureAttributes={{ class: "photo-picture" }}
+                    />
+                  </div>
+                  {exposure && (
+                    <span class="photo-exposure" aria-hidden="true">
+                      {photo.data.camera?.mode && <span class="photo-exposure__mode">{photo.data.camera.mode}</span>}
+                      <span class="photo-exposure__values">{exposure}</span>
+                    </span>
                   )}
-                </figcaption>
-              )}
-            </figure>
-            <template data-pv-sheet-for={photo.id}><PhotoInfo data={photo.data} /></template>
-          </li>
-        ))}
-      </ol>
+                </a>
+                {(photo.data.caption || dateLabel || locationLabel) && (
+                  <figcaption class="photo-caption-area">
+                    {photo.data.caption && <p class="photo-caption">{photo.data.caption}</p>}
+                    {(dateLabel || locationLabel) && (
+                      <p class="photo-meta">
+                        {dateLabel && (
+                          <span>{dateLabel}</span>
+                        )}
+                        {dateLabel && locationLabel && <span aria-hidden="true"> · </span>}
+                        {locationLabel && <span>{locationLabel}</span>}
+                      </p>
+                    )}
+                  </figcaption>
+                )}
+              </figure>
+              <template data-pv-sheet-for={photo.id}><PhotoInfo data={photo.data} /></template>
+            </li>
+          ))}
+        </ol>
+        <p class="photo-status" role="status" aria-live="polite" aria-atomic="true" data-photo-status />
+      </section>
+
       <PhotoViewer />
-    </section>
+
+      <Cta title="More corners like this">
+        <a class="b-cap b-glass b-hov b-press" href="/more/">All of More</a>
+        <a class="b-cap b-ink b-press" href="/more/cafe/">Cafes<Lucide name="arrow-right" /></a>
+      </Cta>
+    </>
   )}
-  {photos.length > 0 && <p class="photo-status" role="status" aria-live="polite" aria-atomic="true" data-photo-status />}
 </Page>
 
 <script>
@@ -169,19 +198,13 @@ const photoSorts: EngineSort[] = [
 </script>
 
 <style>
-  .photo-index {
-    inline-size: 100%;
-  }
-
   .photo-draft-note {
-    margin: 0 0 var(--step-6);
-    color: var(--muted);
-    font-size: var(--text-xs);
+    margin: 0 0 16px;
   }
 
   .photo-wall {
     columns: 2;
-    column-gap: var(--step-5);
+    column-gap: 8px;
     column-fill: balance;
     margin: 0;
     padding: 0;
@@ -192,14 +215,14 @@ const photoSorts: EngineSort[] = [
     display: inline-block;
     inline-size: 100%;
     break-inside: avoid;
-    padding-block-end: var(--step-6);
+    padding-block-end: 8px;
   }
 
   /* masonry.ts: row-major lanes, each item placed by `translate` */
   .photo-wall[data-masonry] {
     position: relative;
     columns: auto;
-    row-gap: var(--step-6);
+    row-gap: 8px;
   }
 
   .photo-wall[data-masonry] > .photo-wall-item {
@@ -207,7 +230,7 @@ const photoSorts: EngineSort[] = [
     inset-block-start: 0;
     inset-inline-start: 0;
     display: block;
-    inline-size: calc((100% - var(--step-5)) / 2);
+    inline-size: calc((100% - 8px) / 2);
     padding-block-end: 0;
   }
 
@@ -220,7 +243,7 @@ const photoSorts: EngineSort[] = [
     position: relative;
     display: block;
     overflow: hidden;
-    border-radius: var(--tile-r);
+    border-radius: 12px;
     outline: 1px solid var(--edge);
     outline-offset: -1px;
     background: var(--surface-inline-bg);
@@ -278,7 +301,7 @@ const photoSorts: EngineSort[] = [
   }
 
   .photo-caption-area {
-    padding-block-start: var(--step-2);
+    padding: 10px 4px 12px;
   }
 
   .photo-caption,
@@ -287,18 +310,16 @@ const photoSorts: EngineSort[] = [
   }
 
   .photo-caption {
-    color: var(--ink);
-    font-family: inherit;
-    font-size: var(--text-base);
-    font-style: normal;
+    color: var(--b-ink);
+    font-size: 14px;
     line-height: 1.45;
     overflow-wrap: anywhere;
   }
 
   .photo-meta {
-    margin-block-start: var(--step-1);
-    color: var(--muted);
-    font-size: var(--text-ui-sm);
+    margin-block-start: 2px;
+    color: var(--b-ghost);
+    font-size: 13px;
   }
 
   /* The exposure, as the camera saw it, under a fine pointer or focus. The

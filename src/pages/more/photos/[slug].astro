@@ -1,10 +1,10 @@
 ---
 import { getImage, Picture } from "astro:assets";
-import Icon from "../../../components/Icon.astro";
+import Cta from "../../../components/bento/Cta.astro";
+import Lucide from "../../../components/bento/Lucide.astro";
 import { getPhotoEntries, photoHref, photoWidths, type PhotoEntry } from "../../../data/photos";
 import Page from "../../../layouts/Page.astro";
-import PhotoInfo from "../../../components/PhotoInfo.astro";
-import { longDateTime, photoDateLabel, photoLocationLabel } from "../../../lib/engine-format";
+import { cameraName, captureLine, coordinates, exposureCells, lensLine, longDateTime, mapsHref, photoDateLabel, photoLocationLabel, placeLine } from "../../../lib/engine-format";
 import { getPhotoImageSources, PHOTO_DETAIL_SIZES } from "../../../lib/photo-image-sources";
 import { absUrl } from "../../../lib/urls";
 
@@ -38,6 +38,12 @@ const location = photoLocationLabel(photo.data);
 const when = photo.data.date ?? (taken ? longDateTime(taken) : undefined);
 const pageTitle = caption ?? `Photo ${String(index + 1).padStart(2, "0")}`;
 const pageDescription = [caption, date, location].filter(Boolean).join(" · ") || alt;
+const { camera, place } = photo.data;
+const lens = camera ? lensLine(camera) : undefined;
+const capture = camera ? captureLine(camera) : undefined;
+const exposure = camera ? exposureCells(camera) : [];
+const hasCoordinates = place?.lat !== undefined && place?.lon !== undefined;
+const position = `${index + 1} / ${total}`;
 const sizes = PHOTO_DETAIL_SIZES;
 const widths = photoWidths(source.width);
 const [previousSources, nextSources] = await Promise.all([
@@ -57,6 +63,7 @@ const socialImageHeight = socialImage.options.height ?? Math.round(source.height
 ---
 
 <Page
+  layout="bento"
   title={pageTitle}
   description={pageDescription}
   ogImage={absUrl(socialImage.src)}
@@ -68,74 +75,9 @@ const socialImageHeight = socialImage.options.height ?? Math.round(source.height
   pagefind={false}
   robots={robots}
 >
-  <article class="photo-detail" data-photo-detail={photo.id}>
-    <a class="ui-cap ui-cap--quiet ui-cap--32 ui-cap--lead ui-cap--hang photo-back" href="/more/photos/">
-      <span class="ui-arw ui-arw--back">
-        <Icon name="arrow-left" size={14} strokeWidth={2} />
-        <Icon name="arrow-left" size={14} strokeWidth={2} />
-      </span>
-      <span class="ui-cap__label">Photos</span>
-    </a>
-    <figure class="photo-detail-figure">
-      <figcaption class="photo-detail-caption" data-photo-caption>
-        <div class="photo-detail-heading">
-          <h1>{pageTitle}</h1>
-          <p class="photo-position">{String(index + 1).padStart(2, "0")} / {String(total).padStart(2, "0")}</p>
-        </div>
-        {photo.data.generatedPreview && (
-          <p class="photo-origin">Generated preview · not a personal photograph</p>
-        )}
-        {when || location ? (
-          <p class="photo-detail-meta">
-            {when && <span>{when}</span>}
-            {when && location && <span aria-hidden="true"> · </span>}
-            {location && <span>{location}</span>}
-          </p>
-        ) : null}
-      </figcaption>
-      <nav class="photo-navigation" aria-label="Photo navigation">
-        {previous ? (
-          <a
-            class="ui-cap ui-cap--glass ui-cap--icon ui-cap--40 photo-control"
-            href={photoHref(previous.id)}
-            rel="prev"
-            aria-label="Previous photo"
-            data-photo-target={previous.id}
-            data-photo-avif={previousSources?.avif}
-            data-photo-webp={previousSources?.webp}
-            data-photo-jpeg={previousSources?.jpeg}
-            data-photo-jpeg-src={previousSources?.jpegSrc}
-            data-photo-sizes={previousSources?.sizes}
-          >
-            <span class="ui-arw ui-arw--back"><Icon name="arrow-left" /><Icon name="arrow-left" /></span>
-          </a>
-        ) : (
-          <button class="ui-cap ui-cap--glass ui-cap--icon ui-cap--40 photo-control" type="button" disabled aria-label="No previous photo">
-            <span class="ui-arw ui-arw--back"><Icon name="arrow-left" /><Icon name="arrow-left" /></span>
-          </button>
-        )}
-        {next ? (
-          <a
-            class="ui-cap ui-cap--glass ui-cap--icon ui-cap--40 photo-control"
-            href={photoHref(next.id)}
-            rel="next"
-            aria-label="Next photo"
-            data-photo-target={next.id}
-            data-photo-avif={nextSources?.avif}
-            data-photo-webp={nextSources?.webp}
-            data-photo-jpeg={nextSources?.jpeg}
-            data-photo-jpeg-src={nextSources?.jpegSrc}
-            data-photo-sizes={nextSources?.sizes}
-          >
-            <span class="ui-arw"><Icon name="arrow-right" /><Icon name="arrow-right" /></span>
-          </a>
-        ) : (
-          <button class="ui-cap ui-cap--glass ui-cap--icon ui-cap--40 photo-control" type="button" disabled aria-label="No next photo">
-            <span class="ui-arw"><Icon name="arrow-right" /><Icon name="arrow-right" /></span>
-          </button>
-        )}
-      </nav>
-      <div class="photo-stage">
+  <div class="photo-detail" data-photo-detail={photo.id}>
+    <section class="b-card b-s8 b-rv photo-stage-card" aria-label={pageTitle}>
+      <div class="photo-stage" style={`--ratio: ${(source.width / source.height).toFixed(4)}`}>
         <div class="photo-media" data-photo-media data-photo-id={photo.id}>
           <Picture
             src={source}
@@ -152,11 +94,79 @@ const socialImageHeight = socialImage.options.height ?? Math.round(source.height
           />
         </div>
       </div>
-    </figure>
-    <PhotoInfo data={photo.data} />
-    <p class="photo-status" role="status" aria-live="polite" aria-atomic="true" data-photo-status></p>
+    </section>
 
-  </article>
+    <section class="b-card b-s4 b-dk b-ub b-rv" style="--k:1" aria-labelledby="h-photo">
+      <nav class="b-crumbs" aria-label="Breadcrumb">
+        <a href="/">Home</a><Lucide name="chevron-right" /><a href="/more/">More</a><Lucide name="chevron-right" /><a href="/more/photos/">Photos</a>
+      </nav>
+      <div data-photo-caption>
+        <h1 class="b-two b-sm" id="h-photo">{pageTitle}</h1>
+        {photo.data.generatedPreview && <p class="b-note">Generated preview · not a personal photograph</p>}
+      </div>
+      <div class="b-kv">
+        <div><span>Photo</span><b class="b-m">{position}</b></div>
+        {when && <div><span>Taken</span><b>{when}</b></div>}
+        {place ? (
+          <div>
+            <span>Place</span>
+              {hasCoordinates ? (
+                <a href={mapsHref(place.lat!, place.lon!, place.name)} target="_blank" rel="noopener noreferrer"><b>{place.name}, {placeLine(place)}</b></a>
+              ) : (
+                <b>{place.name}, {placeLine(place)}</b>
+              )}
+          </div>
+        ) : location ? (
+          <div><span>Place</span><b>{location}</b></div>
+        ) : null}
+        {hasCoordinates && <div><span>Coordinates</span><b class="b-m">{coordinates(place!.lat!, place!.lon!)}</b></div>}
+        {camera && <div><span>Camera</span><b>{cameraName(camera)}</b></div>}
+        {lens && <div><span>Lens</span><b>{lens}</b></div>}
+        {camera?.mode && <div><span>Mode</span><b>{camera.mode}</b></div>}
+        {camera?.format && <div><span>Format</span><b class="b-m">{camera.format}</b></div>}
+        {capture && <div><span>Capture</span><b class="b-m">{capture}</b></div>}
+        {exposure.map((cell) => <div><span>{cell.label}</span><b class="b-m">{cell.value}</b></div>)}
+      </div>
+      <nav class="b-foot photo-navigation" aria-label="Photo navigation">
+        {previous ? (
+          <a
+            class="b-cap b-glass b-hov b-press"
+            href={photoHref(previous.id)}
+            rel="prev"
+            data-photo-target={previous.id}
+            data-photo-avif={previousSources?.avif}
+            data-photo-webp={previousSources?.webp}
+            data-photo-jpeg={previousSources?.jpeg}
+            data-photo-jpeg-src={previousSources?.jpegSrc}
+            data-photo-sizes={previousSources?.sizes}
+          ><Lucide name="arrow-left" />Previous</a>
+        ) : (
+          <button class="b-cap b-glass" type="button" disabled><Lucide name="arrow-left" />Previous</button>
+        )}
+        {next ? (
+          <a
+            class="b-cap b-ink b-press"
+            href={photoHref(next.id)}
+            rel="next"
+            data-photo-target={next.id}
+            data-photo-avif={nextSources?.avif}
+            data-photo-webp={nextSources?.webp}
+            data-photo-jpeg={nextSources?.jpeg}
+            data-photo-jpeg-src={nextSources?.jpegSrc}
+            data-photo-sizes={nextSources?.sizes}
+          >Next<Lucide name="arrow-right" /></a>
+        ) : (
+          <button class="b-cap b-ink" type="button" disabled>Next<Lucide name="arrow-right" /></button>
+        )}
+      </nav>
+      <p class="photo-status" role="status" aria-live="polite" aria-atomic="true" data-photo-status></p>
+    </section>
+  </div>
+
+  <Cta title="Back to the wall">
+    <a class="b-cap b-glass b-hov b-press" href="/more/">All of More</a>
+    <a class="b-cap b-ink b-press" href="/more/photos/">Photos<Lucide name="arrow-right" /></a>
+  </Cta>
 </Page>
 
 <script>
@@ -165,78 +175,52 @@ const socialImageHeight = socialImage.options.height ?? Math.round(source.height
 </script>
 
 <style>
+  /* the wrapper carries the script hook and takes no box of its own, so both cards sit on the page grid */
   .photo-detail {
-    display: grid;
-    gap: var(--step-4);
+    display: contents;
   }
 
-  .photo-back {
-    justify-self: start;
+  .photo-stage-card {
+    padding: 0;
   }
 
-  .photo-navigation {
-    grid-column: 2;
-    grid-row: 1;
-    display: flex;
-    align-items: center;
-    align-self: start;
-    gap: var(--step-2);
-  }
-
-  .photo-detail-figure {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-rows: auto minmax(0, 1fr);
-    column-gap: var(--step-3);
-    row-gap: var(--step-4);
-    min-inline-size: 0;
-    margin: 0;
-  }
-
-  .photo-detail-caption {
-    grid-column: 1;
-    grid-row: 1;
-    display: grid;
-    align-content: start;
-    gap: var(--step-1);
-    min-inline-size: 0;
-  }
-
+  /* the photograph fills the card, which is as tall as its facts beside it */
   .photo-stage {
     touch-action: pan-y pinch-zoom;
-    grid-column: 1 / -1;
-    grid-row: 2;
-    display: grid;
-    block-size: min(60svh, 56rem);
-    min-inline-size: 0;
+    flex: 1;
+    inline-size: 100%;
+    aspect-ratio: var(--ratio);
     min-block-size: 12rem;
-    place-items: center;
     overflow: hidden;
-    background: transparent;
   }
 
-  .photo-stage :global(.photo-media) {
-    display: grid;
-    inline-size: 100%;
-    block-size: 100%;
-    place-items: center;
-  }
-
-  .photo-stage :global(.photo-picture) {
-    display: grid;
-    inline-size: 100%;
-    block-size: 100%;
-    place-items: center;
-  }
-
+  .photo-stage :global(.photo-media),
+  .photo-stage :global(.photo-picture),
   .photo-stage :global(.photo-image) {
     display: block;
     inline-size: 100%;
-    block-size: auto;
-    max-inline-size: 100%;
-    max-block-size: min(60svh, 56rem);
-    border-radius: var(--r-4);
-    object-fit: contain;
+    block-size: 100%;
+  }
+
+  .photo-stage :global(.photo-image) {
+    object-fit: cover;
+  }
+
+  /* long places wrap in the value, never in the label */
+  .b-kv > div {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .b-kv > div > span {
+    white-space: nowrap;
+  }
+
+  .b-kv > div > a {
+    color: inherit;
+  }
+
+  .photo-navigation {
+    margin-top: 24px;
   }
 
   .photo-status {
@@ -248,58 +232,10 @@ const socialImageHeight = socialImage.options.height ?? Math.round(source.height
     white-space: nowrap;
   }
 
-  .photo-detail-heading {
-    display: flex;
-    align-items: baseline;
-    justify-content: flex-start;
-    gap: var(--step-3);
-    min-inline-size: 0;
-  }
-
-  .photo-detail-heading h1 {
-    min-inline-size: 0;
-    margin: 0;
-    color: var(--ink);
-    font-family: inherit;
-    font-size: var(--text-lg);
-    font-style: normal;
-    font-weight: 600;
-    line-height: 1.35;
-    overflow-wrap: anywhere;
-  }
-
-  .photo-position,
-  .photo-detail-meta,
-  .photo-origin {
-    margin: 0;
-    color: var(--muted);
-    font-size: var(--text-ui-sm);
-  }
-
-  .photo-origin {
-    font-family: inherit;
-  }
-
-  .photo-position {
-    flex: 0 0 auto;
-    font-family: inherit;
-    font-variant-numeric: tabular-nums;
-  }
-
-  .photo-origin,
-  .photo-detail-meta {
-    overflow-wrap: anywhere;
-  }
-
   @media (max-width: 38rem) {
     .photo-stage {
-      block-size: min(42svh, 32rem);
-      min-block-size: 10rem;
+      flex: none;
+      max-block-size: 70svh;
     }
-
-    .photo-stage :global(.photo-image) {
-      max-block-size: min(42svh, 32rem);
-    }
-
   }
 </style>

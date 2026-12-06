@@ -2,8 +2,10 @@
 import { getCollection, type CollectionEntry } from "astro:content";
 import ComingSoon from "../../components/ComingSoon.astro";
 import EngineBar, { type EngineSort } from "../../components/EngineBar.astro";
-import Icon from "../../components/Icon.astro";
-import PageIntro from "../../components/PageIntro.astro";
+import Cta from "../../components/bento/Cta.astro";
+import Hero from "../../components/bento/Hero.astro";
+import Lucide from "../../components/bento/Lucide.astro";
+import Soon from "../../components/bento/Soon.astro";
 import Page from "../../layouts/Page.astro";
 import { facets, mapsHref, monthYear, tagSlug } from "../../lib/engine-format";
 import { ogPath } from "../../lib/og-url";
@@ -16,6 +18,7 @@ const cafes = import.meta.env.PROD ? all.filter(({ data }) => !data.placeholder)
 const hasPlaceholders = cafes.some(({ data }) => data.placeholder);
 const isLive = cafes.some(({ data }) => !data.placeholder);
 const STAMPS = 10;
+const crumbs = [{ label: "Home", href: "/" }, { label: "More", href: "/more/" }];
 
 const byRecent = (left: Cafe, right: Cafe) => right.data.last.localeCompare(left.data.last);
 const byCity = new Map<string, Cafe[]>();
@@ -24,6 +27,8 @@ for (const cafe of cafes) byCity.set(cafe.data.city, [...(byCity.get(cafe.data.c
 const cities = [...byCity]
   .map(([city, entries]) => ({ city, slug: tagSlug(city), cafes: [...entries].sort(byRecent) }))
   .sort((left, right) => right.cafes.length - left.cafes.length || left.city.localeCompare(right.city));
+
+const totalVisits = cafes.reduce((sum, { data }) => sum + data.visits, 0);
 
 const cityFacets = facets(cafes, ({ data }) => tagSlug(data.city), (slug) =>
   cafes.find(({ data }) => tagSlug(data.city) === slug)?.data.city ?? slug,
@@ -59,8 +64,8 @@ function cityPins(entries: Cafe[]) {
   }));
 }
 ---
-
 <Page
+  layout="bento"
   title="Cafe"
   description={isLive ? "Cafes Ashwin Gopalsamy tries, filed by city." : `${comingSoon} Coming soon.`}
   ogImage={ogPath("more/cafe")}
@@ -69,24 +74,33 @@ function cityPins(entries: Cafe[]) {
   robots={isLive && !import.meta.env.DEV ? undefined : "noindex,follow"}
 >
   {cafes.length === 0 ? (
-    <ComingSoon title="Cafe" description={comingSoon} />
+    <Soon title="Cafe" description={comingSoon} />
   ) : (
-    <section class="cafe-index" aria-label="Cafes" data-engine data-cafes>
-      <PageIntro title="cafe" lede="Cafes I try, filed by city." />
-      {hasPlaceholders && <p class="engine-draft-note">Sample entries · not real recommendations</p>}
-      <EngineBar label="cafes" facets={cityFacets} sorts={sorts} noun={["cafe", "cafes"]} />
-      <div class="cafe-cities">
+    <>
+      <Hero title="Cafe" ghost="Cafes I try, filed by city." {crumbs}>
+        {cities.map((c, i) => (
+          <a class:list={["b-cap", i === 0 ? "b-ink" : "b-glass b-hov", "b-press"]} href={`#city-${c.slug}`}>{c.city}</a>
+        ))}
+      </Hero>
+
+      <section class="b-card b-s4 b-hero b-dk b-rv" style="--k:1" aria-labelledby="h-sofar">
+        <h2 class="b-sh" id="h-sofar">So far</h2>
+        <div class="b-kf">
+          <div><b>{cafes.length}</b><span>Cafes</span></div>
+          <div><b>{cities.length}</b><span>Cities</span></div>
+          <div><b>{totalVisits}</b><span>Visits</span></div>
+        </div>
+      </section>
+
+      <section class="b-card b-rv" aria-label="Cafes" data-engine data-cafes>
+        {hasPlaceholders && <p class="b-note cafe-note">Sample entries · not real recommendations</p>}
+        <EngineBar label="cafes" facets={cityFacets} sorts={sorts} noun={["cafe", "cafes"]} />
         {cities.map(({ city, slug, cafes: entries }) => {
           const visits = entries.reduce((sum, { data }) => sum + data.visits, 0);
           return (
             <section class="cafe-city" data-engine-group aria-labelledby={`city-${slug}`}>
               <header class="cafe-city__head">
-                <div class="cafe-city__title">
-                  <h2 id={`city-${slug}`}>{city}</h2>
-                  <p class="cafe-city__meta">
-                    {entries.length} {entries.length === 1 ? "cafe" : "cafes"} · {visits} visits
-                  </p>
-                </div>
+                <h2 class="b-two b-sm" id={`city-${slug}`}>{city}. <span class="b-g">{entries.length} {entries.length === 1 ? "cafe" : "cafes"}, {visits} visits.</span></h2>
                 <svg class="cafe-map" viewBox={`0 0 ${MAP_W} ${MAP_H}`} width={MAP_W} height={MAP_H} aria-hidden="true">
                   <defs>
                     <pattern id={`cafe-dots-${slug}`} width="8" height="8" patternUnits="userSpaceOnUse">
@@ -102,7 +116,7 @@ function cityPins(entries: Cafe[]) {
                   ))}
                 </svg>
               </header>
-              <ol class="cafe-list" data-engine-list>
+              <ol class="b-tiles cafe-list" data-engine-list>
                 {entries.map(({ id, data }) => (
                   <li
                     class="cafe"
@@ -113,43 +127,29 @@ function cityPins(entries: Cafe[]) {
                     data-k-visits={data.visits}
                     data-k-name={data.name}
                   >
-                    <article class="ui-card cafe-card" aria-labelledby={`cafe-${id}`}>
-                      <div class="cafe-card__top">
-                        <div class="cafe-card__id">
-                          <h3 id={`cafe-${id}`} class="cafe-card__name">
-                            {data.name}
-                            {data.for && <span class="ui-badge cafe-card__for"><span class="visually-hidden">, good for </span>{data.for}</span>}
-                          </h3>
-                          <p class="cafe-card__area">
-                            {data.area}<span aria-hidden="true"> · </span><span class="visually-hidden">, last visited </span>{monthYear(data.last)}
-                          </p>
-                        </div>
+                    <article class="b-tile" aria-labelledby={`cafe-${id}`}>
+                      <span class="b-th">
+                        <span class="b-chip"><Lucide name="map-pin" />{data.area}</span>
+                        {data.for && <span class="b-badge"><span class="visually-hidden">Good for </span>{data.for}</span>}
+                      </span>
+                      <b id={`cafe-${id}`}>{data.name}</b>
+                      <span class="b-d">{data.note}</span>
+                      <span class="cafe-order"><Lucide name="coffee" /><span class="visually-hidden">Order: </span>{data.order}</span>
+                      <span class="cafe-stamps" aria-hidden="true">
+                        {Array.from({ length: STAMPS }, (_, index) => (
+                          <span class="cafe-stamp" data-on={index < data.visits ? "" : undefined} style={`--i: ${index}`} />
+                        ))}
+                      </span>
+                      <span class="visually-hidden">{data.visits} {data.visits === 1 ? "visit" : "visits"}</span>
+                      <span class="b-tf">
+                        <span class="b-mono"><span class="visually-hidden">Last visited </span>{monthYear(data.last)}</span>
                         <a
-                          class="ui-cap ui-cap--glass ui-cap--32 ui-cap--trail cafe-card__map"
+                          class="b-cap b-glass b-hov b-press"
                           href={mapsHref(data.lat, data.lon, `${data.name}, ${data.area}, ${data.city}`)}
                           target="_blank"
                           rel="noopener noreferrer"
-                        >
-                          <span class="ui-cap__label">Map<span class="visually-hidden"> for {data.name}</span></span>
-                          <span class="ui-arw ui-arw--ext" aria-hidden="true"><Icon name="arrow-up-right" size={14} strokeWidth={2} /><Icon name="arrow-up-right" size={14} strokeWidth={2} /></span>
-                        </a>
-                      </div>
-                      <p class="cafe-card__note">{data.note}</p>
-                      <div class="cafe-card__foot">
-                        <p class="cafe-card__order">
-                          <span class="cafe-card__cup" aria-hidden="true"><Icon name="coffee" size={14} /></span>
-                          <span class="visually-hidden">Order: </span>{data.order}
-                        </p>
-                        <p class="cafe-card__visits">
-                          <span class="cafe-stamps" aria-hidden="true">
-                            {Array.from({ length: STAMPS }, (_, index) => (
-                              <span class="cafe-stamp" data-on={index < data.visits ? "" : undefined} style={`--i: ${index}`} />
-                            ))}
-                          </span>
-                          <span class="cafe-card__count">{data.visits}×</span>
-                          <span class="visually-hidden"> {data.visits === 1 ? "visit" : "visits"}</span>
-                        </p>
-                      </div>
+                        >Map<span class="visually-hidden"> for {data.name}</span><Lucide name="arrow-up-right" /></a>
+                      </span>
                     </article>
                   </li>
                 ))}
@@ -157,8 +157,13 @@ function cityPins(entries: Cafe[]) {
             </section>
           );
         })}
-      </div>
-    </section>
+      </section>
+
+      <Cta title="More corners like this">
+        <a class="b-cap b-glass b-hov b-press" href="/more/">All of More</a>
+        <a class="b-cap b-ink b-press" href="/more/people/">People<Lucide name="arrow-right" /></a>
+      </Cta>
+    </>
   )}
 </Page>
 
@@ -194,241 +199,130 @@ function cityPins(entries: Cafe[]) {
 </script>
 
 <style>
-  .engine-draft-note {
-    margin: 0 0 var(--step-6);
-    color: var(--muted);
-    font-size: var(--text-xs);
+  .cafe-note {
+    margin: 0 0 16px;
   }
 
+  /* the cities stack on one gap; a city the filter hides takes no room */
   .cafe-cities {
     display: grid;
-    gap: var(--space-section);
+    gap: 48px;
   }
 
-  .cafe-city {
-    display: grid;
-    gap: var(--step-4);
-    margin-top: 0;
+  .cafe-city[hidden] {
+    display: none;
   }
 
   .cafe-city__head {
     display: flex;
-    align-items: flex-end;
+    align-items: center;
     justify-content: space-between;
-    gap: var(--step-4);
-    padding-block-end: var(--step-3);
-    border-block-end: var(--hairline) solid var(--rule);
-  }
-
-  .cafe-city__title {
-    display: grid;
-    gap: var(--step-1);
-    min-inline-size: 0;
-  }
-
-  .cafe-city__title h2 {
-    margin: 0;
-    color: var(--ink);
-    font-size: var(--text-xl);
-    font-weight: var(--font-semibold);
-    line-height: 1.2;
-    letter-spacing: -0.02em;
-  }
-
-  .cafe-city__meta {
-    margin: 0;
-    color: var(--ghost);
-    font-size: var(--text-ui-sm);
-    font-variant-numeric: tabular-nums;
+    gap: 24px;
   }
 
   .cafe-map {
     flex: none;
-    inline-size: calc(var(--step) * 30);
-    block-size: auto;
+    width: 120px;
+    height: auto;
     overflow: visible;
   }
 
   .cafe-map__field {
-    stroke: var(--edge-soft);
+    stroke: var(--b-edge-soft);
     stroke-width: 1;
   }
 
   .cafe-map__lattice {
-    fill: var(--rule-strong);
+    fill: var(--b-c4);
+  }
+
+  :global(:root[data-theme="dark"]) .cafe-map__lattice {
+    fill: var(--b-c7);
   }
 
   .cafe-map__dot {
-    fill: var(--ink);
+    fill: var(--b-ink);
   }
 
   .cafe-map__halo {
-    fill: color-mix(in oklch, var(--ink) 14%, transparent);
+    fill: color-mix(in oklch, var(--b-ink) 14%, transparent);
     opacity: 0;
     transform: scale(0.4);
     transform-box: fill-box;
     transform-origin: center;
     transition:
-      opacity var(--dur-exit) var(--ease-exit),
-      transform var(--dur-exit) var(--ease-exit);
+      opacity var(--b-dur-exit) var(--b-ease-exit),
+      transform var(--b-dur-exit) var(--b-ease-exit);
   }
 
   .cafe-map__pin[data-hot] .cafe-map__halo {
     opacity: 1;
     transform: none;
     transition:
-      opacity var(--dur-enter) var(--ease-enter),
-      transform var(--dur-spring-pop) var(--ease-spring-pop);
+      opacity var(--b-dur-enter) var(--b-ease-enter),
+      transform var(--b-dur-shift) var(--b-spring-pop);
   }
 
   .cafe-list {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--step-3);
-    margin: 0;
+    margin-top: 24px;
     padding: 0;
     list-style: none;
   }
 
   .cafe {
     display: grid;
-    min-inline-size: 0;
+    min-width: 0;
   }
 
-  .cafe-card {
-    position: relative;
-    display: grid;
-    grid-template-rows: auto 1fr auto;
-    gap: var(--step-3);
-    padding: var(--step-4);
-    border-radius: var(--tile-r);
-  }
-
-  .cafe-card__top {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: var(--step-3);
-  }
-
-  .cafe-card__id {
-    display: grid;
-    gap: var(--step-1);
-    min-inline-size: 0;
-  }
-
-  .cafe-card__name,
-  .cafe-card__area,
-  .cafe-card__note,
-  .cafe-card__order,
-  .cafe-card__visits {
-    margin: 0;
-  }
-
-  /* the badge rides the name's line, and starts the next one flush when
-     the name is long */
-  .cafe-card__name {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--step-1) var(--step-2);
-    color: var(--ink);
-    font-size: var(--type-section-size);
-    font-weight: var(--type-section-weight);
-    line-height: 1.3;
-    letter-spacing: -0.012em;
-  }
-
-  .cafe-card__area {
-    color: var(--ghost);
-    font-size: var(--text-ui-sm);
-    font-variant-numeric: tabular-nums;
-  }
-
-  .cafe-card__note {
-    color: var(--muted);
-    font-size: var(--text-ui-sm);
-    font-weight: var(--font-normal);
-    line-height: 1.55;
-    text-wrap: pretty;
-  }
-
-  .cafe-card__foot {
+  .cafe-order {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: var(--step-3);
-    padding-block-start: var(--step-3);
-    border-block-start: var(--hairline) solid var(--rule);
+    gap: 8px;
+    margin-top: 4px;
+    font-size: 14px;
+    color: var(--b-ink2);
   }
 
-  .cafe-card__order {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--step-2);
-    min-inline-size: 0;
-    color: var(--ink);
-    font-size: var(--text-ui-sm);
-    font-weight: var(--font-medium);
-  }
-
-  .cafe-card__cup {
-    display: inline-flex;
+  .cafe-order :global(.lucide) {
     flex: none;
-    color: var(--ghost);
+    width: 14px;
+    height: 14px;
+    color: var(--b-ghost);
   }
 
-  .cafe-card__visits {
-    display: inline-flex;
-    flex: none;
-    align-items: center;
-    gap: var(--step-2);
-  }
-
-  /* A loyalty card: one stamp a visit, ten to a card. */
+  /* one small stamp a visit, ten to a card */
   .cafe-stamps {
-    display: inline-flex;
-    gap: var(--step-1);
+    display: flex;
+    gap: 4px;
   }
 
   .cafe-stamp {
-    inline-size: var(--dot-6);
-    block-size: var(--dot-6);
+    width: 6px;
+    height: 6px;
     border-radius: 50%;
-    box-shadow: inset 0 0 0 1px var(--edge-strong);
+    box-shadow: inset 0 0 0 1px var(--b-faint);
   }
 
   .cafe-stamp[data-on] {
-    background: var(--ink);
+    background: var(--b-ink);
     box-shadow: none;
   }
 
-  /* Clipped, not removed: read with its hidden "visits". */
-  .cafe-card__count {
-    position: absolute;
-    top: 0;
-    inline-size: 1px;
-    block-size: 1px;
-    min-inline-size: 3ch;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-    color: var(--muted);
-    font-size: var(--text-xs);
-    font-variant-numeric: tabular-nums;
-    text-align: end;
+  .b-tile .b-tf .b-cap {
+    height: 32px;
+    padding: 0 14px;
+    gap: 6px;
+    font-size: 13px;
   }
 
-  .cafe-card__for {
-    top: 0;
-    font-weight: var(--font-medium);
-    letter-spacing: 0;
+  .b-tile .b-tf .b-cap :global(.lucide) {
+    width: 14px;
+    height: 14px;
   }
 
   @media (hover: hover) and (pointer: fine) {
-    /* the stamps land one after another, as if inked */
-    .cafe-card:hover .cafe-stamp[data-on] {
-      animation: cafe-stamp-ink var(--dur-spring-pop) var(--ease-snap) calc(var(--i) * 24ms) both;
+    .b-tile:hover .cafe-stamp[data-on] {
+      animation: cafe-stamp-ink var(--b-dur-shift) var(--b-ease-snap) calc(var(--i) * 24ms) both;
     }
   }
 
@@ -437,12 +331,13 @@ function cityPins(entries: Cafe[]) {
   }
 
   @media (max-width: 38rem) {
-    .cafe-cities {
-      gap: var(--step-7);
+    .cafe-city__head {
+      flex-direction: column;
+      align-items: flex-start;
     }
 
     .cafe-map {
-      inline-size: calc(var(--step) * 24);
+      width: 96px;
     }
   }
 
@@ -451,7 +346,7 @@ function cityPins(entries: Cafe[]) {
       transition: none;
     }
 
-    .cafe-card:hover .cafe-stamp[data-on] {
+    .b-tile:hover .cafe-stamp[data-on] {
       animation: none;
     }
   }
