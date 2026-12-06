@@ -51,12 +51,12 @@ const jsonLd = collectionPageJsonLd({
 
   <section class="b-card b-rv" aria-labelledby="h-all">
     <h2 class="b-two b-sm" id="h-all">Browse by topic. <span class="b-g">Most used first.</span></h2>
-    <div class="b-tiles">
+    <div class="b-lst b-go">
       {buckets.map((b) => (
-        <a class="b-tile" href={tagHref(b.tag)}>
-          <b>{b.tag}</b>
-          <span class="b-d">{tagPageDescription(b.tag, b.count)}</span>
-          <div class="b-tf"><Lucide name="arrow-right" /></div>
+        <a href={tagHref(b.tag)}>
+          <span><b>{b.tag}</b><span class="b-d">{tagPageDescription(b.tag, b.count)}</span></span>
+          <span class="b-st">{b.count} {b.count === 1 ? "entry" : "entries"}</span>
+          <Lucide name="arrow-right" />
         </a>
       ))}
     </div>

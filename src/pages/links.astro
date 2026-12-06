@@ -2,21 +2,21 @@
 import Page from "../layouts/Page.astro";
 import { ogPath } from "../lib/og-url";
 import { profileLinks, profileLinkSections } from "../data/profile-links";
-import { profileIconPaths } from "../lib/profile-icons";
 import Hero from "../components/bento/Hero.astro";
 import Cta from "../components/bento/Cta.astro";
 import Lucide from "../components/bento/Lucide.astro";
 
 /**
- * /links - every way to find me, in one place, one card per group. Each tile
- * leads with the brand mark; the platform is the name, the handle sits quiet
- * beneath it.
+ * /links - every way to find me, in one place, one card per group. Each row
+ * names the platform, the handle sits quiet beneath it.
  */
 
 const sections = profileLinkSections.map((sec) => ({
   ...sec,
   links: profileLinks.filter((l) => l.category === sec.id),
 }));
+// each group's disc on its head card
+const sectionIcons: Record<string, string> = { engineering: "code", design: "pen-tool", research: "book-open", contact: "mail" };
 ---
 
 <Page layout="bento" title="Links" description="Every way to find Ashwin Gopalsamy (GitHub, LinkedIn, X, email, and the rest) in one place."
@@ -35,28 +35,26 @@ const sections = profileLinkSections.map((sec) => ({
 
   {
     sections.map((section) => (
-      <section class="b-card b-rv" aria-labelledby={`h-${section.id}`}>
-        <h2 class="b-sh" id={`h-${section.id}`}>{section.title}</h2>
-        <div class="b-tiles links-tiles">
+      <>
+      <section class="b-card b-s4 b-mid b-rv" aria-labelledby={`h-${section.id}`}>
+        <span class="b-ic"><Lucide draw name={sectionIcons[section.id] ?? "link"} /></span>
+        <h2 class="b-two b-sm" id={`h-${section.id}`}>{section.title}.</h2>
+      </section>
+      <section class="b-card b-s8 b-mid b-rv" style="--k:1" aria-label={section.title}>
+        <div class="b-lst b-go links-list">
           {section.links.map((l) => (
             <a
-              class="b-tile"
               href={l.href}
               target={l.mail ? undefined : "_blank"}
               rel={l.mail ? undefined : "me noopener noreferrer"}
             >
-              <span class="b-th">
-                <span class="b-chip">
-                  <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="currentColor"><path d={profileIconPaths[l.id]} /></svg>
-                </span>
-              </span>
-              <b>{l.platform}</b>
-              <span class="b-d">{l.handle}</span>
-              <span class="b-tf"><Lucide name="arrow-up-right" /></span>
+              <span><b>{l.platform}</b><span class="b-d">{l.handle}</span></span>
+              <Lucide name="arrow-up-right" />
             </a>
           ))}
         </div>
       </section>
+      </>
     ))
   }
 
@@ -66,11 +64,7 @@ const sections = profileLinkSections.map((sec) => ({
 </Page>
 
 <style>
-  .links-tiles .b-tile {
-    min-height: 0;
-  }
-
-  .links-tiles .b-d {
+  .links-list .b-d {
     overflow-wrap: anywhere;
   }
 </style>

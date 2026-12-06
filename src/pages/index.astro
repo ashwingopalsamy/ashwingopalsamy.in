@@ -75,39 +75,44 @@ const fmtDate = (d: Date) => d.toLocaleDateString("en-GB", { day: "numeric", mon
     </div>
   </section>
 
-  <section class="b-card b-rv" id="work" aria-labelledby="h-work">
-    <h2 class="b-two b-sm" id="h-work">The work. <span class="b-g">Research at Agvel, each release with its method, its sources and a version you can cite. Then the side projects I took far enough to keep.</span> <a class="b-u" href="/work/">All work</a></h2>
-    <div class="b-tiles">
+  <section class="b-card b-s4 b-mid b-rv" id="work" aria-labelledby="h-work">
+    <span class="b-ic"><Lucide draw name="layers" /></span>
+    <h2 class="b-two b-sm" id="h-work">The work. <span class="b-g">Research at Agvel, each release with its method, its sources and a version you can cite. Then the side projects I took far enough to keep.</span></h2>
+    <div class="b-foot b-end"><a class="b-cap b-glass b-hov b-press" href="/work/">All work<Lucide name="arrow-right" /></a></div>
+  </section>
+
+  <section class="b-card b-s8 b-mid b-rv" style="--k:1" aria-label="The work">
+    <div class="b-lst b-go">
       {tiles.map((t) => (
-        <a class="b-tile" href={t.href} {...(t.external ? ext : {})}>
-          <span class="b-th"><span class="b-chip"><Lucide name={t.icon} />{t.kind}</span></span>
-          <b>{t.name}</b>
-          <span class="b-d">{t.line}</span>
-          <span class="b-tf"><Lucide name={t.external ? "arrow-up-right" : "arrow-right"} /></span>
+        <a href={t.href} {...(t.external ? ext : {})}>
+          <span><b>{t.name}</b><span class="b-d">{t.line}</span></span>
+          <span class="b-st">{t.kind}</span>
+          <Lucide name={t.external ? "arrow-up-right" : "arrow-right"} />
         </a>
       ))}
     </div>
   </section>
 
-  <section class="b-card b-s7 b-mid b-rv" id="latest" aria-labelledby="h-latest">
+  <section class="b-card b-s7 b-rv" id="latest" aria-labelledby="h-latest">
     <h2 class="b-sh" id="h-latest">Latest writing</h2>
-    <div class="b-stream">
+    <div class="b-lst b-go">
       {notes.map((n) => (
-        <a class="b-srow" href={slashPath(`/blog/${n.id}`)}>
-          <time class="b-mono" datetime={n.data.date.toISOString().slice(0, 10)}>{fmtDate(n.data.date)}</time>
-          <span class="b-sx"><b>{n.data.title}</b></span>
+        <a href={slashPath(`/blog/${n.id}`)}>
+          <span><b>{n.data.title}</b></span>
+          <time class="b-st" datetime={n.data.date.toISOString().slice(0, 10)}>{fmtDate(n.data.date)}</time>
           <Lucide name="arrow-right" />
         </a>
       ))}
     </div>
+    <div class="b-foot b-end"><a class="b-cap b-glass b-hov b-press" href="/library/?view=notes">All writing<Lucide name="arrow-right" /></a></div>
   </section>
 
-  <section class="b-card b-s5 b-mid b-rv" style="--k:1" aria-labelledby="h-now">
+  <section class="b-card b-s5 b-rv" style="--k:1" aria-labelledby="h-now">
     <h2 class="b-sh" id="h-now">Right now</h2>
-    <div class="b-road">
-      <div><b>Pismo, a Visa company</b><span class="b-d">Staff Software Engineer on card payment authorization, in Go.</span></div>
-      <div><b>UT Austin</b><span class="b-d">Master of Science in Artificial Intelligence.</span></div>
-      <div><b>Agvel</b><span class="b-d">Independent research on how AI systems actually behave.</span></div>
+    <div class="b-lim">
+      <div><span class="b-ic"><Lucide draw name="credit-card" /></span><span><b>Pismo, a Visa company</b><span>Staff Software Engineer on card payment authorization, in Go.</span></span></div>
+      <div><span class="b-ic"><Lucide draw name="graduation-cap" /></span><span><b>UT Austin</b><span>Master of Science in Artificial Intelligence.</span></span></div>
+      <div><span class="b-ic"><Lucide draw name="flask-conical" /></span><span><b>Agvel</b><span>Independent research on how AI systems actually behave.</span></span></div>
     </div>
   </section>
 
@@ -148,19 +153,37 @@ const fmtDate = (d: Date) => d.toLocaleDateString("en-GB", { day: "numeric", mon
     align-items: start;
   }
 
+  /* under the quote, one row: the author on the quote's text edge, the two
+     controls as glass circles ending on the card's text edge */
+  .b-quote :global(.quote-block) {
+    margin-top: 0;
+  }
+
+  .b-quote :global(.attribution) {
+    justify-content: flex-start;
+    min-block-size: 40px;
+    margin-top: 24px;
+    padding-inline: 0 calc(40px * 2 + 4px + 16px);
+    text-align: start;
+  }
+
+  .b-quote :global(.qa) {
+    font-size: 15px;
+    font-weight: 450;
+    color: var(--b-ghost);
+  }
+
+  .b-quote :global(.quote-actions) {
+    justify-self: end;
+    gap: 4px;
+    margin-inline-start: 0;
+  }
+
   .b-quote :global(.quote-text) {
     font-size: var(--b-h2);
     font-weight: 480;
     letter-spacing: -0.016em;
     line-height: 1.26;
-  }
-
-  /* one line under each title, as Agvel's stream keeps it */
-  .b-srow .b-d {
-    display: block;
-    overflow: hidden;
-    white-space: nowrap;
-    text-overflow: ellipsis;
   }
 
   /* the profile previews open above their buttons, past the card's edge */

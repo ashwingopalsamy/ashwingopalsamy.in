@@ -16,15 +16,17 @@ const entries = (await getCollection("craft")).sort(
 const agvel = (await getAgvelWork()).slice(0, AGVEL_LIMIT);
 const latest = agvel[0];
 
-const groups: { id: string; title: string; ghost: string; tiles: WorkTile[] }[] = [
+const groups: { id: string; icon: string; title: string; ghost: string; tiles: WorkTile[] }[] = [
   {
     id: "agvel",
+    icon: "flask-conical",
     title: "Agvel.",
     ghost: "Each release ships with its method, its sources and a version you can cite.",
     tiles: agvelTiles(agvel),
   },
   {
     id: "side-projects",
+    icon: "wrench",
     title: "Side projects.",
     ghost: "Smaller tools and explainers, taken far enough to keep.",
     tiles: craftTiles(entries),
@@ -83,19 +85,23 @@ const ext = { target: "_blank", rel: "noopener noreferrer" };
   </section>
 
   {groups.map((g) => (
-    <section class="b-card b-rv" id={g.id} aria-labelledby={`h-${g.id}`}>
-      <h2 class="b-two b-sm" id={`h-${g.id}`}>{g.title} <span class="b-g">{g.ghost}</span></h2>
-      <div class="b-tiles" data-cols={g.tiles.length === 4 ? "4" : undefined}>
-        {g.tiles.map((t) => (
-          <a class="b-tile" href={t.href} {...(t.external ? ext : {})}>
-            <span class="b-th"><span class="b-chip"><Lucide name={t.icon} />{t.kind}</span></span>
-            <b>{t.name}</b>
-            <span class="b-d">{t.line}</span>
-            <span class="b-tf"><Lucide name={t.external ? "arrow-up-right" : "arrow-right"} /></span>
-          </a>
-        ))}
-      </div>
-    </section>
+    <>
+      <section class="b-card b-s4 b-mid b-rv" id={g.id} aria-labelledby={`h-${g.id}`}>
+        <span class="b-ic"><Lucide draw name={g.icon} /></span>
+        <h2 class="b-two b-sm" id={`h-${g.id}`}>{g.title} <span class="b-g">{g.ghost}</span></h2>
+      </section>
+      <section class="b-card b-s8 b-mid b-rv" style="--k:1" aria-label={g.title.replace(/\.$/, "")}>
+        <div class="b-lst b-go">
+          {g.tiles.map((t) => (
+            <a href={t.href} {...(t.external ? ext : {})}>
+              <span><b>{t.name}</b><span class="b-d">{t.line}</span></span>
+              <span class="b-st">{t.kind}</span>
+              <Lucide name={t.external ? "arrow-up-right" : "arrow-right"} />
+            </a>
+          ))}
+        </div>
+      </section>
+    </>
   ))}
 
   {latest && (
@@ -105,22 +111,3 @@ const ext = { target: "_blank", rel: "noopener noreferrer" };
     </Cta>
   )}
 </Page>
-
-<style>
-  /* four tiles sit four across rather than three and one */
-  .b-tiles[data-cols="4"] {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-
-  @media (max-width: 60rem) {
-    .b-tiles[data-cols="4"] {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-  }
-
-  @media (max-width: 38rem) {
-    .b-tiles[data-cols="4"] {
-      grid-template-columns: minmax(0, 1fr);
-    }
-  }
-</style>

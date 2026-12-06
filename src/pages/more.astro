@@ -55,26 +55,23 @@ const shelves = [
     </div>
   </section>
 
-  <section class="b-card b-rv" aria-labelledby="h-corners">
+  <section class="b-card b-s4 b-mid b-rv" aria-labelledby="h-corners">
+    <span class="b-ic"><Lucide draw name="compass" /></span>
     <h2 class="b-two b-sm" id="h-corners">Every corner. <span class="b-g">Open one; the ones still being gathered say so.</span></h2>
-    <div class="b-tiles">
+  </section>
+
+  <section class="b-card b-s8 b-mid b-rv" style="--k:1" aria-label="Every corner">
+    <div class="b-lst b-go">
       {destinations.map((destination) => {
         const soon = destination.status === "coming-soon";
-        const Tile = soon ? "div" : "a";
+        const Row = soon ? "div" : "a";
         const meta = kinds[destination.id];
         return (
-          <Tile
-            class={soon ? "b-tile more-soon" : "b-tile"}
-            href={soon ? undefined : destination.href}
-            aria-disabled={soon ? "true" : undefined}
-          >
-            <span class="b-th">
-              <span class="b-chip"><Lucide name={meta.icon} />{meta.kind}</span>
-            </span>
-            <b>{cap(destination.title)}</b>
-            <span class="b-d">{destination.description}</span>
-            <span class="b-tf">{soon ? <span>Coming soon</span> : <Lucide name="arrow-right" />}</span>
-          </Tile>
+          <Row href={soon ? undefined : destination.href}>
+            <span><b>{cap(destination.title)}</b><span class="b-d">{destination.description}</span></span>
+            <span class="b-st">{soon ? "Coming soon" : meta.kind}</span>
+            {soon ? <span aria-hidden="true"></span> : <Lucide name="arrow-right" />}
+          </Row>
         );
       })}
     </div>
@@ -85,20 +82,3 @@ const shelves = [
     <a class="b-cap b-ink b-press" href="/library/">Library<Lucide name="arrow-right" /></a>
   </Cta>
 </Page>
-
-<style>
-  /* a corner still being gathered: quieter, no hover */
-  .more-soon {
-    cursor: default;
-  }
-  .more-soon > :global(b),
-  .more-soon > :global(.b-d) {
-    opacity: 0.55;
-  }
-  .more-soon:hover {
-    background: var(--b-canvas);
-  }
-  .more-soon:active {
-    transform: none;
-  }
-</style>

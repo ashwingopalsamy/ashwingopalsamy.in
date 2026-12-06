@@ -336,6 +336,11 @@
   list-style: none;
 }
 
+/* the hidden attribute always wins over a component's display (a filtered row stays gone) */
+.b-page [hidden] {
+  display: none !important;
+}
+
 .b-page,
 .b-footer {
   color: var(--b-ink);
@@ -350,6 +355,11 @@
   stroke-width: 1.75;
   flex: none;
   display: block;
+}
+
+/* keycaps read in the body face too */
+:root[data-layout="bento"] .ui-kbd {
+  font-family: inherit;
 }
 
 /* no monospace anywhere: a figure or date keeps the body face, with numbers of one width */
@@ -458,40 +468,6 @@
 .b-press:active {
   transform: scale(.96);
   transition: transform var(--b-dur-press) var(--b-ease-snap);
-}
-
-.b-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  height: 28px;
-  padding: 0 12px;
-  border-radius: 999px;
-  background: var(--b-c2);
-  color: var(--b-c8);
-  font-size: 13px;
-  font-weight: 450;
-  white-space: nowrap;
-}
-
-:root[data-theme="dark"] .b-chip,
-.b-dk .b-chip {
-  background: oklch(.3 .004 240);
-  color: var(--b-c3);
-}
-
-.b-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  height: 20px;
-  padding: 0 8px;
-  border-radius: 999px;
-  background: var(--b-wash);
-  color: var(--b-ink2);
-  font-size: 11px;
-  font-weight: 500;
-  white-space: nowrap;
 }
 
 /* ---- the bento ---- */
@@ -697,152 +673,22 @@
   to { stroke-dashoffset: 0; }
 }
 
-.b-facts {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 24px;
-  margin-top: auto;
-  padding-top: 40px;
-  font: 400 12px var(--b-sans);
-  color: var(--b-ghost);
-}
-
-.b-facts span {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-}
-
-/* principles: centred line icons that draw themselves in */
-.b-pg {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 72px 24px;
-  padding-block: 72px;
-}
-
-.b-pg > div {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-}
-
-.b-pg .lucide {
-  width: 44px;
-  height: 44px;
-  stroke-width: 1.15;
-  color: var(--b-ink);
-  margin-bottom: 20px;
-}
-
-.b-pg b {
-  font-size: 18px;
-  font-weight: 450;
-  letter-spacing: -.01em;
-  line-height: 1.35;
-}
-
-.b-pg span {
-  font-size: 16px;
-  line-height: 1.45;
-  color: var(--b-ghost);
-  max-width: 24ch;
-  text-wrap: balance;
-}
-
-.js .b-pg svg * {
-  stroke-dasharray: 1;
-  stroke-dashoffset: 1;
-}
-
-.js .b-pg.drawn svg * {
-  stroke-dashoffset: 0;
-  transition: stroke-dashoffset 1100ms var(--b-ease-enter) calc(var(--k, 0) * 90ms);
-}
-
 /* stream */
 .b-stream {
   margin-top: 16px;
 }
 
-/* a row: date, then title and line, then the arrow. Its text sits on the content edge, so it takes no
-   wash on hover: the arrow answers instead */
-.b-srow {
-  display: grid;
-  grid-template-columns: 112px minmax(0, 1fr) 16px;
-  grid-template-areas: "t x a";
-  gap: 16px;
-  align-items: center;
-  padding: 12px 0;
-  color: var(--b-ghost);
-  transition: transform var(--b-dur-shift) var(--b-spring-soft);
-}
-
-.b-srow time {
-  grid-area: t;
-  font-size: 13px;
-  font-variant-numeric: tabular-nums;
-}
-
-.b-srow .b-sx {
-  grid-area: x;
-}
-
-.b-srow > .lucide {
-  grid-area: a;
-}
-
-.b-srow b {
-  display: block;
-  font-size: 15px;
-  font-weight: 500;
-  color: var(--b-ink);
-  line-height: 1.3;
-}
-
-.b-srow .b-d {
-  font-size: 13px;
-}
+/* a download row's text sits on the content edge, so it takes no wash on hover: the arrow answers instead */
 
 @media (hover: hover) {
-  .b-srow > .lucide,
   .b-drow > .lucide {
     transition: color var(--b-dur-tint), translate var(--b-dur-shift) var(--b-spring-soft);
   }
 
-  .b-srow:hover > .lucide,
   .b-drow:hover > .lucide {
     color: var(--b-ink);
     translate: 3px 0;
   }
-}
-
-.b-srow:active {
-  transform: scale(.99);
-  transition: transform var(--b-dur-press) var(--b-ease-snap);
-}
-
-/* roadmap */
-/* a list of places and states: name, its line, nothing drawn between them */
-.b-road {
-  margin-top: 24px;
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
-}
-
-.b-road b {
-  display: block;
-  font-size: 16px;
-  font-weight: 500;
-}
-
-.b-road span.b-d {
-  display: block;
-  font-size: 14px;
-  color: var(--b-ghost);
-  line-height: 1.5;
 }
 
 /* text beside key and value rows */
@@ -893,57 +739,89 @@
   margin-left: auto;
 }
 
-/* The footer (SiteFooter.astro, variant="bento"): the last full-width row, on the page base. Outside
-   <main>, so its inline padding is the grid's margin plus the card padding, where Agvel's in-grid footer
-   puts its text. Rooted to outrank the rail footer's scoped rules. */
+/* The footer (SiteFooter.astro, variant="bento"), Agvel's current two rows on the page base, no drawn lines.
+   Row 1: the wordmark | the site links as 40px pills (wash when hovered or current) · the controls.
+   Row 2: the Pollachi clock | © and place. Outside <main>, so its inline padding is the grid's margin
+   plus the card padding: the rail. Rooted to outrank the rail footer's scoped rules. */
 :root[data-layout="bento"] .b-footer {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  grid-template-areas: "wm nav ctl" "ln meta meta";
   align-items: center;
-  gap: 16px 24px;
+  gap: 24px 0;
   margin: 0;
   padding: 16px calc(var(--b-m) + var(--b-pad)) calc(32px + var(--b-m));
   border: 0;
-}
-
-.b-wm {
-  font: 600 22px/1 var(--b-sans);
-  letter-spacing: -.035em;
-}
-
-.b-fline {
-  flex: 1;
-  height: 1px;
-  background: var(--b-edge-soft);
-  min-width: 48px;
-}
-
-.b-place {
-  font-size: 14px;
-  color: var(--b-ghost);
-}
-
-.b-flinks {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 24px;
   font-size: 14px;
   color: var(--b-ink2);
 }
 
+.b-wm {
+  grid-area: wm;
+  font: 600 22px/1 var(--b-sans);
+  letter-spacing: -.035em;
+  color: var(--b-ink);
+}
+
+/* the clock starts on the rail and keeps no wash, so nothing of it shows past the rail */
+:root[data-layout="bento"] .b-footer > .clock {
+  grid-area: ln;
+  justify-self: start;
+  margin-inline: 0;
+  padding-inline: 0;
+  background: none;
+}
+
+.b-flinks {
+  grid-area: nav;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-right: 16px;
+}
+
 .b-flinks a {
-  transition: color var(--b-dur-tint);
+  display: inline-flex;
+  align-items: center;
+  height: 40px;
+  padding: 0 12px;
+  border-radius: 999px;
+  transition: background-color var(--b-dur-afterglow), color var(--b-dur-tint);
+}
+
+.b-flinks a[aria-current] {
+  background: var(--b-wash);
+  color: var(--b-ink);
 }
 
 @media (hover: hover) {
   .b-flinks a:hover {
-    color: var(--b-ghost);
+    background: var(--b-wash);
+    color: var(--b-ink);
+    transition-duration: var(--b-dur-tint);
   }
 }
 
+.b-flinks a:active {
+  background: var(--b-wash-press, var(--b-wash));
+}
+
 .b-fctl {
+  grid-area: ctl;
   display: flex;
   gap: 4px;
+}
+
+.b-fmeta {
+  grid-area: meta;
+  justify-self: end;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--b-ghost);
+  font-variant-numeric: tabular-nums;
 }
 
 /* this site's GitHub, sound and theme circles, in Agvel's footer tone */
@@ -957,6 +835,24 @@
     background: var(--b-wash);
     color: var(--b-ink);
     transition-duration: var(--b-dur-tint);
+  }
+}
+
+/* phones: one column on the rail, wordmark, links, clock, ©, controls */
+@media (max-width: 38rem) {
+  :root[data-layout="bento"] .b-footer {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "wm" "nav" "ln" "meta" "ctl";
+    align-items: start;
+    row-gap: 16px;
+  }
+
+  .b-flinks {
+    margin: 0;
+  }
+
+  .b-fmeta {
+    justify-self: start;
   }
 }
 
@@ -1156,14 +1052,6 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* a row of chips */
-.b-tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 24px;
-}
-
 /* category cards */
 .b-c4 {
   grid-column: span 4;
@@ -1354,7 +1242,8 @@
   transition: transform var(--b-dur-shift) var(--b-spring-soft);
 }
 
-.b-drow:not(:has(> .b-chip)) {
+/* a row with no figure column: icon, text, arrow */
+.b-drow:not(:has(> .b-k)) {
   grid-template-columns: 40px minmax(0, 1fr) 16px;
 }
 
@@ -1375,26 +1264,6 @@
   transition: transform var(--b-dur-press) var(--b-ease-snap);
 }
 
-/* download rows that also show coverage (.b-dc) and version (.b-dv) */
-.b-dset .b-drow {
-  grid-template-columns: 40px minmax(0, 1fr) 148px 120px 16px;
-}
-
-.b-dc {
-  display: flex;
-  flex-direction: column;
-  font: 400 12px/1.6 var(--b-sans);
-  color: var(--b-ghost);
-}
-
-.b-dv {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 4px;
-  font: 400 11px var(--b-sans);
-  color: var(--b-ghost);
-}
 
 /* limits and ground rules */
 .b-lim {
@@ -1426,6 +1295,307 @@
   font-size: 15px;
   line-height: 1.6;
   color: var(--b-ghost);
+}
+
+/* ---- Agvel's current rows and pillars (agvel.org main, 2026-12-06): plain rows, link rows, icon rows,
+   the head card beside its list card, and pillars. Every text edge is a card text edge: rows never pull
+   out past it, and a hovered row answers in its arrow, not with a wash past the rail. ---- */
+
+/* plain rows: a name with its line under it, and its state at the right (Now, Next, a date) */
+.b-lst {
+  margin-top: 24px;
+}
+
+/* the filter bar already keeps its own gap below it */
+.page-bar + .b-lst {
+  margin-top: 0;
+}
+
+.b-lst > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 16px;
+  align-items: baseline;
+  padding: 16px 0;
+  border-top: 1px solid var(--b-edge-soft);
+}
+
+.b-lst b {
+  display: block;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.5;
+  color: var(--b-ink);
+}
+
+.b-lst .b-d {
+  display: block;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--b-ghost);
+}
+
+.b-lst .b-st {
+  font-size: 14px;
+  color: var(--b-ghost);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* .b-ico: an icon disc per row, the .b-lim geometry (disc, 16, text); the disc centres on the row */
+.b-lst.b-ico > div {
+  grid-template-columns: 40px minmax(0, 1fr) auto;
+}
+
+.b-lst.b-ico .b-ic {
+  align-self: center;
+}
+
+/* a block that sits at the bottom of a card taller than its content */
+.b-lst.b-end,
+.b-kv.b-end,
+.b-foot.b-end {
+  margin-top: auto;
+  padding-top: 32px;
+}
+
+.b-lst + .b-foot,
+.b-kv.b-end + .b-foot,
+.b-lim + .b-foot {
+  margin-top: 24px;
+}
+
+/* rows that are links: title (and its line), state, arrow; a hairline between rows */
+.b-lst.b-go {
+  display: grid;
+}
+
+.b-lst.b-go > :is(a, div) {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 16px;
+  column-gap: 16px;
+  align-items: center;
+  min-height: 44px;
+  padding: 12px 0;
+  color: var(--b-ghost);
+}
+
+.b-lst.b-go > * + * {
+  border-top: 1px solid var(--b-edge-soft);
+}
+
+/* a row with no state: title, arrow */
+.b-lst.b-go > :is(a, div):not(:has(> .b-st)) {
+  grid-template-columns: minmax(0, 1fr) 16px;
+}
+
+/* a row that is not a link yet (coming soon): its title waits in the ghost */
+.b-lst.b-go > div b {
+  color: var(--b-ghost);
+}
+
+.b-lst.b-go > a > .lucide {
+  color: var(--b-ghost);
+  transition: color var(--b-dur-tint), translate var(--b-dur-shift) var(--b-spring-soft);
+}
+
+.b-lst.b-go > a b {
+  transition: color var(--b-dur-tint);
+}
+
+@media (hover: hover) {
+  .b-lst.b-go > a:hover > .lucide {
+    color: var(--b-ink);
+    translate: 3px 0;
+  }
+
+  .b-lst.b-go > a:hover b {
+    color: var(--b-ink2);
+  }
+}
+
+.b-lst.b-go > a:active {
+  transform: scale(.995);
+  transition: transform var(--b-dur-press) var(--b-ease-snap);
+}
+
+/* an external row's arrow leaves up and to the right */
+@media (hover: hover) {
+  .b-lst.b-go > a:hover > .lucide-arrow-up-right {
+    translate: 2px -2px;
+  }
+}
+
+/* the head card (icon disc, lead) beside its list card: both take their content's height, the disc sits
+   at the head card's top right, and the list's first title shares the lead's first line (cap tops meet:
+   the lead's cap top at .275 of --b-h2, a row title's at 12 + 12 - .355 x 16 = 18.32) */
+@media not all and (max-width: 60rem) {
+  .b-card.b-s4.b-mid:has(> .b-ic),
+  .b-card.b-s4.b-mid:has(> .b-ic) + .b-card.b-mid {
+    min-height: 0;
+  }
+
+  .b-card.b-s4.b-mid:has(> .b-ic) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 40px;
+    column-gap: 16px;
+    align-content: start;
+  }
+
+  .b-card.b-s4.b-mid:has(> .b-ic) > .b-ic {
+    grid-column: 2;
+    grid-row: 1;
+    margin: 0;
+  }
+
+  .b-card.b-s4.b-mid:has(> .b-ic) > h2 {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .b-card.b-s4.b-mid:has(> .b-ic) > :not(.b-ic, h2) {
+    grid-column: 1 / -1;
+  }
+
+  /* a head card's own buttons sit on its bottom padding line, level with the list card's last row */
+  .b-card.b-s4.b-mid:has(> .b-ic):has(> .b-foot) {
+    grid-template-rows: auto minmax(0, 1fr);
+    align-content: stretch;
+  }
+
+  .b-card.b-s4.b-mid:has(> .b-ic) > .b-foot {
+    grid-row: 2;
+    align-self: end;
+  }
+
+  .b-card.b-s4.b-mid:has(> .b-ic) + .b-card > .b-lst.b-go:first-child {
+    margin-top: calc(var(--b-h2) * .275 - 18.32px);
+  }
+}
+
+.b-card > .b-lst.b-go:first-child {
+  margin-top: 0;
+}
+
+/* pillars: a full-width card's lead, then its points side by side under hairlines, each with its disc.
+   The card spans 12, so pulling .b-pil out by --b-pad puts its 12 tracks on the page columns; each part
+   is inset by --b-pad again, so every text edge is a card text edge. Four points take three columns each,
+   three take four, two take six. A point is <div><span class="b-ic">icon</span><span><b>title</b><span>text</span></span></div>. */
+.b-pil {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--b-m);
+  margin-inline: calc(var(--b-pad) * -1);
+}
+
+.b-pil > h2 {
+  grid-column: 1 / 8;
+  margin-inline: var(--b-pad);
+}
+
+.b-pl {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: subgrid;
+  row-gap: 32px;
+  margin-top: 48px;
+}
+
+.b-pl > div {
+  grid-column: span 3;
+  margin-inline: var(--b-pad);
+  border-top: 1px solid var(--b-edge-soft);
+  padding-top: 24px;
+}
+
+.b-pl:has(> div:nth-child(3):last-child) > div {
+  grid-column: span 4;
+}
+
+.b-pl:has(> div:nth-child(2):last-child) > div {
+  grid-column: span 6;
+}
+
+.b-pl > div > span:last-child {
+  display: block;
+  margin-top: 16px;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--b-ink2);
+}
+
+.b-pl b {
+  display: block;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.5;
+  color: var(--b-ink);
+}
+
+.b-pl b + span {
+  display: block;
+  margin-top: 4px;
+  color: var(--b-ghost);
+}
+
+@media (max-width: 60rem) {
+  .b-pil {
+    grid-template-columns: minmax(0, 1fr);
+    margin-inline: 0;
+  }
+
+  .b-pil > h2 {
+    grid-column: 1;
+    margin-inline: 0;
+  }
+
+  .b-pl {
+    grid-column: 1;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 24px;
+    row-gap: 24px;
+    margin-top: 32px;
+  }
+
+  .b-pl > div,
+  .b-pl:has(> div:nth-child(3):last-child) > div,
+  .b-pl:has(> div:nth-child(2):last-child) > div {
+    grid-column: span 1;
+    margin-inline: 0;
+  }
+}
+
+@media (max-width: 38rem) {
+  .b-pl {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* an icon disc drawn with Lucide's draw prop inks its strokes in once its card arrives */
+@media (prefers-reduced-motion: no-preference) {
+  .b-rv.in .b-ic [pathLength] {
+    stroke-dasharray: 1;
+    animation: b-ink 560ms var(--b-ease-enter) both;
+  }
+
+  .b-rv.in .b-ic [pathLength]:nth-child(2) {
+    animation-delay: 60ms;
+  }
+
+  .b-rv.in .b-ic [pathLength]:nth-child(n + 3) {
+    animation-delay: 120ms;
+  }
+}
+
+@keyframes b-ink {
+  from {
+    stroke-dashoffset: 1;
+  }
+
+  to {
+    stroke-dashoffset: 0;
+  }
 }
 
 /* licence groups: the licence in mono, a badge with its count, then what it covers */
@@ -1495,79 +1665,6 @@
   justify-self: end;
 }
 
-/* work tiles: one per release on a card, on the example box's surface, with the stream row's hover and press */
-.b-tiles {
-  margin-top: 32px;
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
-}
-
-.b-tile {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  min-height: 216px;
-  padding: 20px;
-  border-radius: 12px;
-  background: var(--b-canvas);
-  box-shadow: 0 0 0 1px var(--b-edge-soft);
-  color: var(--b-ghost);
-  transition: background-color var(--b-dur-afterglow) var(--b-ease-snap), transform var(--b-dur-shift) var(--b-spring-soft);
-}
-
-.b-tile .b-th {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  margin-bottom: 8px;
-}
-
-.b-tile .b-chip .lucide {
-  width: 14px;
-  height: 14px;
-}
-
-.b-tile b {
-  font-size: 16px;
-  font-weight: 500;
-  line-height: 1.5;
-  color: var(--b-ink);
-}
-
-.b-tile .b-d {
-  font-size: 14px;
-  line-height: 1.6;
-}
-
-.b-tile .b-tf {
-  margin-top: auto;
-  padding-top: 12px;
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 8px;
-  font-size: 12px;
-  color: var(--b-ink2);
-}
-
-@media (hover: hover) {
-  .b-tile:hover {
-    background: var(--b-wash);
-    transition-duration: var(--b-dur-tint);
-  }
-
-  .b-tile:hover .b-tf .lucide {
-    color: var(--b-ink);
-  }
-}
-
-.b-tile:active {
-  transform: scale(.99);
-  transition: transform var(--b-dur-press) var(--b-ease-snap);
-}
-
 /* ---- the about page's author card and contact pill ---- */
 /* the portrait in a full circle, lifted off the dark card */
 .b-av {
@@ -1613,21 +1710,6 @@
   font-size: 14px;
 }
 
-.b-aff {
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-  margin-top: auto;
-  padding-top: 32px;
-  font-size: 14px;
-  line-height: 1.6;
-  color: var(--b-ghost);
-}
-
-.b-aff .lucide {
-  height: calc(14px * 1.6);
-}
-
 .b-mail {
   display: inline-flex;
   align-items: center;
@@ -1657,17 +1739,9 @@
     min-height: 0;
   }
 
-  .b-pg {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
   .b-cite {
     grid-template-columns: minmax(0, 1fr);
     gap: 32px;
-  }
-
-  .b-tiles {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .b-c4 {
@@ -1680,15 +1754,6 @@
 
   .b-hero {
     min-height: max(520px, 64svh);
-  }
-
-  .b-dset .b-drow {
-    grid-template-columns: 40px minmax(0, 1fr) 16px;
-  }
-
-  .b-dc,
-  .b-dv {
-    display: none;
   }
 
   .b-tr {
@@ -1740,18 +1805,6 @@
     --b-r: 16px;
   }
 
-  .b-pg {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 48px;
-    padding-block: 32px;
-  }
-
-  .b-srow {
-    grid-template-columns: minmax(0, 1fr) 16px;
-    grid-template-areas: "t a" "x x";
-    gap: 4px 12px;
-  }
-
   .b-seal {
     width: 96px;
     height: 96px;
@@ -1765,25 +1818,8 @@
     margin-left: 0;
   }
 
-  /* the footer's room for the bottom navigation is .b-body's clearance, not Agvel's 96px */
-  .b-fline {
-    display: none;
-  }
-
-  .b-tiles {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .b-tile {
-    min-height: 0;
-  }
-
   .b-drow {
     grid-template-columns: 40px minmax(0, 1fr) 16px;
-  }
-
-  .b-drow .b-chip {
-    display: none;
   }
 
   .b-kf b,

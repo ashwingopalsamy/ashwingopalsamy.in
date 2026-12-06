@@ -1848,6 +1848,16 @@ const jsonLd = {
     }
   }
 
+  /* labels read in the body face; only the code-font specimen above stays in mono */
+  .inline-mono,
+  .height-key,
+  .tonal-subtitle,
+  .tonal-swatch-step,
+  .presence-hours,
+  .weight-role {
+    font-family: var(--b-sans);
+  }
+
   @media (max-width: 38rem) {
     .duration-grid {
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1855,6 +1865,12 @@ const jsonLd = {
 
     .arrow-row {
       grid-template-columns: 1fr;
+    }
+
+    /* on a phone the card's text edge is the rail, so every row keeps to it */
+    .ui-row {
+      margin-inline: 0;
+      padding-inline: 0;
     }
 
     /* the description drops under the name; the play glyph stays beside it */

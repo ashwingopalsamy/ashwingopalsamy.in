@@ -5,7 +5,6 @@ import Cta from "../components/bento/Cta.astro";
 import Lucide from "../components/bento/Lucide.astro";
 import { CANONICAL_KNOWLEDGE } from "../data/canonical-knowledge";
 import { profileLinks } from "../data/profile-links";
-import { profileIconPaths } from "../lib/profile-icons";
 import { ogPath } from "../lib/og-url";
 
 const ogImage = ogPath("contact");
@@ -70,18 +69,12 @@ const profiles = (["github", "linkedin", "x", "scholar", "researchgate"] as cons
 
   <section class="b-card b-rv" aria-labelledby="h-elsewhere">
     <h2 class="b-sh" id="h-elsewhere">Elsewhere</h2>
-    <div class="b-tiles contact-tiles">
+    <div class="b-lst b-go">
       {
         profiles.map((profile) => (
-          <a class="b-tile" href={profile.href} target="_blank" rel="noopener noreferrer">
-            <span class="b-th">
-              <span class="b-chip">
-                <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="currentColor"><path d={profileIconPaths[profile.id]} /></svg>
-              </span>
-            </span>
-            <b>{profile.name}</b>
-            <span class="b-d">{profile.handle}</span>
-            <span class="b-tf"><Lucide name="arrow-up-right" /></span>
+          <a href={profile.href} target="_blank" rel="noopener noreferrer">
+            <span><b>{profile.name}</b><span class="b-d">{profile.handle}</span></span>
+            <Lucide name="arrow-up-right" />
           </a>
         ))
       }
@@ -113,13 +106,5 @@ const profiles = (["github", "linkedin", "x", "scholar", "researchgate"] as cons
   .contact-addr {
     overflow-wrap: anywhere;
     text-transform: none;
-  }
-
-  .contact-tiles .b-tile {
-    min-height: 0;
-  }
-
-  .contact-tiles {
-    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
   }
 </style>

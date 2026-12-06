@@ -62,46 +62,39 @@ const linkLabels = {
       <section class="b-card b-rv" aria-label="People" data-engine>
         {hasPlaceholders && <p class="b-note">Sample entries · invented people, not real introductions</p>}
         <EngineBar label="people" facets={fieldFacets} sorts={sorts} noun={["person", "people"]} />
-        <ol class="b-tiles" data-engine-list>
+        <div class="b-lst b-ico" data-engine-list>
           {people.map(({ id, data }) => (
-            <li class="person" data-engine-item data-tags={data.field} data-k-name={data.name} data-k-met={data.met}>
-              <article class="b-tile" aria-labelledby={`person-${id}`}>
-                <span class="b-th"><span class="b-chip">{data.field}</span></span>
-                <div class="person__id">
-                  <span class="person__av" style={`--hue: ${nameHue(data.name)}`} aria-hidden="true">{initials(data.name)}</span>
-                  <span class="person__who">
-                    <b id={`person-${id}`}>{data.name}</b>
-                    <span class="b-d">{data.role}{data.place && <><span aria-hidden="true"> · </span><span class="visually-hidden">, </span>{data.place}</>}</span>
-                  </span>
-                </div>
+            <div class="person" data-engine-item data-tags={data.field} data-k-name={data.name} data-k-met={data.met}>
+              <span class="b-ic person__av" style={`--hue: ${nameHue(data.name)}`} aria-hidden="true">{initials(data.name)}</span>
+              <span>
+                <b id={`person-${id}`}>{data.name}</b>
+                <span class="b-d">{data.role}{data.place && <><span aria-hidden="true"> · </span><span class="visually-hidden">, </span>{data.place}</>}</span>
                 <span class="b-d">{data.note}</span>
-                {data.links.length > 0 && (
-                  <span class="b-tf">
-                    <span class="person__links">
-                      {data.links.map((link) => (
-                        <a
-                          class="b-circ b-s32 b-glass b-hov b-press"
-                          href={link.href}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          aria-label={`${data.name} on ${linkLabels[link.kind]}`}
-                        >
-                          {link.kind === "site" ? (
-                            <Lucide name="link" />
-                          ) : (
-                            <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="currentColor">
-                              <path d={profileIconPaths[link.kind]} />
-                            </svg>
-                          )}
-                        </a>
-                      ))}
-                    </span>
-                  </span>
-                )}
-              </article>
-            </li>
+              </span>
+              {data.links.length > 0 && (
+                <span class="b-st person__links">
+                  {data.links.map((link) => (
+                    <a
+                      class="b-circ b-s32 b-glass b-hov b-press"
+                      href={link.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`${data.name} on ${linkLabels[link.kind]}`}
+                    >
+                      {link.kind === "site" ? (
+                        <Lucide name="link" />
+                      ) : (
+                        <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="currentColor">
+                          <path d={profileIconPaths[link.kind]} />
+                        </svg>
+                      )}
+                    </a>
+                  ))}
+                </span>
+              )}
+            </div>
           ))}
-        </ol>
+        </div>
       </section>
 
       <Cta title="More corners like this">
@@ -117,46 +110,12 @@ const linkLabels = {
 </script>
 
 <style>
-  /* the bar above already leaves its 32px */
-  .b-tiles {
-    margin-top: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .person {
-    display: grid;
-    min-inline-size: 0;
-  }
-
   .person[hidden] {
     display: none;
   }
 
-  .person__id {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    min-width: 0;
-  }
-
-  .person__who {
-    display: grid;
-    min-width: 0;
-  }
-
-  .person__who .b-d {
-    font-size: 13px;
-  }
-
   /* a monogram: a hue of its own per name, mixed into the card */
   .person__av {
-    display: grid;
-    flex: none;
-    place-items: center;
-    width: 44px;
-    height: 44px;
-    border-radius: 50%;
     background: linear-gradient(
       150deg,
       color-mix(in oklch, oklch(0.84 0.09 var(--hue)) 46%, var(--b-canvas)),

@@ -66,11 +66,11 @@ const fmt = (d: Date) =>
 
   <section class="b-card b-rv" aria-labelledby="h-notes">
     <h2 class="b-two b-sm" id="h-notes">Notes. <span class="b-g">Newest first.</span></h2>
-    <div class="b-stream">
+    <div class="b-lst b-go">
       {notes.map((n) => (
-        <a class="b-srow" href={slashPath(`/blog/${n.id}`)} aria-label={`Open ${n.title}`}>
-          <time class="b-mono" datetime={n.date.toISOString().slice(0, 10)}>{fmt(n.date)}</time>
-          <span class="b-sx"><b>{n.title}</b></span>
+        <a href={slashPath(`/blog/${n.id}`)} aria-label={`Open ${n.title}`}>
+          <span><b>{n.title}</b></span>
+          <time class="b-st" datetime={n.date.toISOString().slice(0, 10)}>{fmt(n.date)}</time>
           <Lucide name="arrow-right" />
         </a>
       ))}

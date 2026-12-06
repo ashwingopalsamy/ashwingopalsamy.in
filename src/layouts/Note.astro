@@ -152,12 +152,10 @@ const follow = next ? { ...next, label: "Next" } : prev ? { ...prev, label: "Bef
   <section class="b-card b-s4 b-hero b-dk b-rv" style="--k:1" aria-labelledby="h-glance">
     <h2 class="b-sh" id="h-glance">At a glance</h2>
     {tags.length > 0 && (
-      <div class="note-tags" role="group" aria-label="Tags">
-        {tags.map((tag) => isLinkedTag(tag, linkedTags) ? (
-          <a class="b-chip b-hov" href={tagHref(tag)}><Lucide name="hash" />{tag}</a>
-        ) : (
-          <span class="b-chip"><Lucide name="hash" />{tag}</span>
-        ))}
+      <div class="b-kv note-tags">
+        <div>Tags<b>{tags.map((tag, i) => (
+          <Fragment>{i > 0 && ", "}{isLinkedTag(tag, linkedTags) ? <a href={tagHref(tag)}>{tag}</a> : tag}</Fragment>
+        ))}</b></div>
       </div>
     )}
     <div class="b-kf">
@@ -301,12 +299,21 @@ const follow = next ? { ...next, label: "Next" } : prev ? { ...prev, label: "Bef
     display: none;
   }
 
-  /* the tags sit under the card's label; the figures keep the card's foot */
+  /* the tags row opens the card's block of rows at its foot, the figures follow it */
   .note-tags {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin-top: 20px;
+    margin-top: auto;
+  }
+
+  .note-tags + :global(.b-kf) {
+    margin-top: 0;
+  }
+
+  .note-tags a {
+    color: inherit;
+  }
+
+  .note-tags a:hover {
+    color: var(--b-ghost);
   }
 
   .note-forms .b-foot {

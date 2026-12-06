@@ -21,6 +21,8 @@ interface Props {
 const { part = "all" } = Astro.props;
 const show = (p: Props["part"]) => part === "all" || part === p;
 const Wrap = part === "all" ? "section" : "div";
+// on its own (the home quote card) the controls are the card design's glass circles
+const quoteControl = part === "quote" ? "b-circ b-s40 b-glass b-hov b-press" : "ui-cap ui-cap--quiet ui-cap--32 ui-cap--icon";
 
 const SPOTIFY_URL =
   "https://open.spotify.com/track/7iy5huRZ9bNI3ce79DcdCD?si=840308c6390e4ea1";
@@ -104,7 +106,7 @@ const pickIndex = quoteIndexOfTheDayServer();
           <button
             id="quote-copy"
             type="button"
-            class="ui-cap ui-cap--quiet ui-cap--32 ui-cap--icon"
+            class={quoteControl}
             data-state="idle"
             aria-label="Copy this quote"
           >
@@ -119,7 +121,7 @@ const pickIndex = quoteIndexOfTheDayServer();
             <button
               id="quote-again"
               type="button"
-              class="quote-again ui-cap ui-cap--quiet ui-cap--32 ui-cap--icon"
+              class:list={["quote-again", quoteControl]}
               aria-label="Show another quote"
               aria-keyshortcuts="J"
             >

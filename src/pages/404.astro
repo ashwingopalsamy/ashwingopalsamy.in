@@ -53,13 +53,11 @@ const machineReadable = [
 
   <section class="b-card b-rv" aria-labelledby="nf-pages-label">
     <h2 class="b-sh" id="nf-pages-label">Pages</h2>
-    <nav class="b-tiles nf-tiles" aria-labelledby="nf-pages-label">
+    <nav class="b-lst b-go" aria-labelledby="nf-pages-label">
       {pages.map((item) => (
-        <a class="b-tile" href={item.href}>
-          <span class="b-th"><span class="b-chip"><Lucide name={item.icon} /></span></span>
-          <b>{item.label}</b>
-          <span class="b-d">{item.detail}</span>
-          <span class="b-tf"><Lucide name="arrow-right" /></span>
+        <a href={item.href}>
+          <span><b>{item.label}</b><span class="b-d">{item.detail}</span></span>
+          <Lucide name="arrow-right" />
         </a>
       ))}
     </nav>
@@ -71,27 +69,7 @@ const machineReadable = [
     font-size: 0.92em;
   }
 
-  .nf-tiles {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-
-  .nf-tiles .b-tile {
-    min-height: 180px;
-  }
-
   .nf-machines {
     margin-top: 16px;
-  }
-
-  @media (max-width: 60rem) {
-    .nf-tiles {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-  }
-
-  @media (max-width: 38rem) {
-    .nf-tiles {
-      grid-template-columns: minmax(0, 1fr);
-    }
   }
 </style>

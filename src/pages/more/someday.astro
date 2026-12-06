@@ -70,7 +70,7 @@ const sorts: EngineSort[] = [
       <section class="b-card b-rv" aria-label="Someday list" data-engine>
         {hasPlaceholders && <p class="b-note">Sample entries · not a real list</p>}
         <EngineBar label="the list" facets={kindFacets} sorts={sorts} noun={["item", "items"]} />
-        <div class="b-road" data-engine-list>
+        <div class="b-lst" data-engine-list>
           {wishes.map((wish) => {
             const { data } = wish;
             const Row = data.href ? "a" : "span";
@@ -86,8 +86,8 @@ const sorts: EngineSort[] = [
                 <Row class="wish__text" href={data.href}>
                   <b>{data.title}</b>
                   {data.note && <span class="b-d">{data.note}</span>}
-                  {stateLine(data) && <span class="b-d">{stateLine(data)}</span>}
                 </Row>
+                {stateLine(data) && <span class="b-st">{stateLine(data)}</span>}
               </div>
             );
           })}
@@ -145,11 +145,6 @@ const sorts: EngineSort[] = [
     }
   }
 
-  /* the bar above already leaves its 32px */
-  .b-road {
-    margin-top: 0;
-  }
-
   .wish[hidden] {
     display: none;
   }
@@ -159,7 +154,6 @@ const sorts: EngineSort[] = [
     min-width: 0;
   }
 
-  /* a linked wish answers the pointer in its title, inside the rail */
   .wish--link b {
     transition: color var(--b-dur-afterglow) var(--b-ease-snap);
   }
@@ -167,14 +161,6 @@ const sorts: EngineSort[] = [
   @media (hover: hover) {
     .wish--link:hover b {
       color: var(--b-ink2);
-    }
-  }
-
-  @media (min-width: 60rem) {
-    .b-road {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 28px 48px;
     }
   }
 </style>

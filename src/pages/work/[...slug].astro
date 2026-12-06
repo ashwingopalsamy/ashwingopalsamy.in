@@ -53,9 +53,11 @@ const when = new Date(date);
 
   <section class="b-card b-s4 b-hero b-dk b-rv" style="--k:1" aria-labelledby="h-built">
     <h2 class="b-sh" id="h-built">Built with</h2>
-    <div class="work-tech" role="group" aria-label="Built with">
-      {tech.map((t) => <span class="b-chip"><Lucide name="code-xml" />{t}</span>)}
-    </div>
+    {tech.length > 0 && (
+      <div class="b-kv">
+        <div>Stack<b>{tech.join(", ")}</b></div>
+      </div>
+    )}
     <div class="b-kf">
       <div><b>{when.getFullYear()}</b><span>Year</span></div>
     </div>
@@ -77,12 +79,3 @@ const when = new Date(date);
     <a class="b-cap b-ink b-press" href="/work/"><Lucide name="arrow-left" />Work</a>
   </Cta>
 </Page>
-
-<style>
-  .work-tech {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin-top: 16px;
-  }
-</style>

@@ -2,7 +2,7 @@ import type { CollectionEntry } from "astro:content";
 import type { AgvelItem } from "./agvel";
 import { slashPath } from "./urls";
 
-/** One work tile: a kind chip with its icon, the name, one line, and where it goes. */
+/** One work row: its kind (the row's state), the name, one line, and where it goes; icon is the kind's Lucide name. */
 export type WorkTile = {
   kind: string;
   icon: string;

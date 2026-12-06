@@ -22,7 +22,6 @@ const shortSha = buildMeta.commit;
 
 <footer class:list={["site-footer", { "b-footer": bento }]}>
   {bento && <span class="b-wm">{site.name}</span>}
-  {bento && <span class="b-fline" aria-hidden="true"></span>}
   {!bento && <div class="footer-links">
     <a class="footer-link ui-cap ui-cap--quiet ui-cap--40" href="/design/">
       <span class="ui-cap__label">Design</span>
@@ -70,6 +69,8 @@ const shortSha = buildMeta.commit;
     <SoundToggle />
     <ThemeToggle />
   </div>
+
+  {bento && <p class="b-fmeta"><span>© {new Date().getFullYear()} {site.name}</span></p>}
 </footer>
 
 <style>

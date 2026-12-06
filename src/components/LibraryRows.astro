@@ -17,22 +17,21 @@ const source = (item: LibraryCatalogItem) =>
 const ext = { target: "_blank", rel: "noopener noreferrer" };
 ---
 
-<div class="b-stream library-rows" data-engine-list>
+<div class="b-lst b-go" data-engine-list>
   {items.length > 0
     ? items.map((item) => {
         const external = item.kind === "articles";
         const Tag = item.href ? "a" : "div";
         return (
           <Tag
-            class="b-srow"
             data-engine-item
             data-k-date={item.date.getTime()}
             href={item.href ?? undefined}
             aria-label={item.href ? (external ? `Open ${item.title}, external site` : `Open ${item.title}`) : undefined}
             {...(item.href && external ? ext : {})}
           >
-            <time class="b-mono" datetime={item.date.toISOString().slice(0, 10)}>{fmt(item.date)}</time>
-            <span class="b-sx"><b>{item.title}</b>{source(item) && <span class="b-d">{source(item)}</span>}</span>
+            <span><b>{item.title}</b>{source(item) && <span class="b-d">{source(item)}</span>}</span>
+            <time class="b-st" datetime={item.date.toISOString().slice(0, 10)}>{fmt(item.date)}</time>
             {item.href ? <Lucide name={external ? "arrow-up-right" : "arrow-right"} /> : <span aria-hidden="true"></span>}
           </Tag>
         );
@@ -41,22 +40,8 @@ const ext = { target: "_blank", rel: "noopener noreferrer" };
 </div>
 
 <style>
-  .library-rows :global(.b-sx) {
-    min-width: 0;
-  }
-
-  /* one line per row: the title, then its source in the ghost tone */
-  .library-rows :global(.b-sx) {
-    overflow: hidden;
-    white-space: nowrap;
-    text-overflow: ellipsis;
-  }
-
-  .library-rows :global(.b-sx b) {
-    display: inline;
-  }
-
-  .library-rows :global(.b-sx .b-d) {
-    margin-left: 12px;
+  /* a row the filter hides takes no room, whatever display the row sets */
+  div :global([data-engine-item][hidden]) {
+    display: none;
   }
 </style>

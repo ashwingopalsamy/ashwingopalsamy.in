@@ -43,15 +43,11 @@ const dateLabel = entry.data.date.toLocaleDateString("en-GB", { year: "numeric",
 
   <section class="b-card b-s4 b-hero b-dk b-rv" style="--k:1" aria-labelledby="h-glance">
     <h2 class="b-sh" id="h-glance">At a glance</h2>
-    {tags.length > 0 && (
-      <div role="group" aria-label="Tags">
-        {tags.map((tag) => <span class="b-chip"><Lucide name="hash" />{tag}</span>)}
-      </div>
-    )}
     <div class="b-kv">
       <div><span>Author</span><b>{entry.data.author}</b></div>
       <div><span>Status</span><b>{statusLabel}</b></div>
       {ratingLabel && <div><span>Rating</span><b>{ratingLabel}</b></div>}
+      {tags.length > 0 && <div><span>Tags</span><b>{tags.join(", ")}</b></div>}
     </div>
   </section>
 
