@@ -65,7 +65,7 @@ export const usesGroups: UsesGroup[] = [
     ghost: "A car in Glacier White, a motorcycle, and the helmet that rides with it.",
     items: [
       { name: "Kia Sonet", line: "Glacier White.", kind: "Car", brand: siKia.path, wide: true },
-      { name: "Honda CB350C", kind: "Motorcycle", brand: siHonda.path },
+      { name: "Honda CB350 DLX Pro", line: "Matte Axis Gray Metallic.", kind: "Motorcycle", brand: siHonda.path },
       { name: "Steelbird Air", kind: "Helmet", icon: "hard-hat" },
     ],
   },
