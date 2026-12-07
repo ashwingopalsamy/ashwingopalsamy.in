@@ -201,8 +201,8 @@ const documentTitle = isHome
           target = target || document;
           apply(current, false, target);
           stampSky(target);
-          // Bento cards are hidden until their reveal script runs (bento.css keys on .js); set before
-          // paint, and on the incoming document, since a swap replaces every root attribute.
+          // Bento cards below the fold wait for their reveal (bento.css keys on .js); set before paint,
+          // and on the incoming document, since a swap replaces every root attribute.
           if (target.documentElement.getAttribute("data-layout") === "bento") target.documentElement.classList.add("js");
           if (target !== document && introHasAnimated()) target.documentElement.dataset.introAnimated = "true";
         }

@@ -861,17 +861,18 @@
   padding-top: calc(64px + var(--b-pad));
 }
 
-/* cards arrive once, as they scroll in (bento/Reveal.astro; the boot sets .js on bento pages) */
-.js .b-rv {
+/* cards arrive once (bento/Reveal.astro): a card in view when the page opens is there at first paint, so a
+   page switch shows only the route transition; a card below the fold waits off screen and rises in as it enters */
+.js .b-rv.b-wait {
   opacity: 0;
   transform: translateY(20px) scale(.985);
-  transition: opacity 520ms var(--b-ease-enter), transform 760ms var(--b-spring-soft);
-  transition-delay: calc(var(--k, 0) * 60ms);
 }
 
-.js .b-rv.in {
+.js .b-rv.b-wait.in {
   opacity: 1;
   transform: none;
+  transition: opacity 520ms var(--b-ease-enter), transform 760ms var(--b-spring-soft);
+  transition-delay: calc(var(--k, 0) * 60ms);
 }
 
 /* ---- inner pages ---- */
@@ -1610,18 +1611,19 @@
   }
 }
 
-/* an icon disc drawn with Lucide's draw prop inks its strokes in once its card arrives */
+/* an icon disc drawn with Lucide's draw prop inks its strokes in as its card rises in; a card already in view
+   at a page switch keeps its icons still */
 @media (prefers-reduced-motion: no-preference) {
-  .b-rv.in .b-ic [pathLength] {
+  .b-rv.b-wait.in .b-ic [pathLength] {
     stroke-dasharray: 1;
     animation: b-ink 560ms var(--b-ease-enter) both;
   }
 
-  .b-rv.in .b-ic [pathLength]:nth-child(2) {
+  .b-rv.b-wait.in .b-ic [pathLength]:nth-child(2) {
     animation-delay: 60ms;
   }
 
-  .b-rv.in .b-ic [pathLength]:nth-child(n + 3) {
+  .b-rv.b-wait.in .b-ic [pathLength]:nth-child(n + 3) {
     animation-delay: 120ms;
   }
 }
@@ -1890,7 +1892,7 @@
     transition-property: color, background-color, opacity !important;
   }
 
-  .js .b-rv {
+  .js .b-rv.b-wait {
     transform: none;
   }
 }
