@@ -9,9 +9,8 @@ export interface Pose {
   opacity: number;
 }
 
-export function pose(i: number, ri: number, n: number): Pose {
-  let k = (((i - ri) % n) + n) % n;
-  if (k === n - 1) k = -1;
+/** the pose of slot k: -1 waits above, 0 is current, and each slot after it recedes one step further */
+export function poseAt(k: number): Pose {
   let y: number;
   let s = 1;
   let rx = 0;
@@ -28,4 +27,10 @@ export function pose(i: number, ri: number, n: number): Pose {
     o = OP[k] ?? 0;
   }
   return { k, transform: `translateY(${y * LH}em) rotateX(${rx}deg) scale(${s})`, opacity: o };
+}
+
+export function pose(i: number, ri: number, n: number): Pose {
+  let k = (((i - ri) % n) + n) % n;
+  if (k === n - 1) k = -1;
+  return poseAt(k);
 }

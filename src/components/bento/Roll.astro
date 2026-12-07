@@ -1,7 +1,8 @@
 ---
-// The rolling list: a word turns over every 2400ms, the current one in amber, the rest receding in
-// perspective. The first pose is rendered here, so it is right before any script runs; the script only
-// moves it on, and holds still while the tab is hidden or under reduced motion.
+// The rolling list: the first word holds for two beats, then the drum turns over once a beat (1800ms),
+// the current word in the colour of the sky at this hour, the rest receding in perspective. The first pose
+// is rendered here, so it is right before any script runs; the script only moves it on, and holds still
+// while the tab is hidden or under reduced motion.
 import { pose } from "./roll";
 
 interface Props {
@@ -22,7 +23,7 @@ const n = items.length;
 
 <script>
   import { onPageCleanup, pageSignal } from "../../scripts/lifecycle";
-  import { pose } from "./roll";
+  import { pose, poseAt } from "./roll";
 
   interface Rolling {
     items: HTMLElement[];
@@ -30,23 +31,26 @@ const n = items.length;
     ri: number;
   }
 
-  const INTERVAL = 2400;
+  const INTERVAL = 1800;
+  const FIRST = 3600;
   let started: AbortSignal | null = null;
 
   function place(list: Rolling) {
     const n = list.items.length;
     list.items.forEach((li, i) => {
       const p = pose(i, list.ri, n);
-      // the item waiting above jumps to the back unseen, without a transition
-      const wrap = list.ks[i] === -1 && p.k === n - 2;
-      if (wrap) li.style.transition = "none";
-      li.style.transform = p.transform;
-      li.style.opacity = String(p.opacity);
-      li.classList.toggle("on", p.k === 0);
-      if (wrap) {
+      // the item waiting above jumps unseen to one slot past the back, then rises into the last slot as
+      // the item there moves forward, so the two never sit on top of each other
+      if (list.ks[i] === -1 && p.k === n - 2) {
+        li.style.transition = "none";
+        li.style.transform = poseAt(n - 1).transform;
+        li.style.opacity = "0";
         void li.offsetWidth;
         li.style.transition = "";
       }
+      li.style.transform = p.transform;
+      li.style.opacity = String(p.opacity);
+      li.classList.toggle("on", p.k === 0);
       list.ks[i] = p.k;
     });
   }
@@ -63,8 +67,9 @@ const n = items.length;
       })
       .filter((list) => list.items.length > 1);
     if (!lists.length) return;
+    const t0 = performance.now();
     const timer = window.setInterval(() => {
-      if (document.hidden) return;
+      if (document.hidden || performance.now() - t0 < FIRST - 1) return;
       lists.forEach((list) => {
         list.ri = (list.ri + 1) % list.items.length;
         place(list);
