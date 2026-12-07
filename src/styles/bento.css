@@ -269,6 +269,31 @@
   background: var(--b-base);
 }
 
+/* moving between pages, as on Agvel: the old page fades into the new one where it stands, with no travel
+   and no blur, so nothing rises or settles; the header holds still above it (motion.css). Opacity only,
+   on the compositor */
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-layout="bento"]::view-transition-old(root) {
+    animation: b-route-out 160ms var(--b-ease-exit) both;
+  }
+
+  :root[data-layout="bento"]::view-transition-new(root) {
+    animation: b-route-in 200ms var(--b-ease-enter) both;
+  }
+}
+
+@keyframes b-route-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes b-route-in {
+  from {
+    opacity: 0;
+  }
+}
+
 /* no inset page card: the cards are the surface */
 :root[data-layout="bento"] .viewport-frame {
   display: none;
