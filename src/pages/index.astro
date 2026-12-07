@@ -54,9 +54,9 @@ const fmtDate = (d: Date) => d.toLocaleDateString("en-GB", { day: "numeric", mon
         <span class="b-lead">I build the infrastructure behind global payments.</span>
       </h1>
       <p class="b-bio">
-        I'm a <b class="b-role" tabindex="0">Staff Software Engineer<span class="b-pop b-pop-logo b-pop-visa" aria-hidden="true" style="--tilt: 7deg"><img src="/brand/visa.svg" alt="" width="38" height="12" decoding="async" /></span></b> at <a class="b-org" href="https://developers.pismo.io/pismo-docs" {...ext}>Pismo, a Visa company<span class="b-pop b-pop-logo b-pop-visa" aria-hidden="true"><img src="/brand/visa.svg" alt="" width="38" height="12" decoding="async" /></span></a>,<br class="b-br" />
-        who also studies for <b class="b-role" tabindex="0">an MS in AI<span class="b-pop b-pop-logo b-pop-ut" aria-hidden="true" style="--tilt: -7deg"><img src="/brand/ut-austin.svg" alt="" width="31" height="40" decoding="async" /></span></b> at <a class="b-org" href="https://cdso.utexas.edu/msai" {...ext}>UT Austin<span class="b-pop b-pop-logo b-pop-ut" aria-hidden="true"><img src="/brand/ut-austin.svg" alt="" width="31" height="40" decoding="async" /></span></a><br class="b-br" />
-        and <b class="b-role" tabindex="0">puts AI to the test<span class="b-pop b-pop-agvel" aria-hidden="true" style="--tilt: 6deg"><img src="/brand/agvel.svg" alt="" width="52" height="52" decoding="async" /></span></b> at <a class="b-org" href="https://agvel.org/" {...ext}>Agvel<span class="b-pop b-pop-agvel" aria-hidden="true"><img src="/brand/agvel.svg" alt="" width="52" height="52" decoding="async" /></span></a>.
+        I'm a <b class="b-role" tabindex="0">Staff Software Engineer</b> at <a class="b-org" href="https://developers.pismo.io/pismo-docs" {...ext}>Pismo, a Visa company<span class="b-pop b-pop-logo b-pop-visa" aria-hidden="true"><img src="/brand/visa.svg" alt="" width="38" height="12" decoding="async" /></span></a>,<br class="b-br" />
+        who also studies for <b class="b-role" tabindex="0">an MS in AI</b> at <a class="b-org" href="https://cdso.utexas.edu/msai" {...ext}>UT Austin<span class="b-pop b-pop-logo b-pop-ut" aria-hidden="true"><img src="/brand/ut-austin.svg" alt="" width="31" height="40" decoding="async" /></span></a><br class="b-br" />
+        and <b class="b-role" tabindex="0">puts AI to the test</b> at <a class="b-org" href="https://agvel.org/" {...ext}>Agvel<span class="b-pop b-pop-agvel" aria-hidden="true"><img src="/brand/agvel.svg" alt="" width="52" height="52" decoding="async" /></span></a>.
       </p>
     </div>
     <div class="b-foot">
@@ -194,7 +194,6 @@ const fmtDate = (d: Date) => d.toLocaleDateString("en-GB", { day: "numeric", mon
   }
 
   .b-role {
-    position: relative;
     cursor: default;
     outline: none;
   }
@@ -227,8 +226,9 @@ const fmtDate = (d: Date) => d.toLocaleDateString("en-GB", { day: "numeric", mon
     }
   }
 
-  /* Hovering my name, a role or a place lifts its picture above the words, like a sticker: out of the line's flow,
-     so no line moves, and it springs up tilted. Keyboard focus shows it too, and a tap on my name. */
+  /* Hovering my name lifts my face above it, like a sticker, and hovering a role or its place lifts the place's logo
+     above the place: out of the line's flow, so no line moves, and it springs up tilted. Keyboard focus shows it too,
+     and a tap. */
   .b-pop {
     position: absolute;
     left: 50%;
@@ -258,7 +258,7 @@ const fmtDate = (d: Date) => d.toLocaleDateString("en-GB", { day: "numeric", mon
   }
 
   .b-me:is(:hover, :focus) > .b-pop,
-  .b-role:is(:hover, :focus) > .b-pop,
+  .b-role:is(:hover, :focus) + .b-org > .b-pop,
   .b-org:is(:hover, :focus-visible) > .b-pop {
     opacity: 1;
     transform: translate(-50%, 0) scale(1) rotate(var(--tilt, -6deg));
@@ -325,7 +325,7 @@ const fmtDate = (d: Date) => d.toLocaleDateString("en-GB", { day: "numeric", mon
   @media (prefers-reduced-motion: reduce) {
     .b-pop,
     .b-me:is(:hover, :focus) > .b-pop,
-    .b-role:is(:hover, :focus) > .b-pop,
+    .b-role:is(:hover, :focus) + .b-org > .b-pop,
     .b-org:is(:hover, :focus-visible) > .b-pop {
       transform: translate(-50%, 0) rotate(var(--tilt, -6deg));
       transition: opacity 140ms var(--b-ease-snap);
