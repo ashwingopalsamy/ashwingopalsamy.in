@@ -1,4 +1,4 @@
-import { siApple, siDell, siHonda, siKia } from "simple-icons";
+import { siAdidas, siApple, siDell, siHonda, siKia, siNike, siPuma } from "simple-icons";
 
 /** one thing in use: its name, an optional line, what kind of thing it is (the row's state), and its disc:
  *  a brand mark (an SVG path), an app's own icon (a public image), or a Lucide icon name */
@@ -39,6 +39,7 @@ export const usesGroups: UsesGroup[] = [
       { name: "Logitech MX Master 3S", line: "Quiet clicks.", kind: "Mouse", icon: "mouse" },
       { name: "The Sleep Company Aeroplus", line: "Motorized, sit or stand.", kind: "Desk", icon: "move-vertical" },
       { name: "Drogo Emperor", kind: "Chair", icon: "armchair" },
+      { name: "Ray-Ban frames, Zeiss lenses", line: "For the screens.", kind: "Glasses", icon: "glasses" },
     ],
   },
   {
@@ -59,12 +60,37 @@ export const usesGroups: UsesGroup[] = [
     ],
   },
   {
+    id: "feet",
+    icon: "footprints",
+    title: "On foot.",
+    ghost: "Six pairs, one for every part of the day, from the gym to the couch.",
+    items: [
+      { name: "Nike Free Metcon", line: "Men's training.", kind: "Gym", brand: siNike.path, wide: true },
+      { name: "Nike Revolution 8", kind: "Running", brand: siNike.path, wide: true },
+      { name: "Puma Softride Frequence Street", kind: "Daily", brand: siPuma.path },
+      { name: "Adidas Cloudfoam Cuxxion Rapidfit", kind: "Daily", brand: siAdidas.path, wide: true },
+      { name: "Nike Air Max 95", kind: "Going out", brand: siNike.path, wide: true },
+      { name: "Adidas Cloudwalk Lounger", kind: "Lounging", brand: siAdidas.path, wide: true },
+    ],
+  },
+  {
+    id: "home",
+    icon: "house",
+    title: "At home.",
+    ghost: "Some things never needed an upgrade.",
+    items: [
+      { name: "Paper books", line: "Forever.", kind: "Reading", icon: "book-open", href: "/library/?view=books" },
+      { name: "The floor", line: "Old school.", kind: "Sleep", icon: "bed" },
+    ],
+  },
+  {
     id: "road",
     icon: "route",
     title: "On the road.",
-    ghost: "A car in Glacier White, a motorcycle, and the helmet that rides with it.",
+    ghost: "A car in Glacier White with three dashcams, a motorcycle, and the helmet that rides with it.",
     items: [
       { name: "Kia Sonet", line: "Glacier White.", kind: "Car", brand: siKia.path, wide: true },
+      { name: "Viofo 2K dashcams", line: "Three of them: front, rear and inside.", kind: "Dashcam", icon: "cctv" },
       { name: "Honda CB350 DLX Pro", line: "Matte Axis Gray Metallic.", kind: "Motorcycle", brand: siHonda.path },
       { name: "Steelbird Air", kind: "Helmet", icon: "hard-hat" },
     ],

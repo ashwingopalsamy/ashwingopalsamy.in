@@ -10,17 +10,18 @@ const owned = (id: string) => usesGroups.find((g) => g.id === id)!.items.filter(
 const glance = [
   { count: owned("desk"), label: "On the desk" },
   { count: owned("carry"), label: "On me" },
+  { count: owned("feet"), label: "Pairs of shoes" },
   // four wheels on the car, two on the motorcycle
   { count: 6, label: "Wheels" },
 ];
 ---
 
-<Page title="Uses" description="What Ashwin Gopalsamy uses: a MacBook Pro and two Dell monitors on a motorized desk, the Rex terminal, the everyday carry, a Kia Sonet and a Honda CB350 DLX Pro."
+<Page title="Uses" description="What Ashwin Gopalsamy uses: a MacBook Pro and two Dell monitors on a motorized desk, the Rex terminal, the everyday carry, six pairs of shoes, a Kia Sonet and a Honda CB350 DLX Pro."
   layout="bento"
   ogImage={ogPath("uses")}
   ogImageAlt="Uses · Ashwin Gopalsamy"
 >
-  <Hero title="Uses" ghost="The things I work at, carry and ride.">
+  <Hero title="Uses" ghost="The things I work at, carry, wear and ride.">
     <a class="b-cap b-ink b-press" href="#desk">The desk<Lucide name="arrow-down" /></a>
     <a class="b-cap b-glass b-hov b-press" href="#road">On the road</a>
   </Hero>
@@ -43,7 +44,7 @@ const glance = [
           {g.items.map((item) => {
             const Row = item.href ? "a" : "div";
             return (
-              <Row href={item.href} {...(item.href ? { target: "_blank", rel: "noopener noreferrer" } : {})} class:list={[item.someday && "uses-someday"]}>
+              <Row href={item.href} {...(item.href?.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})} class:list={[item.someday && "uses-someday"]}>
                 <span class="b-ic">
                   {item.brand ? (
                     <svg class:list={["b-brand", item.wide && "b-wide"]} viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d={item.brand} /></svg>
@@ -55,7 +56,7 @@ const glance = [
                 </span>
                 <span><b>{item.name}</b>{item.line && <span class="b-d">{item.line}</span>}</span>
                 <span class="b-st">{item.kind}</span>
-                {item.href ? <Lucide name="arrow-up-right" /> : <span aria-hidden="true"></span>}
+                {item.href ? <Lucide name={item.href.startsWith("http") ? "arrow-up-right" : "arrow-right"} /> : <span aria-hidden="true"></span>}
               </Row>
             );
           })}
