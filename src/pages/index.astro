@@ -1,5 +1,6 @@
 ---
 import { getCollection } from "astro:content";
+import { siVisa } from "simple-icons";
 import Page from "../layouts/Page.astro";
 import Connect from "../components/Connect.astro";
 import SocialProfilePreviews from "../components/SocialProfilePreviews.astro";
@@ -48,10 +49,14 @@ const fmtDate = (d: Date) => d.toLocaleDateString("en-GB", { day: "numeric", mon
 
 <Page layout="bento" bodyClass="home" jsonLd={[profilePage, webSiteJsonLd()]} alternateFeeds={alternateFeeds}>
   <section class="b-card b-s8 b-tall b-sky b-rv" id="top" aria-label="Ashwin Gopalsamy">
-    <div class="b-mid-v">
-      <h1 class="b-two">
-        Hey! I'm Ashwin. I build the infrastructure behind global payments. <span class="b-g">Staff Software Engineer at <a class="b-u" href="https://developers.pismo.io/pismo-docs" {...ext}>Pismo, a Visa company</a>. I study AI at <a class="b-u" href="https://cdso.utexas.edu/msai" {...ext}>UT Austin</a> and put AI to the test at <a class="b-u" href="https://agvel.org/" {...ext}>Agvel</a>.</span>
+    <div class="b-mid-v b-intro-mid">
+      <h1 class="b-intro">
+        <span class="b-greet">Hey! I'm <span class="b-me" tabindex="0">Ashwin.<span class="b-pop b-pop-face" aria-hidden="true"><img src="/portrait.webp" alt="" width="88" height="88" decoding="async" /></span></span></span>
+        <span class="b-lead">I build the infrastructure behind global payments.</span>
       </h1>
+      <p class="b-bio">
+        I'm a <b>Staff Software Engineer</b> at <a class="b-org" href="https://developers.pismo.io/pismo-docs" {...ext}>Pismo, a Visa company<span class="b-pop b-pop-visa" aria-hidden="true"><svg viewBox="0 0 24 24"><path d={siVisa.path} fill="currentColor" /></svg></span></a>, who also studies for <b>an MS in AI</b> at <a class="b-org" href="https://cdso.utexas.edu/msai" {...ext}>UT Austin<span class="b-pop b-pop-ut" aria-hidden="true">UT</span></a> and <b>puts AI to the test</b> at <a class="b-org" href="https://agvel.org/" {...ext}>Agvel<span class="b-pop b-pop-agvel" aria-hidden="true"><img src="/brand/agvel.svg" alt="" width="52" height="52" decoding="async" /></span></a>.
+      </p>
     </div>
     <div class="b-foot">
       <a class="b-cap b-ink b-press" href={site.cal} {...ext}>Let's talk<Lucide name="arrow-right" /></a>
@@ -141,6 +146,171 @@ const fmtDate = (d: Date) => d.toLocaleDateString("en-GB", { day: "numeric", mon
 </Page>
 
 <style>
+  /* The hero in three lines: a greeting with my name in full ink, the one line that says what I do, kept
+     to one line, then a two-tone sentence where the roles are ink and the places stay in the ghost. */
+  .b-intro-mid {
+    container-type: inline-size;
+  }
+
+  .b-greet,
+  .b-lead {
+    display: block;
+  }
+
+  .b-greet,
+  .b-bio {
+    font-size: var(--b-h2);
+    font-weight: 480;
+    line-height: 1.3;
+    letter-spacing: -0.016em;
+    color: var(--b-ghost);
+  }
+
+  .b-me {
+    position: relative;
+    color: var(--b-ink);
+    cursor: default;
+    outline: none;
+  }
+
+  /* one line on any card wide enough to read it, sized to the card's text width (its width is 21.45em) */
+  .b-lead {
+    margin-top: 12px;
+    white-space: nowrap;
+    font-size: min(3.25rem, 4.56cqi);
+    font-weight: 500;
+    line-height: 1.12;
+    letter-spacing: -0.03em;
+    color: var(--b-ink);
+  }
+
+  .b-bio {
+    margin-top: 28px;
+    max-width: 40ch;
+    text-wrap: pretty;
+  }
+
+  .b-bio b {
+    font-weight: inherit;
+    color: var(--b-ink);
+    white-space: nowrap;
+  }
+
+  .b-org {
+    position: relative;
+    color: inherit;
+    text-decoration: none;
+    outline: none;
+    transition: color var(--b-dur-tint) var(--b-ease-snap);
+  }
+
+  .b-org:is(:hover, :focus-visible) {
+    color: var(--b-ink);
+  }
+
+  /* Hovering my name or a place lifts its picture above the word, like a sticker: out of the line's flow,
+     so no line moves, and it springs up tilted. Keyboard focus shows it too, and a tap on my name. */
+  .b-pop {
+    position: absolute;
+    left: 50%;
+    bottom: calc(100% + 10px);
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    width: 52px;
+    height: 52px;
+    border-radius: 15px;
+    color: #fff;
+    font-size: 18px;
+    font-weight: 640;
+    letter-spacing: -0.02em;
+    line-height: 1;
+    box-shadow:
+      inset 0 0 0 1px oklch(1 0 0 / 0.16),
+      0 2px 4px oklch(0 0 0 / 0.08),
+      0 14px 32px -10px oklch(0 0 0 / 0.38);
+    opacity: 0;
+    transform: translate(-50%, 10px) scale(0.4) rotate(0deg);
+    transform-origin: 50% 100%;
+    pointer-events: none;
+    transition:
+      opacity 120ms var(--b-ease-snap),
+      transform 180ms var(--b-ease-snap);
+  }
+
+  .b-me:is(:hover, :focus) > .b-pop,
+  .b-org:is(:hover, :focus-visible) > .b-pop {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1) rotate(var(--tilt, -6deg));
+    transition:
+      opacity 140ms var(--b-ease-snap),
+      transform 460ms var(--b-spring-pop);
+  }
+
+  /* my face: a sticker, springing up tilted into the clear sky above my name */
+  .b-pop-face {
+    width: 88px;
+    height: 88px;
+    border-radius: 26px;
+    background: var(--b-card);
+    padding: 4px;
+    --tilt: -5deg;
+  }
+
+  .b-pop-face img {
+    width: 100%;
+    height: 100%;
+    border-radius: 22px;
+    object-fit: cover;
+  }
+
+  /* a place: its logo alone, springing up above the name the same way */
+  .b-pop svg {
+    width: 40px;
+    height: 40px;
+  }
+
+  .b-pop-visa {
+    background: #1a1f71;
+  }
+
+  .b-pop-ut {
+    background: #bf5700;
+    --tilt: 5deg;
+  }
+
+  /* Agvel's own app icon, squircle and all, so its shadow follows the shape */
+  .b-pop-agvel {
+    background: none;
+    border-radius: 0;
+    box-shadow: none;
+    filter: drop-shadow(0 2px 2px oklch(0 0 0 / 0.08)) drop-shadow(0 12px 14px oklch(0 0 0 / 0.22));
+    --tilt: -4deg;
+  }
+
+  .b-pop-agvel img {
+    width: 100%;
+    height: 100%;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .b-pop,
+    .b-me:is(:hover, :focus) > .b-pop,
+    .b-org:is(:hover, :focus-visible) > .b-pop {
+      transform: translate(-50%, 0) rotate(var(--tilt, -6deg));
+      transition: opacity 140ms var(--b-ease-snap);
+    }
+  }
+
+  /* on a phone the line wraps rather than shrink past reading size */
+  @media (max-width: 38rem) {
+    .b-lead {
+      white-space: normal;
+      font-size: var(--b-hl);
+      text-wrap: balance;
+    }
+  }
+
   /* this site's own pieces sit at the foot of their card */
   .b-slot {
     margin-top: auto;
