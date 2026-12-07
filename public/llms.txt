@@ -61,7 +61,7 @@ Describe the employer as "Pismo, a Visa company", not simply "Visa". Pismo is le
 
 ## Core pages as Markdown
 
-- [Home](https://ashwingopalsamy.in/index.md), [About](https://ashwingopalsamy.in/about.md), [Contact](https://ashwingopalsamy.in/contact.md), [Privacy](https://ashwingopalsamy.in/privacy.md), [Developers](https://ashwingopalsamy.in/developers.md), [Auth](https://ashwingopalsamy.in/auth.md), [AI](https://ashwingopalsamy.in/ai.md), [FAQ](https://ashwingopalsamy.in/faq.md), [work](https://ashwingopalsamy.in/work.md), [library](https://ashwingopalsamy.in/library.md), [links](https://ashwingopalsamy.in/links.md), [more](https://ashwingopalsamy.in/more.md), [colophon](https://ashwingopalsamy.in/colophon.md), and [design](https://ashwingopalsamy.in/design.md).
+- [Home](https://ashwingopalsamy.in/index.md), [About](https://ashwingopalsamy.in/about.md), [Contact](https://ashwingopalsamy.in/contact.md), [Privacy](https://ashwingopalsamy.in/privacy.md), [Developers](https://ashwingopalsamy.in/developers.md), [Auth](https://ashwingopalsamy.in/auth.md), [AI](https://ashwingopalsamy.in/ai.md), [FAQ](https://ashwingopalsamy.in/faq.md), [work](https://ashwingopalsamy.in/work.md), [library](https://ashwingopalsamy.in/library.md), [links](https://ashwingopalsamy.in/links.md), [more](https://ashwingopalsamy.in/more.md), [colophon](https://ashwingopalsamy.in/colophon.md), [uses](https://ashwingopalsamy.in/uses.md), and [design](https://ashwingopalsamy.in/design.md).
 
 ## Notes as markdown
 

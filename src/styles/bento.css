@@ -1411,6 +1411,11 @@
   border-top: 1px solid var(--b-edge-soft);
 }
 
+/* the first row opens on the card, with no line above it, whether it is a link or not */
+.b-lst.b-go > :first-child {
+  border-top: 0;
+}
+
 /* a row with no state: title, arrow */
 .b-lst.b-go > :is(a, div):not(:has(> .b-st)) {
   grid-template-columns: minmax(0, 1fr) 16px;
@@ -1460,6 +1465,18 @@
 .b-ic > .b-brand {
   width: 15px;
   height: 15px;
+}
+
+/* a wordmark brand (wider than tall) fills more of its disc */
+.b-ic > .b-brand.b-wide {
+  width: 24px;
+  height: 24px;
+}
+
+/* an app's own icon (a squircle with its margin) sits in the disc at the size it reads as one */
+.b-ic > img {
+  width: 32px;
+  height: 32px;
 }
 
 .b-lst.b-go.b-ico > a > .b-ic {

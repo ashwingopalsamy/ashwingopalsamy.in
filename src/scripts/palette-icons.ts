@@ -26,6 +26,7 @@ export const palettePageIcons = {
   "/design/": "info",
   "/more/": "more",
   "/colophon/": "info",
+  "/uses/": "craft",
   "/more/photos/": "photos",
   "/more/cafe/": "coffee",
   "/more/people/": "people",

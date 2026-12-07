@@ -24,6 +24,7 @@ const staticEntries: readonly SitemapEntry[] = [
   { path: "/links/", title: "Links", section: "Profile" },
   { path: "/more/", title: "More", section: "More" },
   { path: "/colophon/", title: "Colophon", section: "Profile" },
+  { path: "/uses/", title: "Uses", section: "Profile" },
   { path: "/design/", title: "How I design this site", section: "Profile", lastmod: "2026-08-10" },
   { path: "/about/", title: "About", section: "Profile", lastmod: CANONICAL_KNOWLEDGE.profileLastModified },
   { path: "/contact/", title: "Contact", section: "Profile", lastmod: CANONICAL_KNOWLEDGE.profileLastModified },
@@ -55,6 +56,7 @@ export async function getSitemapEntries(): Promise<SitemapEntry[]> {
         (destination.status === "live" || live.has(destination.id)) &&
         destination.id !== "library" &&
         destination.id !== "ai" &&
+        destination.id !== "uses" &&
         destination.id !== "photos",
       )
       .map((destination) => ({

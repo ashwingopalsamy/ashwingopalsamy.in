@@ -18,6 +18,7 @@ const INDEX_PAGES: { slug: string; title: string; meta: string }[] = [
   { slug: "library", title: "Library", meta: "Books, watching, notes, and links." },
   { slug: "links", title: "Links", meta: "Every way to find me, in one place." },
   { slug: "colophon", title: "Colophon", meta: "How this site is made." },
+  { slug: "uses", title: "Uses", meta: "The desk, the carry and the road." },
   { slug: "design", title: "How I design this site", meta: "The decisions behind how this site looks and feels." },
   { slug: "more", title: "More", meta: "Library, photos, cafes, and people." },
   { slug: "more/cafe", title: "Cafe", meta: "Places I'd send a friend, soon." },

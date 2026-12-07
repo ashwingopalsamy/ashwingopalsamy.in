@@ -1,6 +1,6 @@
 export type MoreDestinationStatus = "live" | "coming-soon";
 
-export type MoreDestinationId = "library" | "photos" | "ai" | "cafe" | "someday" | "people";
+export type MoreDestinationId = "library" | "uses" | "photos" | "ai" | "cafe" | "someday" | "people";
 
 export interface MoreDestination {
   id: MoreDestinationId;
@@ -19,6 +19,14 @@ export const moreDestinations: MoreDestination[] = [
     description: "Things I read, watch, and keep.",
     status: "live",
     className: "t-library",
+  },
+  {
+    id: "uses",
+    title: "uses",
+    href: "/uses/",
+    description: "The desk, the carry and the road.",
+    status: "live",
+    className: "t-uses",
   },
   {
     id: "photos",
