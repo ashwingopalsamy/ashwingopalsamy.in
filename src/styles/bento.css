@@ -601,6 +601,15 @@
   align-self: flex-end;
 }
 
+/* The seal never sets the foot's row: it rises from the row's bottom edge, so the buttons beside it sit on the
+   card's bottom padding line, level with the sibling card's buttons (Agvel's fix; 48 = a button's height). On a
+   phone the cards stack and the foot wraps, so the seal keeps its own room there. */
+@media not all and (max-width: 52rem) {
+  .b-foot > .b-seal {
+    margin-top: calc(48px - 112px);
+  }
+}
+
 .b-seal svg {
   width: 100%;
   height: 100%;
