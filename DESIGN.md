@@ -1,7 +1,7 @@
 ---
 version: alpha
 name: Design notes for ashwingopalsamy.in
-description: The implementation reference for the site's visual and interaction system.
+description: "The implementation reference for the site's visual and interaction system: the bento card layout every page uses, and the site's own chrome."
 namingNote: I call these greys Valyrian Steel. I like Game of Thrones, and the name stuck.
 colors:
   neutral-01: "oklch(1 0 0)"
@@ -124,11 +124,13 @@ spacing:
   row-min: 48px
   row-pad: 12px
   row-bleed: 12px
-  rhythm: "1rem * 1.68 — one body line box; editorial gaps are multiples of it"
+  rhythm: "1rem * 1.68, one body line box; editorial gaps are multiples of it"
 breakpoints:
-  compact: "max-width: 38rem — phone layout, five-track bottom navigation"
+  compact: "max-width: 38rem, phone layout, five-track bottom navigation"
   regular: "min-width: 42.5rem"
-  toc: "min-width: 72rem — floating table of contents"
+  toc: "min-width: 72rem, floating table of contents"
+  bento-stack-wide: "max-width: 60rem, spans 5, 6 and 7 go full width"
+  bento-stack: "max-width: 52rem, spans 4 and 8 go full width"
 zIndex:
   z-base: 0
   z-veil: 5
@@ -143,9 +145,9 @@ motion:
   ease-exit: cubic-bezier(0.55, 0, 1, 0.45)
   ease-travel: cubic-bezier(0.65, 0, 0.35, 1)
   ease-snap: cubic-bezier(0.2, 0, 0, 1)
-  ease-spring-snap: "linear() sampled from stiffness 900 / damping 46 — ~247ms, 2.3% overshoot"
-  ease-spring-soft: "linear() sampled from stiffness 700 / damping 46 — ~189ms, critically damped"
-  ease-spring-pop: "linear() sampled from stiffness 900 / damping 34 — ~313ms, 11.5% overshoot"
+  ease-spring-snap: "linear() sampled from stiffness 900 / damping 46, ~247ms, 2.3% overshoot"
+  ease-spring-soft: "linear() sampled from stiffness 700 / damping 46, ~189ms, critically damped"
+  ease-spring-pop: "linear() sampled from stiffness 900 / damping 34, ~313ms, 11.5% overshoot"
   dur-press: 70ms
   dur-tint: 110ms
   dur-nudge: 150ms
@@ -172,6 +174,45 @@ motion:
   dur-dwell: 400ms
   dur-hold: 1.6s
   dur-toast: 4s
+bento:
+  surfaces:
+    base: { light: "oklch(1 0 0)", dark: "oklch(0.13 0.003 240)" }
+    card: { light: "oklch(0.966 0.002 240)", dark: "oklch(0.185 0.003 240)" }
+    canvas: { light: "oklch(1 0 0)", dark: "oklch(0.235 0.003 240)" }
+    ink: { light: "oklch(0.2 0.003 240)", dark: "oklch(1 0 0)" }
+    ink2: { light: "oklch(0.3 0.004 240)", dark: "oklch(0.9 0.003 240)" }
+    ghost: { light: "oklch(0.49 0.006 240)", dark: "oklch(0.72 0.005 240)" }
+    faint: { light: "oklch(0.75 0.005 240)", dark: "oklch(0.4 0.005 240)" }
+    dk-fill: { light: "oklch(0.2 0.003 240)", dark: "oklch(0.235 0.003 240)" }
+    dk-canvas: { light: "oklch(0.27 0.003 240)", dark: "oklch(0.3 0.003 240)" }
+  geometry:
+    margin-and-gap: "8px, 4px under 38rem (--b-m)"
+    card-radius: "20px, 16px under 38rem (--b-r)"
+    card-padding: "clamp(24px, 1rem + 2vw, 48px) (--b-pad)"
+    headline: "clamp(1.65rem, 1.05rem + 1.75vw, 2.75rem) (--b-hl)"
+    lead: "clamp(1.3rem, 1.02rem + 0.85vw, 1.8rem) (--b-h2)"
+    rhythm: "calc(1rem * 1.68) (--b-rhythm)"
+  durations:
+    press: 70ms
+    tint: 110ms
+    exit: 120ms
+    shift: 200ms
+    afterglow: 220ms
+    enter: 240ms
+    overlay: 280ms
+    card-enter: 520ms
+    roll: 680ms
+    roll-interval: 2400ms
+    route-out: 160ms
+    route-in: 200ms
+  easing:
+    ease-enter: cubic-bezier(0.16, 1, 0.3, 1)
+    ease-exit: cubic-bezier(0.55, 0, 1, 0.45)
+    ease-travel: cubic-bezier(0.65, 0, 0.35, 1)
+    ease-snap: cubic-bezier(0.2, 0, 0, 1)
+    spring-snap: "linear() spring, settles with a slight overshoot (about 2%)"
+    spring-soft: "linear() spring, critically damped, no overshoot"
+    spring-pop: "linear() spring, overshoots by about 11% and settles"
 components:
   desktop-navigation:
     backgroundColor: "{colors.neutral-01}"
@@ -242,13 +283,6 @@ components:
     rounded: "{rounded.r-pill}"
     padding: 12px
     height: 28px
-  badge:
-    backgroundColor: "{colors.neutral-02}"
-    textColor: "{colors.neutral-08}"
-    typography: "{typography.geist-500}"
-    rounded: "{rounded.r-pill}"
-    padding: 8px
-    height: 20px
   row:
     textColor: "{colors.neutral-09}"
     typography: "{typography.geist-500}"
@@ -285,7 +319,7 @@ components:
   utility-input:
     backgroundColor: "{colors.neutral-01}"
     textColor: "{colors.neutral-09}"
-    typography: "{typography.jetbrains-mono-400}"
+    typography: "{typography.geist-400}"
     rounded: "{rounded.r-2}"
     padding: 12px
 ---
@@ -294,137 +328,232 @@ components:
 
 ## Overview
 
-Use this file when changing the site. It records the values and behavior shared across routes, then leaves room for pages to carry their own voice.
+Every page is a bento page: full-bleed cards on a 12-column grid, inside one rail. The card design comes from agvel.org, my research site, carried over with this site's content. Pages opt in with `layout="bento"` on `Page.astro`.
 
-The visual structure stays deliberately narrow: one centered rail, a nine-step neutral ramp, fine rules, and typography that gives the writing room. Behavior matters as much as appearance. A link must say where it goes, a press must answer, and a route change must not expose a blank canvas.
+What stays this site's own: the chrome (logo and back chip, nav pill, phone bottom nav, command palette, toast, segmented controls, footer controls), the Spotify embed, the map and the live clock.
+
+All bento classes carry a `b-` prefix and all tokens a `--b-*` prefix. Tokens are defined only under `:root[data-layout="bento"]`, so nothing reaches a page that does not opt in. The source of truth is `src/styles/bento.css`; the numbers below are copied from it.
 
 ## Colors
 
-`neutral-01` through `neutral-09` form a cold OKLCH ramp at hue 240. Light mode uses the first value as canvas and the ninth as ink. Dark mode reverses those roles while retaining the same hierarchy.
+Nine greys, Valyrian Steel (see `namingNote`): OKLCH at hue 240, `--b-c1` (white) to `--b-c9` (near black). One temperature from end to end. Dark mode turns the ramp around and the hierarchy holds.
 
-The five semantic colors are Green (available, success), Amber (warning, winding down), Blue (information, links), Violet (important, highlight), and Red (caution, error, asleep). Color is always paired with copy, position, shape, or an icon.
+| Role | Token | Light | Dark |
+|---|---|---|---|
+| Page base | `--b-base` | `--b-c1` | 0.13 |
+| Card | `--b-card` | 0.966 | 0.185 |
+| Raised surface | `--b-canvas` | `--b-c1` | 0.235 |
+| Ink | `--b-ink` | `--b-c9` (0.2) | `--b-c1` |
+| Second ink | `--b-ink2` | `--b-c8` (0.3) | `--b-c3` (0.9) |
+| Ghost | `--b-ghost` | 0.49 | 0.72 |
+| Faint | `--b-faint` | `--b-c5` (0.75) | `--b-c7` (0.4) |
+| Dark card fill | `--b-dk-fill` | 0.2 | 0.235 |
+| Dark card raised | `--b-dk-canvas` | 0.27 | 0.3 |
 
-Light and dark themes receive equal attention. A mechanical inversion is not enough if secondary text, chrome, shadows, or focus become weaker.
+Without JS no `data-theme` is set, so a media query follows the device theme with the same dark values.
 
-The canvas carries the sky over Pollachi at this hour (IST) at the top of every page: dawn 05:00 to 07:59, day 08:00 to 16:59, dusk 17:00 to 19:29, night 19:30 to 04:59 (`--sky-*`, one set of tones per theme, deep in dark). It is a single radial gradient on the root background, 80vw by 70vh (at most 36rem tall) and centred 12vh (at most 6rem) above the top edge (22% across at dawn, 78% at dusk, 50% otherwise), so the corners and everything below the opening lines stay plain canvas and a tall window does not bring the source closer to the text. The tone is mixed in at `--sky-mix` at the source, `--sky-mix-mid` halfway out and not at all at the edge: 44% and 16% in light, 62% and 22% in dark. At those strengths ghost text keeps 4.5:1 at every hour; the light night tone sits at L 0.84 for that reason. `body` is transparent so the root shows through. No blur and nothing running: the boot stamps `data-sky` before paint, on every swap and once a minute, and the tone eases over `--t-color` only when the day-part turns. Without JS it is the day tone.
+Hairlines and washes are ink percentages, never raw greys: `--b-edge-soft` 8%, `--b-edge` 11%, `--b-edge-strong` 20%, `--b-wash` 4.5%, `--b-wash-press` 8%.
 
-Controls draw on a derived layer in `global.css`: `--glass-*` for in-flow glass, `--ink-fill` for the one primary per view, `--wash` and `--wash-press` behind hovered and pressed rows, `--edge-soft`, `--edge` and `--edge-strong` for borders, `--ok-*` and `--err-*` for outcomes, and an inverted `--toast-*` pair. Each is written in all three theme blocks (light, dark, and the no-JS dark mirror); nothing else mixes a raw ink tint. State is never colour alone: a copy control is a symbol and never a word, so its glyph becomes a check that draws itself or an alert, a tag's hash and a brand are marks and never letters, a soon tile is simply dim with no badge, and selection moves the ink.
+Accents (`--b-green`, `--b-amber`, `--b-red`) appear only for state and never alone: the copy check is green, the rolling word's current entry is amber, a missing value is struck through in red.
+
+### Dark card
+
+`.b-dk` is dark in both themes. It restates the same `--b-*` names with dark values, plus this site's own tokens (`--ink`, `--canvas`, `--muted`, `--ghost`, `--rule`, the glass and ink fills, the toast pair), so components work inside it unchanged. The restated values are `global.css`'s dark block; keep the two in step. Its card fill is `--b-dk-fill`.
+
+### Sky
+
+`--sky-tone` follows the hour in Pollachi (IST, a fixed UTC+05:30): dawn 05:00 to 08:00, day 08:00 to 17:00, dusk 17:00 to 19:30, night otherwise. The boot script stamps `data-sky` on the root before paint, on every page swap and once a minute.
+
+`.b-sky` (the hero card) mixes the tone into the card colour as a radial gradient: 62% at the source, 22% halfway, none at the edge. It mixes in oklab, not oklch. The card is near-achromatic, so a polar mix swings dawn and dusk the short way round in hue. The tone eases over 1s when the day-part turns. Without JS it is the day tone.
 
 ## Typography
 
-Geist carries navigation, prose, and UI at every width. There is no serif and no italic; emphasis comes from weight and value. JetBrains Mono is limited to code, tokens, times, hashes, and measurements.
+Geist, variable, everywhere. No serif, no italic. Emphasis comes from value (ink against ghost), not weight or slant. Body is 16px on 1.68 with `calt` and `liga`.
 
-Body copy uses a readable 65 to 75 character measure. Headings are balanced, tracking never goes below `-0.04em`, and below 38rem ledes and body paragraphs are justified with automatic hyphenation. The home page's context paragraphs are ragged with manual hyphenation from 38rem up and justified below it, and a link's words never split across two lines in them. The one-pixel mono offset is an optical correction, not layout spacing.
+| Role | Class | Weight | Size |
+|---|---|---|---|
+| Headline | `.b-two` | 480 | `--b-hl`, line 1.16, tracking -0.024em, 28ch, balanced |
+| Lead | `.b-two.b-sm` | 480 | `--b-h2`, line 1.26, tracking -0.016em, 40ch |
+| Card title | `.b-sh` | 580 | 16px |
+| Row title | `.b-lst b`, `.b-lim b`, `.b-pl b` | 500 | 16px |
+| Body | | 400 | 16px on 1.68 |
+| Line under a title, state | `.b-d`, `.b-st`, `.b-cd` | 400 | 14 to 15px in ghost |
+| Key and value | `.b-kv` | 450 for values | 14px |
+| Key figure | `.b-kf b`, `.b-stat` | 480 | `--b-h2` (1.4rem under 38rem) |
 
-Capsule labels are 15px (`--text-ui`) at 500 on 48 and 40, and 13px (`--text-ui-sm`) on 32 and 28. An inline link takes its paragraph's own weight at rest and differs from the surrounding text by colour alone (ink on the ghost paragraph). Inside `.prose`, where body text is ink already, it rests at `--font-medium` (500) so it stays findable. With a fine pointer over the paragraph, not only the link, every link in it lifts to `--font-hover-lift` (550) on the colour curve, and `<strong>` in a hovered prose block to `--font-hover-bold` (680). Weight is the one thing in the system that may reflow a line on hover; touch never lifts.
+A two-tone headline is an ink sentence followed by `<span class="b-g">` for its ghost continuation, at the same weight. A link inside it is `.b-u`: ink, no underline.
 
-## The invisible grid
-
-Nothing in the interface is positioned by eye. Four systems decide every measurement, and they live in `src/styles/geometry.css`.
-
-A **4px step** is the spacing lattice. Every gap, padding value and control dimension is an integer multiple of it. A number that is not on the lattice is a bug, not a preference.
-
-A **rhythm** of one body line box (`1rem × 1.68`) governs vertical space between blocks of text. Editorial spacing is expressed in multiples of that line box rather than in pixels, so the ruling holds as fluid type resizes instead of drifting out of phase at the clamp boundaries.
-
-**Radius nests.** An inner corner is the outer corner less the padding between the two edges, clamped so it can never invert. Concentric rounded boxes only look concentric if this rule is followed; set `--r-outer` and `--r-gap` on a container and read `--r-inner` on the child.
-
-**Hairlines are real hairlines.** On displays that can draw one, a rule is 0.5px rather than a two-device-pixel slab. The site's fine-line character depends on this.
-
-A **twelve column rail** measured across the content box, not the rail box. Widths that need to agree across pages resolve through `--rail-col` rather than through per-page percentages.
-
-Hold `G` on any page to see all of it. `?grid` pins the overlay on. If a rule, card edge or heading does not land on a line, the layout is wrong.
-
-`npm run tokens` reports every raw value that bypasses these systems (spacing off the lattice, raw durations, easings, radii, colours, font sizes, z-indices, unlisted breakpoints) and any drift between this file's frontmatter and the CSS. Radius, spacing, z-index and motion keys in the frontmatter are the CSS custom property names; colours keep their semantic names (`neutral-01` is `--color-1`, `success-light` is `--acc-green`), except the control colours, which are CSS names recorded at their light values.
-
-Optical corrections are named (`--mono-optical-shift`, `--optical-icon-inset`, `--optical-pill-lift`) so they read as deliberate compensation for how a glyph or icon sits, rather than as magic numbers someone nudged until it looked level.
+Figures use `font-variant-numeric: tabular-nums` in Geist. `.b-mono` is only that, not a monospace face. Monospace appears in code blocks only (JetBrains Mono).
 
 ## Layout
 
-Header, main content, and footer share the same centered rail. Space above a section heading is larger than the space below it.
+### Grid
 
-Every titled page is built on one skeleton. The head is `PageIntro`: the title (44px, 620, balanced within 26ch) sits the same distance under the header on every page, with the lede 20px below it. Work and post pages and tag pages use the same head; the header chip is their way back, so the head carries no back link and no rule. Under the head sits at most one control row, `.page-bar`: a start slot and an end slot on one centred line (an engine page's filter and sort, the Library's tabs and sort, a detail page's meta and actions, a tag's count). A switch in that row is never stretched to fill it and never stands alone beside empty space: it keeps its natural width and is paired with a second real control, the filter in the start slot and the sort in the end slot, with the outer inks on the rail. The Library's tabs are its filter and sort it newest or oldest first; the photo wall filters by the light a frame was taken in (dawn, day, dusk or night, by the clock where it was taken, on the sky's hours). The head ends `--step-6` (32px, home's distance) above the next block, and the control row ends `--step-6` above the content. Page-level section headings are `SectionHeading` (16px, 580, an optional count or badge at the end) and sections stand `--space-section` apart; where a page divides them with a rule, it is one hairline with `--space-rule` on each side. The Library groups its newest entries into four shelves and keeps author, platform, source, date, and tags in one readable supporting line.
+`.b-page` is a 12-column grid with `gap` and `padding` both `--b-m` (8px, 4px under 38rem), so the margin and the gap are one width and the page reads as one surface cut into cards. `.b-card` spans 12 by default, has radius `--b-r` and padding `--b-pad`, and is a flex column.
 
-Mobile has its own physical constraints. Home, Work, AI, More, and Links stay in five fixed tracks above the safe area, while desktop keeps the quieter Home, Work, and More set. Content reserves space beneath the mobile bar, and horizontal tab lists contain their own overscroll.
+| Class | Columns |
+|---|---|
+| `.b-s4`, `.b-c4` | 4 |
+| `.b-s5` | 5 |
+| `.b-s6` | 6 |
+| `.b-s7` | 7 |
+| `.b-s8` | 8 |
+| none | 12 |
+
+Heights: `.b-mid` 440px minimum, `.b-hero` `max(560px, 72svh - 2 * margin)`, `.b-tall` `max(620px, 100svh - 2 * margin)`. A card holds its minimum; content grows it.
+
+Stacking: below 60rem `.b-s5`, `.b-s6`, `.b-s7` and `.b-c4` go full width, `.b-mid` and `.b-c4.b-mid` drop their minimum height, and `.b-hero` shrinks to `max(520px, 64svh)`. Below 52rem `.b-s4` and `.b-s8` go full width too, and the article contents card hides. Below 38rem margin and gap become 4px and the radius 16px.
+
+### The rail
+
+The header's two outer edges are the page's two lines. `.column-header` takes inline padding `--b-m + --b-pad`, so the back chip starts and the nav pill ends exactly where every card's content does. The rules that keep everything on those lines:
+
+- A card's padding puts its first letter under the back chip, at every width.
+- Rows never pull out past the card's text edge. A hovered row answers with its arrow, not a wash.
+- Pillars pull out by `--b-pad` onto the page columns and each point is inset by `--b-pad` again, so every text edge is still a card text edge.
+- The footer takes inline padding `--b-m + --b-pad`, so the wordmark, the links and the clock start and end on the same lines.
+- A first-row card whose top sits under the floating header takes `.b-ub` (top padding `64px + --b-pad`, plain `--b-pad` below 52rem).
+
+### Head card and list card
+
+A `.b-card.b-s4.b-mid` whose first child is an icon disc (`.b-ic`) and which is followed by a `.b-card.b-mid` is a head card beside its list card, from 60rem up. Both drop their minimum height and take their content's height. The head card becomes a grid: the lead on the left, the disc at its top right. The list must be the list card's first child; its `margin-top` is trimmed so the first row title's cap top meets the lead's first line (the lead's cap top is at 0.275 of `--b-h2`, a row title's at 18.32px). A `.b-foot` in the head card sits on its bottom padding line.
+
+### Pillars
+
+`.b-pil` holds an `h2.b-two.b-sm` and `.b-pl`, a subgrid of points on the page's own 12 columns. Four points take 3 columns each, three take 4, two take 6. Below 60rem the points go two across with the pull-out removed, below 38rem one across.
+
+### Phones
+
+`.b-body` reserves `--mobile-chrome-clearance` at the bottom for the fixed bottom nav.
 
 ## Elevation & Depth
 
-The whole page sits on an inset card above a slightly darker base (the viewport frame): a 6px margin (4px on phones) and a 6px radius, a hairline edge, and a soft lift shadow (`--frame-*` tokens). It is one fixed, static layer held still through route transitions. The root scrollbar is drawn inside the card as a thin scroll-driven thumb, so the native bar never cuts through the frame's right edge; it is draggable with a mouse and a passive indicator on touch.
+Cards are flat on the base: no border, no shadow. Depth comes from one shade between page and card, and from the dark card.
 
-Depth is used to separate persistent chrome, overlays, and feedback. A surface gets either a border or a shadow strong enough to explain its elevation.
-
-Glass is a recipe; blur is a privilege. In-flow glass (capsules, segmented tracks, docks, cards, tiles, pager cards) is layers only, painted once. In the light theme it is lit: an opaque fill 1.5% of ink over the canvas, a sheen from the canvas to clear at 58%, a gradient rim that firms toward the foot (8% to 15% ink; 14% to 24% on hover), a specular edge (a near-canvas top line over a 3% ink bottom line) and a two-step contact drop. Those values sit on the recipe consumers under `[data-theme="light"]`, not on `:root`. The root tokens stay flat, the header nav's surface (the canvas, one solid hairline, the nav's one soft drop, no sheen and no spec), because the blurred overlays and the profile preview's edge read them and an opaque sheen would blank their top. So light without JS, which has no `data-theme`, keeps the flat glass. The header chip and nav take a brighter top edge over a contact shadow. Hover is `--glass-fill-hover` and the firmer rim; nothing lifts. The dark theme keeps all five layers: a sheen, the fill, a gradient rim, a specular top edge and a `--lift-0` shadow. Its primary ink button (white) is near-flat: under 1.5% of lightness top to bottom, no chroma, no inner highlight. The rim is a `border-box` layer under a `padding-box` fill, so it only works when the fill is opaque; a translucent fill (wash, chips, ok, err, disabled) takes a solid `border-color` instead, or the rim bleeds through the whole surface. Nothing follows the pointer: no spotlight, no magnet. Ink hover is a lighter fill (`--ink-fill-hover`) and a soft bloom of the ink beneath it (`--ink-bloom`: 55% of ink in light, 30% in dark), gone while pressed; it never lifts. A coming-soon tile is a dashed outline with no fill.
-
-Two surfaces outside the recipe share its depth. The location card rests on `--lift-1`, and because the map covers the card's own edge, its hairline is drawn above the map, under the pill and the credit. Its pin is a steady dot whose ring leaves it outward; while Pollachi sleeps (00:00 to 06:00 IST) the dot dims to `--faint` and the ring stops. The profile preview panel is the canvas with an `--edge` hairline on `--lift-2`, and its specular edge (`--glass-spec`) is drawn above the cards, which fill it opaquely.
-
-`backdrop-filter` is only correct where something non-uniform actually sits behind the element:
-
-| Surface | Backdrop | Why it is cheap |
-|---|---|---|
-| Header chips and nav, mobile bottom navigation | `blur(20px) saturate(170%)` | fixed and short |
-| Veil under the header | `blur(10px)`, masked | one fixed band at a constant radius, hidden at the top of the page |
-| Library tabs, only while stuck | `blur(20px) saturate(170%)` | a 40px strip, off when not stuck |
-| Tooltip, toast | `blur(16px) saturate(180%)` | small and transient |
-| Command palette, location pill over its map | unchanged | an overlay; a map |
-| In-flow glass | none | the canvas behind is flat |
-
-Never put a backdrop on anything that scrolls with the page, and never animate its radius: over the flat reading column a backdrop composites to identical pixels while costing a blur on every scroll frame. Chrome glass with positioned children is its own stacking context (`isolation: isolate`).
-
-## Motion
-
-Movement is a system, not a set of durations. Four rules decide everything in `src/styles/motion.css`.
-
-**Only transform, opacity and colour animate on live DOM.** Blur is still used wherever it was used before — route handoffs, the palette, the logo swap, toasts, row choreography — but it now runs against layers whose radius is fixed or against view-transition snapshots. A blur whose radius changes on live content re-rasterises the subtree every frame; a blur whose radius is constant is rasterised once and then alpha-composited. The one exception is the micro-blur budget: an element no larger than 64 × 64 CSS pixels (a copy label, the logo swap) may animate its filter radius, because re-rasterising that much is negligible.
-
-**Arrival and departure are different gestures.** Things leave faster than they arrive (`--dur-exit` is always shorter than the matching `--dur-enter`) and on a different curve. Uniform durations are the single biggest reason an interface reads as cheap.
-
-**Duration scales with how much changes.** A colour swap is 110ms, a 3px nudge is 150ms, a panel is 280ms. Nothing takes 250ms because 250ms is the token.
-
-**Springs are real springs.** `--ease-spring-*` are damped harmonic oscillators sampled into `linear()`, with their physics recorded in the comment so they can be regenerated rather than guessed at. The header's nav pill and the Library's tab indicator share one, deliberately: they are the same control wearing two hats. Every press springs: down in 70ms on `--ease-snap` to `--press-scale` (0.96, controls 48px and under) or `--press-scale-inline` (0.99, rows, tiles, pager cards), then back up on `--ease-spring-pop` for small controls and `--ease-spring-soft` for wide ones, each over its own settle time (`--dur-spring-*`). The profile preview panel moves and resizes between profiles on the soft spring. A `linear()` spring played over another duration is a different spring.
-
-Route handoffs use the View Transitions API. The outgoing document blurs and fades over 90ms while the incoming one resolves from blur over 200ms, overlapping. Back navigation reverses the axis.
-
-Only the first page of a visit (a reload, or a page not reached from elsewhere on the site) makes an entrance. On the home page the lede, the two context paragraphs, the contact row and the Meanwhile section rise in on `@keyframes enter` over `--dur-enter`, 40ms apart (`--enter-step`). The boot sets `data-first-visit` before paint and every swap drops it, so a client navigation never replays it. Content below the fold keeps its scroll reveal.
-
-The blur belongs to the page, never to the furniture. Every frosted chrome surface is lifted out of the root snapshot by name (`chrome-logo`, `chrome-nav`, `chrome-action`, `chrome-bottom`) and given no animation at all, so the header, its pills and the selection indicator are pixel-stable across a navigation while the content behind them resolves. Those names must sit on the frosted element itself and never on a wrapper: `view-transition-name` makes an element a backdrop root, which severs its descendants from the page behind them and renders any pill inside as flat transparency.
-
-Scroll-linked work is either driven by CSS scroll-driven animations, or by the single shared scheduler in `src/scripts/scroll-scheduler.ts`. No module binds its own scroll listener, and no subscriber reads layout inside one.
+- Glass (`.b-glass`): a canvas sheen fading out at 58%, a 1.5% ink fill, a gradient rim (8% to 15% ink) as a `border-box` layer, a top inner highlight and `--b-lift-0`. `.b-hov` lightens the fill to 4.5% and firms the rim to 14% to 24% on hover.
+- Ink (`.b-cap.b-ink`): `--b-ink-fill`, a vertical gradient (near black in light, near white in dark), with a top highlight and `--b-lift-0`. Hover is `filter: brightness(1.18)`, and 0.94 on a dark card or in dark theme.
+- `--b-lift-2` sits under the CTA's tile mark and the about portrait, nowhere else.
+- The seal is pressed into the hero card like a stamp: the card's own tone, an inner shade on the top walls and a light lip under the bottom edges, drawn by one SVG filter. No shine, no colour.
 
 ## Shapes
 
-Pill or nothing: every single-line control is a capsule (see Components). Multi-line surfaces are rounded rectangles that obey radius nesting: tiles and pager cards at `--tile-r` (16), the code card at `--code-r` (20), other content containers at `--r-4` to `--r-5`. A keycap is a key, not a button, so it takes `--r-2`. List markers are 4 pixel diamonds; nested lists use a hollow diamond. Ordered lists use aligned tabular counters.
+- Card radius 20px, 16px under 38rem.
+- One-line controls are pills: `.b-cap` is 48px tall (padding 0 20px), `.b-cap.b-q` is 40px (padding 0 16px).
+- Circles: `.b-circ` 48px, `.b-s40` 40px, `.b-s32` 32px.
+- Icon discs `.b-ic` are 40px, in a 4.5% ink wash.
+- Anything taller than a line is a rounded card, never a pill.
+- A touch target reaches 44 by 44 whatever its drawn size: a 40px capsule or a 32px circle needs a hit area larger than what it draws.
 
 ## Components
 
-Every single-line control is a capsule at one of five heights: 48 (page CTAs, header chips, the nav track), 40 (segments, footer links, the clock, dock circles), 32 (inline actions such as the copy circle, All N and the labelled back), 28 (tag chips) and 20 (badges, which are never pressable). Tiers are ink (one primary per view), glass, quiet and chip. Width follows the content and never animates on press or state change. Copy carries no label: it is an icon-only 32 glass circle (44 hit area) whose copy, check and alert glyphs share one grid cell, named by its `aria-label` (and a tooltip where there is room) and confirmed by a live region. No capsule grows, shrinks or travels on hover or focus.
+### Card and spans
+`.b-card` plus a span class. `.b-dk` for a dark card, `.b-sky` for the hour's sky, `.b-rv` to arrive once (see Motion), `style="--k:n"` to stagger. Name every card with `aria-labelledby`.
 
-The shared icon registry is the only source for interface symbols, and each meaning has one glyph: `arrow-right` for internal destinations, `arrow-up-right` for external ones (or a file) and nothing else, `arrow-left` for back and previous, `chevron-down` for disclosure. Chevrons left and right are for carousels only. Arrows are always visible and never move: a control has one width and one position at rest, under the pointer and on focus, and hover answers with fill, hairline and colour only. A quiet capsule on a column edge (`--hang`: the labelled back, All N) sits its label on the edge with its arrow in the gutter. The only movement a control makes is the press.
+### Hero
+`Hero.astro`: a `.b-s8.b-hero.b-sky` card with a two-tone `h1` (`title`, then `ghost` as a prop or slot, a full stop added to the title unless it ends in `?` or `!`), the page's capsules in the default slot, and the seal at the bottom right. An optional `byline` slot carries an article's date and reading time. Pair it with a `.b-s4` card.
 
-No underlines anywhere: not at rest, not on hover, not on focus, and no wash behind an inline link either; the focus ring is the only box it ever gets. An inline link is ink on its paragraph's weight; the hovered paragraph lifts it (see Typography). Its external glyph (`arrow-up-right`, 0.72em) is the same idea inside a sentence: hidden at rest and taking no space, so a justified paragraph does not move, it opens with its space and eases in along its own vector when the paragraph or link is under a fine pointer or the link has keyboard focus. A wrapped link keeps the glyph on its last line fragment; touch never shows it, and reduced motion fades it without movement.
+### Glance card
+`.b-s4.b-hero.b-dk` with an `h2.b-sh` and `.b-kf`: rows of a display figure and a ghost label under hairlines. `.b-stat` is one figure alone on a card at the same size.
 
-Navigation and segmented controls use a single transform-only selection indicator in ink, and the labels invert exactly where the ink passes under them: an `aria-hidden` copy of the label row in canvas colour is clipped to the indicator, and the clip rides the indicator's spring. Unselected labels never change colour; only the clip moves. Labels and icon slots have fixed geometry, including the five permanent mobile destinations. Timings come from the motion scale above; press feedback is 70ms, local movement 150 to 200ms, overlays 280ms. Decorative loops are not part of the system.
+### Head card and list card
+See Layout. The head card holds the disc, a lead and optional `.b-foot` buttons.
 
-Every control needs a default, hover, active, focus, disabled, loading, empty, and failure state when those states apply. Hover movement is gated behind a fine pointer. Touch targets are at least 44 pixels; a capsule of 40 or under reaches `--hit` with a transparent `::before`.
+### Link rows
+`.b-lst.b-go` holds `<a>` rows (and a `<div>` for a row that is not a link yet). A row is title `<b>`, optional line `.b-d`, optional state `.b-st` in plain text, then a 16px arrow. Columns are `1fr auto 16px`, `1fr 16px` without a state. A hairline (`--b-edge-soft`) sits between rows, and the first row has none. A row without a link waits in the ghost, with no hover.
+
+`.b-ico` adds a 40px disc per row: a Lucide icon, a brand mark (`.b-brand`, 15px; `.b-wide` for a wordmark, 24px) or an app icon (`img`, 32px). On hover (fine pointer) the arrow travels 3px on the soft spring, the title goes to `--b-ink2`, the disc deepens to 9% ink and its icon scales 1.12. An external row uses `arrow-up-right`, which travels 2px right and 2px up. Press scales the row to 0.995 in 70ms.
+
+### Plain rows
+`.b-lst` with `<div>` rows: a name, its line, and a state at the right (Now, Next, a date), under hairlines. `.b-lst.b-ico` adds a disc per row. `.b-lst.b-end` pins the block to the bottom of a tall card.
+
+### Key and value rows
+`.b-kv`: each `<div>` is a ghost key and a `<b>` ink value at the right, 44px minimum, under hairlines. `.b-kv.b-end` pins to the bottom. `.b-kv.b-m` sets the values at 13px with tabular figures (Geist).
+
+### Icon points
+`.b-lim`: a column of `<div>` rows, each a 40px disc, 16px, then `<b>` title and a ghost line. 24px between points.
+
+### Pillars
+`.b-pil` and `.b-pl`; a point is `<div><span class="b-ic">icon</span><span><b>title</b><span>text</span></span></div>`.
+
+### Category cards
+`.b-c4` with `.b-ch` (a `.b-sh` title and a disc, space between) and `.b-cd` (15px ghost text under it). `.b-ex` pins an example box to the bottom.
+
+### Text beside key and value rows
+`.b-cite`: a 5fr and a 7fr column, 48px apart, 440px minimum height, one column under 60rem.
+
+### Capsules and circles
+`.b-cap` with one tier: `.b-ink` (one per view, the main action), `.b-glass.b-hov` for the rest, `.b-q` where a capsule would be too loud. `.b-press` gives the press feedback. `.b-circ` for icon-only controls. A label is 15px at 500. `.b-foot` lays capsules in a wrapping row with 8px gap.
+
+### Closing call to action
+`Cta.astro`: sits on the page base, not in a card. An ink tile mark carrying the ag. mark, an `h2` at headline size, and the buttons in the default slot (`.b-btns`, pushed to the right, to the left on phones).
+
+### Footer
+`SiteFooter.astro`, bento variant, on the page base with no drawn lines. Row one: the wordmark `.b-wm`, the site links `.b-flinks` as 40px pills (wash when current or hovered), the controls `.b-fctl`. Row two: the Pollachi clock, then `.b-fmeta` (copyright and place) at the right. On phones it is one column: wordmark, links, clock, meta, controls.
+
+### Article pages
+The hero's `byline` slot, then a `.b-s8` reading card whose `.b-art > .prose` is one 68ch measure, centred, then `Contents.astro` in the 4 columns beside it. Contents lists numbered sections, lights the one being read, fills a 2px bar as the article scrolls and sticks 96px from the top. It hides below 52rem.
+
+### Chrome
+- Logo chip: the ag. mark on home, and on every other page an `arrow-left` icon only, labelled by `aria-label`, going up one level: `/` by default, `/work/`, `/more/`, `/library/` or `/more/photos/` depending on where you are.
+- Nav pill (desktop): home, work, more. One `.nav-selection` element slides to the item named by `data-active-index`.
+- Bottom nav on phones (under 38rem): home, work, ai, more, links, with the same sliding selection. A command key sits in the header there.
+- Command palette: opens with Cmd K, `/` or `?`.
+- Toast, segmented controls and the footer's GitHub, sound and theme circles keep their own styles; in the bento footer the circles take ink2 and a wash on hover.
+
+## Motion
+
+| Token | Value | Use |
+|---|---|---|
+| `--b-dur-press` | 70ms | press down |
+| `--b-dur-tint` | 110ms | colour changes |
+| `--b-dur-exit` | 120ms | leaving |
+| `--b-dur-shift` | 200ms | movement, springs |
+| `--b-dur-afterglow` | 220ms | a wash fading out |
+| `--b-dur-enter` | 240ms | arriving, the copy check |
+| `--b-dur-overlay` | 280ms | overlays |
+| `--b-dur-card-enter` | 520ms | a card's opacity rising in |
+| `--b-dur-roll`, `--b-dur-roll-interval` | 680ms, 2400ms | the rolling word |
+
+Easings: `--b-ease-enter` `cubic-bezier(.16, 1, .3, 1)`, `--b-ease-exit` `cubic-bezier(.55, 0, 1, .45)`, `--b-ease-travel` `cubic-bezier(.65, 0, .35, 1)`, `--b-ease-snap` `cubic-bezier(.2, 0, 0, 1)`. Springs are `linear()` curves: `--b-spring-snap` (slight overshoot), `--b-spring-soft` (critically damped), `--b-spring-pop` (about 11% overshoot).
+
+### Arrival
+`Reveal.astro` runs on every page of a visit, client navigations included. A card in view when the page opens (any part of it inside the viewport) is left alone and is there at first paint. A card below the fold gets `.b-wait` (opacity 0, 20px down, scale .985) and an observer. When its top is 10% into the viewport (root margin -10% at the bottom) it gets `.in` and rises: opacity over 520ms on `--b-ease-enter`, transform over 760ms on `--b-spring-soft`, delayed `--k` times 60ms. Nothing replays.
+
+### Page switches
+An opacity-only crossfade: the old page fades out over 160ms, the new one in over 200ms. No travel, blur or springs. The header holds still (motion.css).
+
+### Press
+Down to scale .96 in 70ms on `--b-ease-snap` for capsules and circles, .995 for rows. Release is a spring: `--b-spring-pop` on the transform for capsules.
+
+### Discs draw in
+A disc whose icon has `draw` (pathLength 1 on every stroke) inks its strokes in over 560ms as its card rises, delayed 60ms for the second stroke and 120ms from the third. A card already in view keeps its icons still.
+
+### Reduced motion
+On the bento's own surfaces animations are off and transitions are limited to colour, background colour and opacity. Cards that wait show in place with no travel.
+
+## Sound
+
+Fourteen accents, no audio files, each a few notes of Web Audio: tap, tick, select, pop, dismiss, tab, flip, theme, toggle-on, toggle-off, action, copy, page, chime. Master gain is 0.09, so they read as touch.
+
+Sound is on by default. The footer toggle switches it and stores `on` or `off` in `localStorage` under `sound`; other tabs follow through the `storage` event. The AudioContext is created only after a real user gesture, as browser autoplay policy requires. A sound never carries meaning on its own.
 
 ## Do's and Don'ts
 
-- Do render complete HTML before enhancement.
-- Do make internal, external, backward, and disclosure actions visually distinct.
-- Do animate transform and opacity when an element moves.
-- Do put every measurement on the step, the rhythm, or the rail. Check with `G`.
-- Do keep a blur radius constant and move opacity instead when a blur needs to change, unless the element fits the 64 × 64 micro-blur budget.
-- Do route scroll work through the shared scheduler, and read no layout inside it.
-- Do not animate width or height on a hover state.
-- Do not put `backdrop-filter` on anything that scrolls with the page.
-- Do not paint the gradient rim under a translucent fill.
-- Do preserve focus, selection, scroll position, and reduced-motion behavior.
-- Do keep the command palette local-first and keyboard-first.
-- Do not replay page entrances after client navigation.
-- Do not rotate directional icons into a new meaning.
+- Do keep every page a bento page, built from `b-` classes and `--b-*` tokens.
+- Do use one ink capsule per view.
+- Do use a symbol over a word for an obvious action: an arrow, a check, a copy glyph.
+- Do say a state in words in its row, never in a coloured pill.
+- Do keep everything visible inside the rail.
+- Do use `arrow-right` for pages on this site, `arrow-up-right` for pages that open a new tab, `arrow-down` for a jump within the page and `arrow-left` for back only.
+- Do render complete HTML before enhancement, and preserve focus, scroll position and reduced motion.
+- Do not use monospace outside a code block.
+- Do not use badges or status pills.
+- Do not use breadcrumbs.
+- Do not use italics or serif.
 - Do not underline anything.
-- Do not set an inline link bold at rest, or lay a wash behind it: it differs from its paragraph by colour, and weight only lifts on hover.
-- Do not use text arrows or Unicode interface symbols in place of registry glyphs, or hyphens as bullets.
-- Do not hide persistent mobile navigation while the page scrolls.
-- Do not add tracking, a backend, or an animation dependency for polish.
+- Do not use em dashes.
+- Do not replay entrances after a page switch.
+- Do not animate width or height on hover.
 
 ## Experience and Machine Contract
 

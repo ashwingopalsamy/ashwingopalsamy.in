@@ -1,6 +1,4 @@
 ---
-import Icon from "../components/Icon.astro";
-import Contents from "../components/bento/Contents.astro";
 import Cta from "../components/bento/Cta.astro";
 import Hero from "../components/bento/Hero.astro";
 import Lucide from "../components/bento/Lucide.astro";
@@ -9,96 +7,27 @@ import Page from "../layouts/Page.astro";
 import { designDocument } from "../lib/design-document";
 import { ogPath } from "../lib/og-url";
 import { absUrl } from "../lib/urls";
-import "../styles/prose.css";
 
-const neutralTokens = Object.entries(designDocument.frontmatter.colors).filter(([name]) =>
-  name.startsWith("neutral-"),
-);
-
-const semanticTokens = [
-  {
-    label: "Green",
-    light: designDocument.frontmatter.colors["success-light"]!,
-    dark: designDocument.frontmatter.colors["success-dark"]!,
-    role: "available, success, live endpoints",
-  },
-  {
-    label: "Amber",
-    light: designDocument.frontmatter.colors["warning-light"]!,
-    dark: designDocument.frontmatter.colors["warning-dark"]!,
-    role: "warning, winding down",
-  },
-  {
-    label: "Blue",
-    light: designDocument.frontmatter.colors["information-light"]!,
-    dark: designDocument.frontmatter.colors["information-dark"]!,
-    role: "information, links",
-  },
-  {
-    label: "Violet",
-    light: designDocument.frontmatter.colors["important-light"]!,
-    dark: designDocument.frontmatter.colors["important-dark"]!,
-    role: "important, highlight",
-  },
-  {
-    label: "Red",
-    light: designDocument.frontmatter.colors["caution-light"]!,
-    dark: designDocument.frontmatter.colors["caution-dark"]!,
-    role: "caution, error, asleep (off-hours)",
-  },
-];
-
-const typeWeights = [
-  { weight: 400, label: "400", role: "body, reading" },
-  { weight: 450, label: "450", role: "active nav" },
-  { weight: 500, label: "500", role: "controls" },
-  { weight: 550, label: "550", role: "headings" },
-  { weight: 600, label: "600", role: "strong" },
-] as const;
-
-const motionDurations = [
-  { token: "--dur-press", value: "70ms", role: "press feedback" },
-  { token: "--dur-tint", value: "110ms", role: "colour only" },
-  { token: "--dur-exit", value: "120ms", role: "departure" },
-  { token: "--dur-nudge", value: "150ms", role: "movement under 8px" },
-  { token: "--dur-shift", value: "200ms", role: "component movement" },
-  { token: "--dur-enter", value: "240ms", role: "arrival" },
-  { token: "--dur-overlay", value: "280ms", role: "full-surface overlays" },
-];
+const neutralTokens = Object.entries(designDocument.frontmatter.colors).filter(([name]) => name.startsWith("neutral-"));
 
 const soundAccents = [
-  { name: "tap" as const, label: "Tap", desc: "440 to 350 Hz damped glide with organic variation · 36 ms" },
-  { name: "tick" as const, label: "Tick", desc: "600 Hz triangle micro-click · 28 ms" },
-  { name: "select" as const, label: "Select", desc: "415 Hz sine navigation tick · 22 ms" },
-  { name: "pop" as const, label: "Pop", desc: "440 to 659 Hz ascending bubble · 65 ms" },
-  { name: "dismiss" as const, label: "Dismiss", desc: "659 to 440 Hz descending micro-drop · 55 ms" },
-  { name: "tab" as const, label: "Tab", desc: "440 + 880 Hz dual-tone marimba · 55 ms" },
-  { name: "flip" as const, label: "Flip", desc: "440 + 659 Hz triangle latch · 75 ms" },
-  { name: "theme" as const, label: "Theme", desc: "523 + 784 + 1046 Hz radiant shimmer · 180 ms" },
-  { name: "toggle-on" as const, label: "Toggle on", desc: "587 to 880 Hz ascending fifth · 120 ms" },
-  { name: "toggle-off" as const, label: "Toggle off", desc: "880 to 587 Hz descending fifth · 120 ms" },
-  { name: "action" as const, label: "Action", desc: "523 + 784 Hz affirmative chord · 110 ms" },
-  { name: "copy" as const, label: "Copy", desc: "659 to 880 Hz warm harmonic confirmation · 120 ms" },
-  { name: "page" as const, label: "Page", desc: "392 + 523 Hz ambient dual pulse · 220 ms" },
-  { name: "chime" as const, label: "Chime", desc: "528 + 792 Hz gentle ambient chime · 450 ms" },
-];
+  { name: "tap", label: "Tap", line: "440 to 350 Hz damped glide", ms: "36ms" },
+  { name: "tick", label: "Tick", line: "600 Hz triangle micro-click", ms: "28ms" },
+  { name: "select", label: "Select", line: "415 Hz sine navigation tick", ms: "22ms" },
+  { name: "pop", label: "Pop", line: "440 to 659 Hz ascending bubble", ms: "65ms" },
+  { name: "dismiss", label: "Dismiss", line: "659 to 440 Hz descending drop", ms: "55ms" },
+  { name: "tab", label: "Tab", line: "440 and 880 Hz marimba", ms: "55ms" },
+  { name: "flip", label: "Flip", line: "440 and 659 Hz triangle latch", ms: "125ms" },
+  { name: "theme", label: "Theme", line: "523, 784 and 1046 Hz shimmer", ms: "260ms" },
+  { name: "toggle-on", label: "Toggle on", line: "587 to 880 Hz rising fifth", ms: "180ms" },
+  { name: "toggle-off", label: "Toggle off", line: "880 to 587 Hz falling fifth", ms: "180ms" },
+  { name: "action", label: "Action", line: "523 and 784 Hz chord", ms: "140ms" },
+  { name: "copy", label: "Copy", line: "659 to 880 Hz confirmation", ms: "165ms" },
+  { name: "page", label: "Page", line: "392 and 523 Hz pulse", ms: "270ms" },
+  { name: "chime", label: "Chime", line: "528 and 792 Hz chime", ms: "590ms" },
+] as const;
 
-const lede =
-  "Every decision here was made at least twice: once quickly, and once after the first version felt wrong. This is the record of what I settled on and why. It is not a style guide. It is closer to a set of running notes from someone who keeps rebuilding the same site until it stops bothering him.";
-
-const chapters = [
-  { slug: "colour", text: "Valyrian Steel and the one accent" },
-  { slug: "type", text: "Two typefaces, one job each" },
-  { slug: "layout", text: "One rail, every page" },
-  { slug: "navigation", text: "The sliding pill and the back arrow" },
-  { slug: "motion", text: "Seven durations, three springs" },
-  { slug: "sound", text: "A tiny Web Audio engine" },
-  { slug: "interactions", text: "The details that compound" },
-  { slug: "presence", text: "A live clock in the footer" },
-  { slug: "easter-eggs", text: "The things you might not find" },
-];
-
-const description = "A working account of the choices behind ashwingopalsamy.in.";
+const description = "How ashwingopalsamy.in is designed: cards on a twelve-column grid, one rail, one typeface, and motion that never replays.";
 const jsonLd = {
   "@context": "https://schema.org",
   "@type": "TechArticle",
@@ -124,1780 +53,343 @@ const jsonLd = {
   jsonLd={jsonLd}
   alternates={[{ href: absUrl("/design.md"), type: "text/markdown", title: "Design notes for ashwingopalsamy.in" }]}
 >
-  <Hero title="How I design this site" ghost={lede} />
+  <Hero title="How I design this site" ghost="Cards on a twelve-column grid, held inside one rail, set in one typeface, with motion that never replays.">
+    <a class="b-cap b-ink b-press" href="#grid">The grid<Lucide name="arrow-down" /></a>
+    <a class="b-cap b-glass b-hov b-press" href="/design.md" data-astro-prefetch="false">design.md</a>
+  </Hero>
 
   <section class="b-card b-s4 b-hero b-dk b-rv" style="--k:1" aria-labelledby="h-glance">
     <h2 class="b-sh" id="h-glance">At a glance</h2>
     <div class="b-kf">
+      <div><b>12</b><span>Columns</span></div>
+      <div><b>1</b><span>Typeface</span></div>
       <div><b>{neutralTokens.length}</b><span>Greys</span></div>
-      <div><b>{semanticTokens.length}</b><span>Accents</span></div>
-      <div><b>{chapters.length}</b><span>Sections</span></div>
     </div>
   </section>
 
-  <Contents headings={chapters} article="body" />
-
-  <article class="b-card b-s8 b-art b-rv" id="body" data-design-guide>
-    <div class="prose">
-
-    <section class="design-chapter" aria-labelledby="colour">
-      <h2 id="colour">Valyrian Steel and the one accent</h2>
-      <p>Most of the site runs on nine shades of grey. Not because grey is safe, but because limiting colour to a single role gives it weight. Five semantic tones live alongside the neutral ramp for callouts, presence states, and the command palette. Each semantic colour only appears in context: paired with copy, position, shape, or an icon. Colour is never the only signal.</p>
-      <p>The nine greys are OKLCH at hue 240. Plain sRGB neutrals warm as they approach white, leaving an unintentional yellow cast on light surfaces. OKLCH at hue 240 stays perceptually neutral across the full ramp: the same temperature of light at every step. Light mode uses step 1 as canvas and step 9 as ink. Dark mode reverses them exactly, and the same hierarchy holds.</p>
-
-      <div class="tonal-showcase">
-        <div class="tonal-header">
-          <span class="tonal-title">Valyrian Steel</span>
-          <span class="tonal-subtitle">9-step neutral ramp · OKLCH hue 240</span>
-        </div>
-        <div class="tonal-grid" role="toolbar" aria-label="Neutral colour tokens">
-          {neutralTokens.map(([name, value], index) => (
-            <button
-              type="button"
-              class="tonal-swatch"
-              style={`--swatch: ${value}`}
-              data-swatch-index={index}
-              data-token={name}
-              data-value={value}
-              aria-pressed={index === 0 ? "true" : "false"}
-              aria-label={`Select ${name}: ${value}`}
-            >
-              <span class="tonal-swatch-step">{index + 1}</span>
-            </button>
-          ))}
-        </div>
-        <div class="tonal-detail" aria-live="polite">
-          <div class="tonal-detail-meta">
-            <span class="tonal-token-tag" data-swatch-token>{neutralTokens[0]?.[0]}</span>
-            <code class="ui-badge ui-badge--mono" data-swatch-value>{neutralTokens[0]?.[1]}</code>
-          </div>
-          <button
-            type="button"
-            class="ui-cap ui-cap--glass ui-cap--32 ui-cap--icon"
-            data-swatch-copy
-            data-copy={neutralTokens[0]?.[1]}
-            data-state="idle"
-            aria-label="Copy OKLCH value"
-          >
-            <span class="ui-stk ui-stk--icon">
-              <span data-when="idle"><Icon name="copy" size={14} strokeWidth={2} /></span>
-              <span data-when="done"><Icon name="check" size={14} strokeWidth={2} class="ui-draw" /></span>
-              <span data-when="error"><Icon name="alert" size={14} strokeWidth={2} /></span>
-            </span>
-            <span class="ui-tip ui-tip--above" role="tooltip">
-              <span class="ui-stk">
-                <span data-when="idle">Copy</span>
-                <span data-when="done">Copied</span>
-                <span data-when="error">Retry</span>
-              </span>
-            </span>
-          </button>
-        </div>
+  <section class="b-card b-rv" id="grid" aria-labelledby="h-grid">
+    <div class="b-cite">
+      <h2 class="b-two b-sm" id="h-grid">Twelve columns, edge to edge. <span class="b-g">Every page is one grid of cards across the whole window. The margin and the gap are the same 8px, so the page reads as one surface cut into cards.</span></h2>
+      <div class="b-kv" style="margin-top:0">
+        <div>Columns<b>12</b></div>
+        <div>Margin and gap<b>8px, 4px on a phone</b></div>
+        <div>Card radius<b>20px, 16px on a phone</b></div>
+        <div>Card padding<b>24 to 48px, with the window</b></div>
+        <div>Spans<b>4, 5, 6, 7, 8 or 12</b></div>
+        <div>Full width<b>Spans 5 to 7 below 960px, 4 and 8 below 832px</b></div>
       </div>
-
-      <blockquote class="naming-note">{designDocument.frontmatter.namingNote}</blockquote>
-
-      <p>Five semantic tones carry intent across the palette: Green for success and availability, Amber for warnings and winding down, Blue for information, Violet for highlights, and Red for caution, error, and off-hours. Each appears only in context, always paired with copy, position, shape, or an icon.</p>
-
-      <div class="semantic-grid" role="list" aria-label="Semantic colour tokens">
-        {semanticTokens.map((tok) => (
-          <div class="semantic-card" role="listitem">
-            <div class="semantic-swatch-pair" aria-hidden="true">
-              <span class="semantic-swatch-half light" style={`background: ${tok.light}`}>
-                <span class="ui-badge ui-badge--mono">light</span>
-              </span>
-              <span class="semantic-swatch-half dark" style={`background: ${tok.dark}`}>
-                <span class="ui-badge ui-badge--mono">dark</span>
-              </span>
-            </div>
-            <div class="semantic-card-content">
-              <div class="semantic-card-header">
-                <span class="semantic-dot" style={`background: ${tok.light}`}></span>
-                <span class="semantic-swatch-label">{tok.label}</span>
-              </div>
-              <p class="semantic-swatch-role">{tok.role}</p>
-            </div>
-          </div>
-        ))}
-      </div>
-      <p class="semantic-caption">Each swatch shows the light-mode value on the left and the dark-mode value on the right. The hue stays constant; only the lightness shifts.</p>
-    </section>
-
-    <section class="design-chapter" aria-labelledby="type">
-      <h2 id="type">Two typefaces, one job each</h2>
-      <p><span class="col-k">Geist</span> carries navigation, prose, and UI. There is no serif and no italic. <span class="col-k">JetBrains Mono</span> is for code, tokens, hashes, timestamps, and measurements only. Each font stays inside its lane, which means each one can lean into what it does well.</p>
-      <p>Emphasis here comes from value, not weight. A word in <span class="col-k">ink</span> against a sentence in ghost does what italic or bold usually does, without adding typographic clutter. When weight does change, it changes in deliberate steps. Click through them below.</p>
-
-      <div class="weight-specimen" data-weight-specimen>
-        <div class="specimen-header">
-          <span class="specimen-label">Geist weight ramp</span>
-          <div class="ui-seg ui-seg--sm" data-weight-seg>
-            <div class="ui-seg__track" role="group" aria-label="Geist weight">
-              <span class="ui-seg__ind" aria-hidden="true"></span>
-              {typeWeights.map((w, i) => (
-                <button
-                  type="button"
-                  class="ui-seg__item"
-                  data-weight={String(w.weight)}
-                  aria-pressed={i === 0 ? "true" : "false"}
-                >
-                  <span class="ui-cap__label">{w.label}</span>
-                </button>
-              ))}
-            </div>
-          </div>
-        </div>
-        <div class="weight-display" aria-live="polite">
-          <p class="weight-sample" data-weight-sample style="font-weight: 400">I work from home; on a countryside region wrapped in coconut groves, close enough to the Western Ghats that the weather has opinions.</p>
-          <div class="weight-meta">
-            <span class="weight-role" data-weight-role>400 - body, reading</span>
-          </div>
-        </div>
-      </div>
-
-      <div class="font-specimen font-mono-specimen" data-mono-specimen>
-        <div class="specimen-header">
-          <span class="specimen-label">Baseline alignment</span>
-          <button type="button" class="ui-cap ui-cap--chip ui-cap--32 ui-cap--lead" data-mono-toggle aria-pressed="true">
-            <Icon name="arrow-up-down" size={14} strokeWidth={2} />
-            <span class="ui-cap__label" data-mono-toggle-label>Optical shift on</span>
-          </button>
-        </div>
-        <div class="mono-stage">
-          <p class="mono-sample">
-            <span data-mono-shifted class="mono-shifted">oklch(0.58 0.2 25)</span>
-            <span class="mono-separator" aria-hidden="true"> vs </span>
-            <span class="mono-unshifted">oklch(0.58 0.2 25)</span>
-          </p>
-          <p class="mono-explain">Left shifts 1 px down to align optically with Geist. Right sits on the natural baseline. Without the correction, monospace sits slightly high and reads as floating.</p>
-        </div>
-      </div>
-    </section>
-
-    <section class="design-chapter" aria-labelledby="layout">
-      <h2 id="layout">One rail, every page</h2>
-      <p>Header, content, and footer share one fixed rail: <code class="inline-code">clamp(680px, 52vw, 800px)</code> wide, with 20 px gutters on each side. At 800 px and around 64 characters per line, a paragraph sits at the comfortable top of the reading range. Wider feels like a newspaper column that requires head movement; narrower starts to feel cramped on a desktop screen.</p>
-      <p>The same rail for every route. No "wide" library view, no "narrow" notes layout. Consistency means the reader's eye always starts from the same place.</p>
-
-      <div class="rail-specimen" data-rail-specimen data-measure="home">
-        <div class="specimen-header">
-          <span class="specimen-label">Reading measure</span>
-          <div class="ui-seg ui-seg--sm" data-measure-seg>
-            <div class="ui-seg__track" role="group" aria-label="Reading measure">
-              <span class="ui-seg__ind" aria-hidden="true"></span>
-              <button type="button" class="ui-seg__item" data-measure="narrow" aria-pressed="false">
-                <span class="ui-cap__label">Narrow</span>
-              </button>
-              <button type="button" class="ui-seg__item" data-measure="home" aria-pressed="true">
-                <span class="ui-cap__label">Rail</span>
-              </button>
-              <button type="button" class="ui-seg__item" data-measure="full" aria-pressed="false">
-                <span class="ui-cap__label">Unconstrained</span>
-              </button>
-            </div>
-          </div>
-        </div>
-        <div class="rail-ruler" aria-hidden="true">
-          <span class="rail-ruler-line"></span>
-          <span class="rail-ruler-label mono" data-rail-label>64 ch (~800 px max) · Settled reading rail</span>
-        </div>
-        <div class="measure-stage" aria-live="polite">
-          <p class="measure-copy">A comfortable line length lets the eye glide effortlessly across ten to twelve words before sweeping back to the start of the next line. When a measure is too wide, the return sweep becomes a conscious search; when too narrow, the rhythm fractures into constant stops and starts. The 64-character rail keeps reading continuous and effortless.</p>
-          <p class="measure-aside">Typography is ergonomics for the eyes: wider is not better, and narrower is not tidier.</p>
-        </div>
-      </div>
-
-      <p>Below 608 px the layout shifts: the top navigation disappears and five fixed tabs appear above the safe area at the bottom. The body reserves space beneath the bar via <code class="inline-code">--mobile-chrome-clearance</code>, so the last line of any page is never hidden behind it. Section spacing is larger above a heading than below it, which gives the eye a clear signal that a new topic is starting.</p>
-    </section>
-
-    <section class="design-chapter" aria-labelledby="navigation">
-      <h2 id="navigation">The sliding pill and the back arrow</h2>
-      <p>The navigation indicator is one element that translates. Not two navs with active and inactive classes, not a JavaScript-measured offset: one <code class="inline-code">span</code> that slides with a <code class="inline-code">translate3d()</code> the GPU can composite without touching layout. Pressing a link changes a <code class="inline-code">data-active-index</code> attribute on the nav element. CSS rules drive the transform. Nothing repaints.</p>
-
-      <div class="nav-specimen" data-nav-specimen data-active-index="0">
-        <div class="specimen-header">
-          <span class="specimen-label">GPU translation</span>
-          <div class="ui-seg nav-sample" role="group" aria-label="Navigation pill specimen">
-            <span class="nav-sample-pill" aria-hidden="true"></span>
-            {(["home", "work", "more"] as const).map((item, i) => (
-              <button
-                type="button"
-                class="ui-cap ui-cap--quiet ui-cap--40"
-                data-nav-index={String(i)}
-                aria-pressed={i === 0 ? "true" : "false"}
-              >
-                <span class="ui-cap__label">{item}</span>
-              </button>
-            ))}
-          </div>
-        </div>
-        <p class="specimen-note" data-nav-note>One element translates. The pill never jumps; it slides.</p>
-      </div>
-
-      <p>On desktop, three items: home, work, and more. On mobile, five tabs at the bottom: home, work, AI, more, and links. The extra two on mobile exist because those pages matter more to someone on a phone. The desktop glass surface uses <code class="inline-code">blur(20px) saturate(170%)</code>. The mobile tab bar is opaque: backdrop filters on an element that scrolls with the page are expensive, and the mobile bar is fixed.</p>
-      <p>The weight and measure switchers on this page are the other half of that idea: the same indicator, with one addition. A copy of the labels in canvas colour is clipped to the indicator's box, so each word inverts exactly where the ink passes under it and text and ink travel as one object.</p>
-
-      <p>The logo slot changes based on depth. On the homepage it shows the wordmark. On every other page it shows a back arrow and navigates to the logical parent. The two states share one element via a CSS grid stack. Transitioning between them is a crossfade through blur: same element, different state, one transition.</p>
-
-      <div class="logo-specimen" data-logo-specimen>
-        <div class="specimen-header">
-          <span class="specimen-label">Wordmark & back arrow crossfade</span>
-          <button type="button" data-logo-toggle class="ui-cap ui-cap--glass ui-cap--32 ui-cap--lead">
-            <Icon name="repeat" size={14} strokeWidth={2} />
-            <span class="ui-cap__label">Toggle state</span>
-          </button>
-        </div>
-        <div class="logo-demo-stage">
-          <div class="logo-demo-circle chrome-surface" data-logo-state="home" aria-hidden="true">
-            <span class="logo-demo-mark">
-              <svg viewBox="0 0 1080 1080" width="28" height="28" fill="currentColor" class="wordmark-logo" aria-hidden="true">
-                <path d="M376.935 380.038h74.012v287.088h-74.012V633.25q-33.276 41.915-93.518 41.915-57.374 0-98.682-43.638Q144 587.316 144 523.582t40.735-107.37Q226.043 372 283.417 372q60.242 0 93.518 41.915zm-136.548 202.11q22.376 22.393 56.799 22.393 34.425 0 56.8-22.393 22.949-22.966 22.949-58.566t-22.949-57.991q-22.375-22.967-56.8-22.967t-56.799 22.967q-22.376 22.392-22.376 57.991t22.376 58.566m497.412-202.11h72.29v273.308q0 66.605-44.178 101.629Q722.309 790 660.345 790q-46.472 0-82.044-17.799-34.996-17.8-53.931-52.25l63.111-36.174q21.802 40.193 75.159 40.193 34.999 0 55.078-18.374t20.081-52.25v-31.005q-32.702 43.637-91.797 43.637-60.816 0-102.125-42.489-40.734-43.063-40.735-104.5 0-60.862 41.309-103.926T646.002 372q59.095 0 91.797 43.637zm-138.27 195.794q22.951 21.82 57.947 21.819 34.999 0 57.373-21.819 22.95-22.392 22.95-56.843 0-33.877-22.95-55.695-22.375-22.393-57.373-22.393-34.996 0-57.947 22.393-22.375 21.818-22.375 55.695 0 34.45 22.375 56.843m355.128 84.404q-14.345 14.354-34.424 14.355-20.082 0-34.424-14.355-14.344-14.353-14.343-34.45t14.343-34.451 34.424-14.354q20.08 0 34.424 14.354Q969 605.689 969 625.786t-14.343 34.45" />
-              </svg>
-            </span>
-            <span class="logo-demo-back-icon"><Icon name="arrow-left" size={16} /></span>
-          </div>
-          <div class="logo-demo-info">
-            <span class="specimen-note" data-logo-note>Homepage: shows the wordmark. Anywhere else: shows back arrow.</span>
-          </div>
-        </div>
-      </div>
-
-      <p>Pressing <span class="kbd-combo"><kbd class="ui-kbd"><Icon name="command" size={12} strokeWidth={2.2} label="Command" /></kbd><kbd class="ui-kbd">K</kbd></span> or <kbd class="ui-kbd">/</kbd> opens the command palette, and so does the search button in the header. The search manifest is fully embedded at build time, so every result is instant with no network round-trip.</p>
-    </section>
-
-    <section class="design-chapter" aria-labelledby="motion">
-      <h2 id="motion">Seven durations, three springs</h2>
-      <p>Every animation on the site draws from seven durations, each tied to how much attention the movement should ask for. 70 ms for the press itself, faster than the eye expects, which makes a control feel physically responsive. 110 ms when only colour changes and nothing moves. 120 ms for a departure, always shorter than the matching arrival. 150 ms for movement under 8 px, 200 ms for a component moving, 240 ms for something arriving that was not there, 280 ms for an overlay that deserves a breath.</p>
-      <p>Releasing a press is not a duration, it is a spring. A small capsule overshoots a little and settles; a wide row or card comes back without a wobble, because on a wide target a wobble reads as a mistake. Click a circle to see how a duration feels. The same dot, seven different paces.</p>
-
-      <div class="duration-grid" role="list" aria-label="Motion duration specimens">
-        {motionDurations.map((d) => (
-          <div class="duration-card" role="listitem">
-            <button
-              type="button"
-              class="ui-cap ui-cap--glass ui-cap--icon"
-              data-duration={d.value}
-              aria-label={`Play ${d.value} animation sample`}
-            >
-              <span class="duration-dot" data-dot></span>
-            </button>
-            <div class="duration-info">
-              <code class="duration-token mono">{d.token}</code>
-              <span class="duration-value mono">{d.value}</span>
-              <span class="duration-role">{d.role}</span>
-            </div>
-          </div>
-        ))}
-      </div>
-
-      <p>Route transitions use <span class="col-k">blur only</span>: never opacity, never position. Any opacity below 1 during the route change causes a visible canvas flash, even for a single 16 ms frame. Blur keeps the element fully opaque while masking the content change. The outgoing page blurs in 90 ms; the incoming page clears in 200 ms. The header stays fixed throughout.</p>
-
-      <div class="route-specimen" data-route-specimen>
-        <div class="specimen-header">
-          <span class="specimen-label">Zero-flash route swap</span>
-          <button type="button" class="ui-cap ui-cap--glass ui-cap--32 ui-cap--lead" data-replay-route>
-            <Icon name="repeat" size={14} strokeWidth={2} />
-            <span class="ui-cap__label">Replay handoff</span>
-          </button>
-        </div>
-        <div class="route-mockup">
-          <div class="route-chrome" aria-hidden="true">
-            <span class="route-logo">
-              <svg viewBox="0 0 1080 1080" width="18" height="18" fill="currentColor" aria-hidden="true">
-                <path d="M376.935 380.038h74.012v287.088h-74.012V633.25q-33.276 41.915-93.518 41.915-57.374 0-98.682-43.638Q144 587.316 144 523.582t40.735-107.37Q226.043 372 283.417 372q60.242 0 93.518 41.915zm-136.548 202.11q22.376 22.393 56.799 22.393 34.425 0 56.8-22.393 22.949-22.966 22.949-58.566t-22.949-57.991q-22.375-22.967-56.8-22.967t-56.799 22.967q-22.376 22.392-22.376 57.991t22.376 58.566m497.412-202.11h72.29v273.308q0 66.605-44.178 101.629Q722.309 790 660.345 790q-46.472 0-82.044-17.799-34.996-17.8-53.931-52.25l63.111-36.174q21.802 40.193 75.159 40.193 34.999 0 55.078-18.374t20.081-52.25v-31.005q-32.702 43.637-91.797 43.637-60.816 0-102.125-42.489-40.734-43.063-40.735-104.5 0-60.862 41.309-103.926T646.002 372q59.095 0 91.797 43.637zm-138.27 195.794q22.951 21.82 57.947 21.819 34.999 0 57.373-21.819 22.95-22.392 22.95-56.843 0-33.877-22.95-55.695-22.375-22.393-57.373-22.393-34.996 0-57.947 22.393-22.375 21.818-22.375 55.695 0 34.45 22.375 56.843m355.128 84.404q-14.345 14.354-34.424 14.355-20.082 0-34.424-14.355-14.344-14.353-14.343-34.45t14.343-34.451 34.424-14.354q20.08 0 34.424 14.354Q969 605.689 969 625.786t-14.343 34.45" />
-              </svg>
-            </span>
-            <div class="ui-seg ui-seg--sm" data-route-seg>
-              <div class="ui-seg__track" role="group" aria-label="Route switcher">
-                <span class="ui-seg__ind" aria-hidden="true"></span>
-                <button type="button" class="ui-seg__item" data-route-tab="0" aria-pressed="true">
-                  <span class="ui-cap__label">home</span>
-                </button>
-                <button type="button" class="ui-seg__item" data-route-tab="1" aria-pressed="false">
-                  <span class="ui-cap__label">work</span>
-                </button>
-                <button type="button" class="ui-seg__item" data-route-tab="2" aria-pressed="false">
-                  <span class="ui-cap__label">more</span>
-                </button>
-              </div>
-            </div>
-          </div>
-          <div class="route-stage" aria-live="polite">
-            <span class="route-page route-page-old" data-route-old>home</span>
-            <span class="route-page route-page-new" data-route-new>work</span>
-          </div>
-        </div>
-        <span class="specimen-note" data-route-status>The header stays fixed. The page beneath it settles in 250 ms.</span>
-      </div>
-
-      <p>With reduced motion enabled, all travel is removed. What remains: colour transitions, opacity on show and hide, and focus feedback. The experience is complete without animation.</p>
-    </section>
-
-    <section class="design-chapter" aria-labelledby="sound">
-      <h2 id="sound">A tiny Web Audio engine</h2>
-      <p>The site has fourteen interaction sounds. None of them are audio files. Each one is a few lines of Web Audio API: create an oscillator, set a frequency, ramp the gain down to near zero. The complete engine is a single TypeScript module with no runtime dependency, gentle organic micro-pitch variation to prevent auditory fatigue, and a master gain of 0.09 - quiet enough that it reads as a texture rather than a notification.</p>
-      <p>Sound is on by default, controlled by the toggle in the footer, and persisted in <code class="inline-code">localStorage</code>. Open tabs stay in sync via the <code class="inline-code">storage</code> event. The <code class="inline-code">AudioContext</code> is only created from a real user gesture - before that, any call to <code class="inline-code">playAccent()</code> is a no-op.</p>
-
-      <div class="sound-section" data-sound-grid>
-        <p class="sound-muted-note" data-sound-muted-note aria-live="polite"></p>
-        <div class="sound-grid">
-          {soundAccents.map((accent) => (
-            <button
-              type="button"
-              class="ui-row ui-row--multiline sound-row"
-              data-accent={accent.name}
-              aria-label={`Play ${accent.label} sound`}
-            >
-              <span class="ui-row__title">{accent.label}</span>
-              <span class="ui-row__meta sound-desc">{accent.desc}</span>
-              <span class="ui-row__glyph" aria-hidden="true"><Icon name="play" size={14} strokeWidth={2} /></span>
-            </button>
-          ))}
-        </div>
-      </div>
-
-      <p>Sound carries no meaning alone. Every accent is redundant with a visual change: the theme toggle shows the sun shift before any tone plays. Someone with sound off misses nothing. The mute confirm plays before the gate flips, so the last sound you hear when muting is the descending toggle-off chord.</p>
-    </section>
-
-    <section class="design-chapter" aria-labelledby="interactions">
-      <h2 id="interactions">The details that compound</h2>
-      <p>Individually, none of these are remarkable. Together, they account for most of the time I spend on this site.</p>
-
-      <h3>Pills, at five heights</h3>
-      <p>Every single-line control is a pill, at one of five heights: 48 for the one primary action, 40 for segments and the footer, 32 for inline actions like copy, 28 for tags, and 20 for a badge, which only states a fact and is never pressable. Anything with more than one line is a rounded rectangle whose radius nests inside its padding. Glass is a recipe, not a blur. In the light theme it is the header nav's surface and nothing else: the canvas, one solid hairline and one soft shadow, with no sheen, no gradient rim and no specular edge, and hover is a tint and a firmer hairline. Dark keeps a sheen, an opaque fill, a gradient rim, a specular edge and a shadow, painted once. Capsules, docks and cards carry no pointer spotlight; only tiles, pager cards and rows do. Real blur goes only where content actually moves behind the surface.</p>
-
-      <div class="height-specimen">
-        <div class="height-item">
-          <a class="ui-cap ui-cap--ink" href="/contact/">
-            <span class="ui-cap__label">Let's talk</span>
-          </a>
-          <span class="height-key">48 · ink</span>
-        </div>
-        <div class="height-item">
-          <a class="ui-cap ui-cap--glass ui-cap--40" href="/library/">
-            <span class="ui-cap__label">Library</span>
-          </a>
-          <span class="height-key">40 · glass</span>
-        </div>
-        <div class="height-item">
-          <button
-            type="button"
-            class="ui-cap ui-cap--glass ui-cap--32 ui-cap--icon"
-            data-copy
-            data-state="idle"
-            aria-label="Copy link"
-          >
-            <span class="ui-stk ui-stk--icon">
-              <span data-when="idle"><Icon name="copy" size={14} strokeWidth={2} /></span>
-              <span data-when="done"><Icon name="check" size={14} strokeWidth={2} class="ui-draw" /></span>
-              <span data-when="error"><Icon name="alert" size={14} strokeWidth={2} /></span>
-            </span>
-            <span class="ui-tip ui-tip--above" role="tooltip">
-              <span class="ui-stk">
-                <span data-when="idle">Copy link</span>
-                <span data-when="done">Copied</span>
-                <span data-when="error">Retry</span>
-              </span>
-            </span>
-          </button>
-          <span class="height-key">32 · glass</span>
-        </div>
-        <div class="height-item">
-          <a class="ui-chip ui-cap--lead" href="/library/tags/">
-            <Icon name="hash" size={12} strokeWidth={2.2} class="ui-chip__hash" />
-            <span class="ui-cap__label">payments</span>
-          </a>
-          <span class="height-key">28 · chip</span>
-        </div>
-        <div class="height-item">
-          <span class="ui-badge">2026</span>
-          <span class="height-key">20 · badge</span>
-        </div>
-      </div>
-
-      <p>Every press goes down in 70 ms and springs back up, and none of it moves layout: a press or a state change never animates width, so the copy circle is the same size at rest, copied and failed. The one capsule that grows is an arrow capsule on hover, by the glyph's width. State is never colour alone. Copy is a symbol and never a word: the glyph becomes a check that draws itself, or an alert. A tag's hash and a brand are marks, never letters; a soon tile is simply dim, with no badge.</p>
-
-      <h3>Arrow direction</h3>
-      <p>One glyph per meaning. On a labelled capsule the arrow is not there until you reach for it: hover or tab to the capsule and it opens by the glyph's width, the label stays put, and the glyph travels its last few pixels along its own direction. Touch never shows it. Rows, tiles and icon-only controls keep theirs visible. The arrow on an inline external link is the same idea inside a sentence: it takes no room at rest, so a justified paragraph holds still, and opens with its space when the paragraph or the link is under a fine pointer or has keyboard focus. Hover or tab through these; this is the complete set.</p>
-
-      <ul class="arrow-grid">
-        <li class="arrow-row">
-          <a class="ui-cap ui-cap--glass ui-cap--32 ui-cap--trail" href="/library/">
-            <span class="ui-cap__label">The library</span>
-            <span class="ui-arw" aria-hidden="true">
-              <Icon name="arrow-right" size={14} strokeWidth={2} />
-              <Icon name="arrow-right" size={14} strokeWidth={2} />
-            </span>
-          </a>
-          <span class="arrow-role">ArrowRight: another page on this site</span>
-        </li>
-        <li class="arrow-row">
-          <a class="ui-cap ui-cap--glass ui-cap--32 ui-cap--lead" href="/">
-            <span class="ui-arw ui-arw--back" aria-hidden="true">
-              <Icon name="arrow-left" size={14} strokeWidth={2} />
-              <Icon name="arrow-left" size={14} strokeWidth={2} />
-            </span>
-            <span class="ui-cap__label">Back home</span>
-          </a>
-          <span class="arrow-role">ArrowLeft: back, or the page before. The icon sits on the left.</span>
-        </li>
-        <li class="arrow-row">
-          <a
-            class="ui-cap ui-cap--glass ui-cap--32 ui-cap--trail"
-            href={site.repoUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <span class="ui-cap__label">Source</span>
-            <span class="ui-arw ui-arw--ext" aria-hidden="true">
-              <Icon name="arrow-up-right" size={14} strokeWidth={2} />
-              <Icon name="arrow-up-right" size={14} strokeWidth={2} />
-            </span>
-          </a>
-          <span class="arrow-role">ArrowUpRight: leaves the site, opens a new tab. Nothing else gets it.</span>
-        </li>
-      </ul>
-
-      <details class="ui-disc">
-        <summary class="ui-row">
-          <span class="ui-row__title">ChevronDown: opens in place</span>
-          <Icon class="ui-disc__chev" name="chevron-down" size={16} />
-        </summary>
-        <div class="ui-disc__body">Rotates 180 degrees when open. The same shape in a different orientation, which preserves visual memory.</div>
-      </details>
-
-      <h3>Links without underlines</h3>
-      <p>Inline links are ink against the paragraph's grey and take the paragraph's own weight at rest, with no underline and no wash behind them: this <a class="ui-link inline-mono" href="/design.md" data-astro-prefetch="false">/design.md</a> is one. Hover the paragraph, not just the link, and every link in it lifts to 550 together; a fine pointer only, so touch rests as it is. In long-form notes the body text is ink already, so colour cannot find a link: there they rest at 500 and lift to the same 550. Because weight moves, a hover can reflow a line; that is accepted.</p>
-
-      <h3>Focus</h3>
-      <p>A 2 px ink ring that lands from 8 px out and closes to 3 px, shown only for keyboard navigation via <code class="inline-code">:focus-visible</code>. Mouse clicks suppress it. Controls that sit in a group, like rows and segments, keep the ring flush so it never collides with a neighbour, and it hugs an inline link's own box. The 32 and 28 px capsules carry an invisible 44 px hit area, so their visible size is not their target size.</p>
-
-      <div class="focus-specimen">
-        <div class="specimen-header">
-          <span class="specimen-label">Interactive focus strip</span>
-          <span class="ui-badge ui-badge--mono">:focus-visible</span>
-        </div>
-        <div class="focus-strip">
-          <button type="button" class="ui-cap ui-cap--glass ui-cap--40">
-            <span class="ui-cap__label">Action button</span>
-          </button>
-          <a href="#interactions" class="ui-cap ui-cap--quiet ui-cap--40 ui-cap--trail">
-            <span class="ui-cap__label">Navigation link</span>
-            <span class="ui-arw" aria-hidden="true">
-              <Icon name="arrow-right" size={16} />
-              <Icon name="arrow-right" size={16} />
-            </span>
-          </a>
-          <button type="button" class="ui-chip ui-cap--lead">
-            <Icon name="hash" size={12} strokeWidth={2.2} class="ui-chip__hash" />
-            <span class="ui-cap__label">tag chip</span>
-          </button>
-        </div>
-        <span class="specimen-note">Press <kbd class="ui-kbd">Tab</kbd> to cycle between controls. Mouse clicks suppress the ring via <code class="inline-code">:focus-visible</code>.</span>
-      </div>
-
-      <h3>Hover paragraphs</h3>
-      <p>The homepage intro and the colophon use a hover effect: hovering a paragraph brightens the whole block from ghost toward ink. The keywords inside already sit in ink, so they do not change weight and nothing reflows. It rewards reading slowly. It is not applied globally, only in blocks where the density of information makes the interaction useful.</p>
-
-      <h3>The typographic stream</h3>
-      <p>List items across the site sit directly on the canvas, without boxes or dividing lines. Hovering a row lays a wash behind it that arrives in 110 ms and leaves in 220 ms, so moving down a list leaves a short afterglow while the other rows soften. A row that goes nowhere gets no wash and no arrow.</p>
-
-      <div class="surface-demo surface-stack" role="group" aria-label="Typographic stream specimen">
-        <button type="button" class="ui-row">
-          <span class="ui-row__title">Hover or press this row</span>
-          <span class="ui-row__meta">110 ms in</span>
-        </button>
-        <button type="button" class="ui-row">
-          <span class="ui-row__title">And this one</span>
-          <span class="ui-row__meta">220 ms out</span>
-        </button>
-        <div class="ui-row ui-row--static">
-          <span class="ui-row__title">This one goes nowhere</span>
-          <span class="ui-row__meta">no wash</span>
-        </div>
-      </div>
-
-      <h3>Selection</h3>
-      <p>Regular selection is ink on canvas. Quote text uses the same ink-on-canvas treatment, keeping selection consistent across the page.</p>
-    </section>
-
-    <section class="design-chapter" aria-labelledby="presence">
-      <h2 id="presence">A live clock in the footer</h2>
-      <p>The footer shows the current time in Pollachi, Tamil Nadu (Asia/Kolkata, UTC+5:30). Clicking it reveals your own local time and zone for comparison. The dot inside the clock capsule is the presence indicator: a small coloured circle that changes based on the current hour in IST.</p>
-      <p>Three states, driven by the hour. Available from 08:00 to 20:00. Winding down from 20:00 to midnight and from 06:00 to 08:00. Asleep from midnight to 06:00. Each state gets a different colour token and a label drawn at random from a small pool, so the wording stays fresh across visits.</p>
-
-      <div class="presence-specimen" data-presence-specimen>
-        <div class="presence-states" role="list" aria-label="Presence states">
-          <div class="ui-row ui-row--static" role="listitem" data-presence-row="available">
-            <span class="presence-dot" style="background: var(--acc-green)" aria-hidden="true"></span>
-            <span class="ui-row__title">Available&nbsp;<span class="ui-badge presence-now">now</span></span>
-            <span class="ui-row__meta presence-hours">08:00 to 20:00 IST</span>
-          </div>
-          <div class="ui-row ui-row--static" role="listitem" data-presence-row="winding-down">
-            <span class="presence-dot" style="background: var(--acc-amber)" aria-hidden="true"></span>
-            <span class="ui-row__title">Winding down&nbsp;<span class="ui-badge presence-now">now</span></span>
-            <span class="ui-row__meta presence-hours">20:00 to midnight, 06:00 to 08:00 IST</span>
-          </div>
-          <div class="ui-row ui-row--static" role="listitem" data-presence-row="asleep">
-            <span class="presence-dot" style="background: var(--acc-red)" aria-hidden="true"></span>
-            <span class="ui-row__title">Asleep&nbsp;<span class="ui-badge presence-now">now</span></span>
-            <span class="ui-row__meta presence-hours">Midnight to 06:00 IST</span>
-          </div>
-        </div>
-        <p class="presence-live" aria-live="polite" data-presence-live>Reading current state...</p>
-      </div>
-
-      <p>Every part of the page that shows presence subscribes to one <code class="inline-code">presence:change</code> custom event. The footer clock dispatches it once per second; the event only fires when the state actually changes, not every tick. The dot, the map pin tooltip, and the contact CTA line all read from the same source with no duplicated logic.</p>
-      <p>When I am asleep, a <code class="inline-code">data-accent="off-hours"</code> attribute is applied to the root element. This desaturates the red accent slightly via a CSS override, making the whole site feel quieter. It is a small thing that is easy to miss.</p>
-    </section>
-
-    <section class="design-chapter" aria-labelledby="easter-eggs">
-      <h2 id="easter-eggs">The things you might not find</h2>
-      <p>These are here because they should be, not because anyone asked. None of them affect the site's function.</p>
-
-      <h3>The console API</h3>
-      <p>On any page, open the browser console and type <code class="inline-code">ashwin.help()</code>. The object is read-only, frozen, and not enumerable on <code class="inline-code">window</code>.</p>
-
-      <div class="egg-block">
-        <code class="egg-line"><span class="egg-prompt">»</span> ashwin.help()</code>
-        <code class="egg-line"><span class="egg-prompt">»</span> ashwin.status()</code>
-        <code class="egg-line"><span class="egg-prompt">»</span> ashwin.source()</code>
-        <code class="egg-line"><span class="egg-prompt">»</span> ashwin.secrets()</code>
-      </div>
-
-      <p><code class="inline-code">ashwin.status()</code> returns the current route, build commit hash, active theme, reduced motion state, and the live initialisation state of the Spotify embed and the MapLibre map. It is useful for debugging integrations without opening React DevTools, because there is no React.</p>
-
-      <h3>The command palette</h3>
-      <p>Open it with <span class="kbd-combo"><kbd class="ui-kbd"><Icon name="command" size={12} strokeWidth={2.2} label="Command" /></kbd><kbd class="ui-kbd">K</kbd></span> or <kbd class="ui-kbd">/</kbd>, then try one of these.</p>
-
-      <div class="egg-block">
-        <code class="egg-line"><span class="egg-prompt">›</span> whoami</code>
-        <code class="egg-line"><span class="egg-prompt">›</span> vanakkam</code>
-        <code class="egg-line"><span class="egg-prompt">›</span> 42</code>
-        <code class="egg-line"><span class="egg-prompt">›</span> sudo hire ashwin</code>
-      </div>
-
-      <h3>The quote block</h3>
-      <p>The homepage quote cycles daily based on a seed derived from the current date. Pressing <kbd class="ui-kbd">J</kbd> shuffles it immediately. There are enough of them that you might land on one you did not expect.</p>
-
-      <h3>The clock</h3>
-      <p>The footer clock shows my time by default. Pressing it switches to your local time and zone. Pressing it again returns to mine. It used to be a secret; now the tooltip says so. The dot inside it is the presence indicator, described in the chapter above.</p>
-    </section>
-
-    <footer class="design-endnote">
-      <p class="design-endnote-lede">
-        The exact token values, timing curves, and color math live at <a class="inline-mono" href="/design.md" data-astro-prefetch="false">/design.md</a>. This page is the part I rewrite when the site teaches me something new about itself.
-      </p>
-    </footer>
     </div>
-  </article>
+  </section>
 
-  <Cta title="Read the canonical source" label="More on this site">
-    <a class="b-cap b-glass b-hov b-press" href="/agent-readiness.md" data-astro-prefetch="false">Machine-readiness notes<Lucide name="arrow-right" /></a>
-    <a class="b-cap b-glass b-hov b-press" href="/colophon/">Colophon<Lucide name="arrow-right" /></a>
-    <a class="b-cap b-glass b-hov b-press" href="/DESIGN.md" data-astro-prefetch="false">Canonical source<Lucide name="arrow-right" /></a>
+  <section class="b-card b-c4 b-rv" aria-labelledby="h-card">
+    <div class="b-ch"><h2 class="b-sh" id="h-card">Card</h2><span class="b-ic"><Lucide draw name="square" /></span></div>
+    <p class="b-cd">The everyday surface, one shade off the page in either theme. It sits flat, with no border and no shadow.</p>
+  </section>
+  <section class="b-card b-c4 b-dk b-rv" style="--k:1" aria-labelledby="h-dark">
+    <div class="b-ch"><h2 class="b-sh" id="h-dark">Dark card</h2><span class="b-ic"><Lucide draw name="moon" /></span></div>
+    <p class="b-cd">Dark in both themes. It restates the same token names with dark values, so whatever sits inside works unchanged.</p>
+  </section>
+  <section class="b-card b-c4 b-sky b-rv" style="--k:2" aria-labelledby="h-sky">
+    <div class="b-ch"><h2 class="b-sh" id="h-sky">Sky</h2><span class="b-ic"><Lucide draw name="sunrise" /></span></div>
+    <p class="b-cd">Every page opens on the sky over Pollachi at this hour: dawn, day, dusk or night, mixed into the card.</p>
+  </section>
+
+  <section class="b-card b-rv" id="rail" aria-labelledby="h-rail">
+    <div class="b-pil">
+      <h2 class="b-two b-sm" id="h-rail">One rail. <span class="b-g">The header's two outer edges are the page's two lines. Nothing you can see crosses them.</span></h2>
+      <div class="b-pl">
+        <div><span class="b-ic"><Lucide draw name="align-start-vertical" /></span><span><b>Text starts on the rail</b><span>A card's padding puts its first letter exactly under the back chip, at every width.</span></span></div>
+        <div><span class="b-ic"><Lucide draw name="rows-3" /></span><span><b>Rows stay inside</b><span>A list row never pulls out past its card's text edge. A hovered row answers with its arrow, not a wash.</span></span></div>
+        <div><span class="b-ic"><Lucide draw name="columns-3" /></span><span><b>Pillars pull out, then back</b><span>These four points sit on the page's own columns, each stepped in by the card's padding.</span></span></div>
+        <div><span class="b-ic"><Lucide draw name="panel-bottom" /></span><span><b>The footer too</b><span>The wordmark, the links and the clock start and end on the same two lines.</span></span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="b-card b-s7 b-mid b-rv" id="type" aria-labelledby="h-type">
+    <h2 class="b-two b-sm" id="h-type">One typeface, two tones. <span class="b-g">Geist sets everything, from headlines to figures. Emphasis comes from value, not weight or slant: an ink sentence, then its ghost continuation, like this one. A link inside it is ink and never underlined, like the <a class="b-u" href="/colophon/">colophon</a>.</span></h2>
+    <div class="b-kv b-end">
+      <div>Face<b>Geist, variable</b></div>
+      <div>Figures<b>Tabular numbers in Geist</b></div>
+      <div>Monospace<b>Code blocks only</b></div>
+      <div>Serif and italic<b>None</b></div>
+    </div>
+  </section>
+  <section class="b-card b-s5 b-mid b-rv" style="--k:1" aria-labelledby="h-scale">
+    <h2 class="b-sh" id="h-scale">Scale</h2>
+    <div class="b-kv">
+      <div>Headline<b>480 · 26 to 44px</b></div>
+      <div>Lead<b>480 · 21 to 29px</b></div>
+      <div>Card title<b>580 · 16px</b></div>
+      <div>Row title<b>500 · 16px</b></div>
+      <div>Body<b>400 · 16px on 1.68</b></div>
+      <div>Line and state<b>400 · 14 to 15px</b></div>
+    </div>
+  </section>
+
+  <section class="b-card b-s8 b-mid b-rv" id="colour" aria-labelledby="h-colour">
+    <h2 class="b-two b-sm" id="h-colour">Nine greys. <span class="b-g">OKLCH at hue 240 keeps one temperature from white to near black. Dark mode turns the ramp around, and the hierarchy holds.</span></h2>
+    <div class="design-ramp" role="list" aria-label="Neutral ramp">
+      {neutralTokens.map(([name, value], i) => (
+        <div role="listitem" aria-label={`${name}: ${value}`}><span class="design-sw" style={`--sw: ${value}`}></span><span class="design-sw-n">{i + 1}</span></div>
+      ))}
+    </div>
+    <p class="b-cd design-note">{designDocument.frontmatter.namingNote}</p>
+  </section>
+  <section class="b-card b-s4 b-mid b-rv" style="--k:1" aria-labelledby="h-roles">
+    <h2 class="b-sh" id="h-roles">Roles</h2>
+    <p class="b-cd">OKLCH lightness, light then dark.</p>
+    <div class="b-kv">
+      <div>Page<b>1 · 0.13</b></div>
+      <div>Card<b>0.966 · 0.185</b></div>
+      <div>Ink<b>0.2 · 1</b></div>
+      <div>Ghost<b>0.49 · 0.72</b></div>
+      <div>Hairline<b>Ink at 8 to 11%</b></div>
+    </div>
+  </section>
+
+  <section class="b-card b-s4 b-mid b-rv" id="rows" aria-labelledby="h-rows">
+    <span class="b-ic"><Lucide draw name="list" /></span>
+    <h2 class="b-two b-sm" id="h-rows">Rows say where they go. <span class="b-g">A title, an optional line, a state in plain words and an arrow, with a hairline between rows. A disc names what the row is.</span></h2>
+  </section>
+  <section class="b-card b-s8 b-mid b-rv" style="--k:1" aria-label="Rows">
+    <div class="b-lst b-go b-ico">
+      <a href="/uses/"><span class="b-ic"><Lucide draw name="laptop" /></span><span><b>Uses</b><span class="b-d">Discs with an icon, a brand mark or an app's own icon</span></span><Lucide name="arrow-right" /></a>
+      <a href="/about/"><span class="b-ic"><Lucide draw name="user-round" /></span><span><b>About</b><span class="b-d">Key and value rows, and points with discs</span></span><Lucide name="arrow-right" /></a>
+      <a href="/work/"><span class="b-ic"><Lucide draw name="briefcase" /></span><span><b>Work</b><span class="b-d">Head cards beside their lists, as on this page</span></span><Lucide name="arrow-right" /></a>
+      <a href="https://agvel.org/" target="_blank" rel="noopener noreferrer"><span class="b-ic"><Lucide draw name="flask-conical" /></span><span><b>Agvel</b><span class="b-d">My research site, where these cards began</span></span><span class="b-st">agvel.org</span><Lucide name="arrow-up-right" /></a>
+      <div><span class="b-ic"><Lucide draw name="hourglass" /></span><span><b>Not a link yet</b><span class="b-d">A row with nowhere to go waits in the ghost</span></span><span class="b-st">Soon</span><span aria-hidden="true"></span></div>
+    </div>
+  </section>
+
+  <section class="b-card b-s7 b-mid b-rv" id="controls" aria-labelledby="h-controls">
+    <h2 class="b-two b-sm" id="h-controls">One-line controls are pills. <span class="b-g">One ink capsule for the main action, glass for the rest, quiet where a capsule would be too loud. Anything taller than a line is a rounded card.</span></h2>
+    <div class="b-foot b-end">
+      <button type="button" class="b-cap b-ink b-press">Ink<Lucide name="arrow-right" /></button>
+      <button type="button" class="b-cap b-glass b-hov b-press">Glass</button>
+      <button type="button" class="b-cap b-q b-press">Quiet</button>
+    </div>
+  </section>
+  <section class="b-card b-s5 b-mid b-rv" style="--k:1" aria-labelledby="h-arrows">
+    <h2 class="b-sh" id="h-arrows">Arrows</h2>
+    <div class="b-lim">
+      <div><span class="b-ic"><Lucide name="arrow-right" /></span><span><b>Another page here</b><span>Rows and capsules that stay on this site.</span></span></div>
+      <div><span class="b-ic"><Lucide name="arrow-up-right" /></span><span><b>Leaves the site</b><span>It opens a new tab. Nothing else gets this arrow.</span></span></div>
+      <div><span class="b-ic"><Lucide name="arrow-down" /></span><span><b>Further down</b><span>A jump within the page, like the first capsule up top.</span></span></div>
+      <div><span class="b-ic"><Lucide name="arrow-left" /></span><span><b>Back</b><span>Only the header's chip, one level up.</span></span></div>
+    </div>
+  </section>
+
+  <section class="b-card b-s7 b-mid b-rv" id="motion" aria-labelledby="h-motion">
+    <h2 class="b-two b-sm" id="h-motion">Nothing replays. <span class="b-g">A card in view when a page opens is there at first paint and never moves. Only a card below the fold rises in, once, as you reach it. If you scrolled to this card, you watched it happen.</span></h2>
+    <div class="b-lim">
+      <div><span class="b-ic"><Lucide draw name="move-up" /></span><span><b>Rise in once</b><span>20px of travel and a hair of scale. Opacity over 520ms, the travel on a soft spring, each card 60ms after the one before.</span></span></div>
+      <div><span class="b-ic"><Lucide draw name="layers" /></span><span><b>Crossfade between pages</b><span>The old page fades out in 160ms and the new one in over 200ms. Opacity only, and the header holds still.</span></span></div>
+      <div><span class="b-ic"><Lucide draw name="mouse-pointer-click" /></span><span><b>Press, then spring back</b><span>A control goes down to 96% in 70ms and comes back up on a spring.</span></span></div>
+      <div><span class="b-ic"><Lucide draw name="pen-tool" /></span><span><b>Discs draw in</b><span>A disc inks its icon's strokes as its card rises. Cards already in view keep theirs still.</span></span></div>
+      <div><span class="b-ic"><Lucide draw name="accessibility" /></span><span><b>Reduced motion</b><span>No travel at all. Colour and opacity still change, so nothing is lost.</span></span></div>
+    </div>
+  </section>
+  <section class="b-card b-s5 b-mid b-dk b-rv" style="--k:1" aria-labelledby="h-durations">
+    <h2 class="b-sh" id="h-durations">Durations</h2>
+    <div class="b-kv">
+      <div>Press<b>70ms</b></div>
+      <div>Colour<b>110ms</b></div>
+      <div>Exit<b>120ms</b></div>
+      <div>Movement<b>200ms</b></div>
+      <div>Afterglow<b>220ms</b></div>
+      <div>Arrival<b>240ms</b></div>
+      <div>Overlay<b>280ms</b></div>
+      <div>Card rising in<b>520ms</b></div>
+    </div>
+  </section>
+
+  <section class="b-card b-s4 b-mid b-rv" id="sound" aria-labelledby="h-sound">
+    <span class="b-ic"><Lucide draw name="audio-lines" /></span>
+    <h2 class="b-two b-sm" id="h-sound">Fourteen sounds, no audio files. <span class="b-g">Each is a few lines of Web Audio at under a tenth of full volume, quiet enough to read as touch. None carries meaning on its own. Press a row to hear it.</span></h2>
+    <p class="b-cd design-muted" data-sound-muted hidden>Sound is off. The footer turns it back on.</p>
+  </section>
+  <section class="b-card b-s8 b-mid b-rv" style="--k:1" aria-label="Sounds">
+    <div class="b-lst b-go design-sounds" data-sound-list>
+      {soundAccents.map((a) => (
+        <button type="button" data-accent={a.name} aria-label={`Play ${a.label}`}><span><b>{a.label}</b><span class="b-d">{a.line}</span></span><span class="b-st">{a.ms}</span><Lucide name="play" /></button>
+      ))}
+    </div>
+  </section>
+
+  <section class="b-card b-s6 b-mid b-rv" id="more" aria-labelledby="h-find">
+    <h2 class="b-sh" id="h-find">Things you might not find</h2>
+    <div class="b-lim">
+      <div><span class="b-ic"><Lucide draw name="terminal" /></span><span><b>The console</b><span>Type <span class="design-ink">ashwin.help()</span> in the browser console on any page. <span class="design-ink">ashwin.status()</span> reports the route, the build and the theme.</span></span></div>
+      <div><span class="b-ic"><Lucide draw name="command" /></span><span><b>The palette</b><span>⌘K, / or ? opens it. Then try <span class="design-ink">whoami</span>, <span class="design-ink">vanakkam</span>, <span class="design-ink">42</span> or <span class="design-ink">sudo hire ashwin</span>.</span></span></div>
+      <div><span class="b-ic"><Lucide draw name="quote" /></span><span><b>The quote</b><span>The quote on the home page changes daily. J shuffles it.</span></span></div>
+      <div><span class="b-ic"><Lucide draw name="clock" /></span><span><b>The clock</b><span>Pollachi time in the footer. Press it to see how my time compares with yours.</span></span></div>
+    </div>
+  </section>
+  <section class="b-card b-s6 b-mid b-dk b-rv" style="--k:1" aria-labelledby="h-presence">
+    <h2 class="b-two b-sm" id="h-presence">A dot beside the clock. <span class="b-g">The footer keeps Pollachi time, and its dot follows the hour there.</span></h2>
+    <div class="b-kv b-end">
+      <div>Available<b>08:00 to 20:00</b></div>
+      <div>Winding down<b>06:00 to 08:00, 20:00 to midnight</b></div>
+      <div>Asleep<b>Midnight to 06:00</b></div>
+    </div>
+  </section>
+
+  <section class="b-card b-rv" id="rules" aria-labelledby="h-rules">
+    <div class="b-pil design-rules">
+      <h2 class="b-two b-sm" id="h-rules">What never ships. <span class="b-g">A few rules outrank everything above.</span></h2>
+      <div class="b-pl">
+        <div><span class="b-ic"><Lucide draw name="code-xml" /></span><span><b>No monospace in the interface</b><span>A code block is the one place for it. Figures line up with tabular numbers in Geist.</span></span></div>
+        <div><span class="b-ic"><Lucide draw name="badge-x" /></span><span><b>No badges or status pills</b><span>A state is a word in its row, not a coloured capsule.</span></span></div>
+        <div><span class="b-ic"><Lucide draw name="signpost" /></span><span><b>No breadcrumbs</b><span>The back chip goes up one level, and the page's own title says where you are.</span></span></div>
+        <div><span class="b-ic"><Lucide draw name="italic" /></span><span><b>No italics or serif</b><span>Emphasis comes from ink against the ghost.</span></span></div>
+        <div><span class="b-ic"><Lucide draw name="underline" /></span><span><b>No underlined links</b><span>A link is ink inside a ghost sentence, and that is enough.</span></span></div>
+        <div><span class="b-ic"><Lucide draw name="minus" /></span><span><b>No em dashes</b><span>Commas, colons and full stops do that work.</span></span></div>
+      </div>
+    </div>
+  </section>
+
+  <Cta title="The exact values live in design.md" label="More on this site">
+    <a class="b-cap b-glass b-hov b-press" href="/colophon/">Colophon</a>
+    <a class="b-cap b-ink b-press" href="/design.md" data-astro-prefetch="false">design.md<Lucide name="arrow-right" /></a>
   </Cta>
 </Page>
 
 <script>
   import { onPageCleanup, pageSignal } from "../scripts/lifecycle";
-  import { playAccent, isSoundEnabled, type Accent } from "../scripts/sound";
-  import { tickPresence } from "../scripts/presence";
-  import { copyControl } from "../scripts/clipboard";
-  import { getSegmented, initSegmented } from "../scripts/segmented";
+  import { isSoundEnabled, onSoundChange, playAccent, type Accent } from "../scripts/sound";
 
-  function enhanceDesignGuide() {
-    const signal = pageSignal();
-    const root = document.querySelector<HTMLElement>("[data-design-guide]");
-    if (!root || root.dataset.enhanced === "true" || signal.aborted) return;
-    root.dataset.enhanced = "true";
-    initSegmented(root, { signal });
-
-    const swatches = Array.from(root.querySelectorAll<HTMLButtonElement>("[data-swatch-index]"));
-    const swatchToken = root.querySelector<HTMLElement>("[data-swatch-token]");
-    const swatchValue = root.querySelector<HTMLElement>("[data-swatch-value]");
-    const swatchCopyBtn = root.querySelector<HTMLButtonElement>("[data-swatch-copy]");
-    let currentSwatchIndex = 0;
-    const resetTimers = new Map<HTMLButtonElement, number>();
-
-    // The copy circle is a [data-copy] control: clipboard.ts copies its
-    // data-copy value on click and confirms on the capsule itself. Selecting a
-    // swatch only has to keep that value, and the readout, current.
-    const selectSwatch = (index: number, shouldCopy: boolean) => {
-      const swatch = swatches[index];
-      if (!swatch || signal.aborted || !root.isConnected) return;
-      currentSwatchIndex = index;
-      swatches.forEach((s, i) => s.setAttribute("aria-pressed", String(i === index)));
-      const value = swatch.dataset.value ?? "";
-      if (swatchToken) swatchToken.textContent = swatch.dataset.token ?? "";
-      if (swatchValue) swatchValue.textContent = value;
-      if (swatchCopyBtn) {
-        swatchCopyBtn.dataset.copy = value;
-        if (shouldCopy) void copyControl(swatchCopyBtn, value, signal);
-        else swatchCopyBtn.dataset.state = "idle";
-      }
-      if (!shouldCopy && isSoundEnabled()) playAccent("select");
-    };
-
-    swatches.forEach((swatch, index) => {
-      swatch.addEventListener("click", () => selectSwatch(index, true), { signal });
-      swatch.addEventListener(
-        "keydown",
-        (e) => {
-          if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
-          e.preventDefault();
-          const next =
-            e.key === "ArrowRight"
-              ? (index + 1) % swatches.length
-              : (index - 1 + swatches.length) % swatches.length;
-          swatches[next]?.focus();
-          selectSwatch(next, false);
-        },
-        { signal },
-      );
-    });
-
-    // The weight, measure and route switchers are .ui-seg: segmented.ts places
-    // the ink and sets aria-pressed; this page only reacts to seg:change.
-    const segItems = (seg: Element | null) =>
-      Array.from(seg?.querySelectorAll<HTMLElement>(":scope > .ui-seg__track > .ui-seg__item") ?? []);
-
-    const weightSample = root.querySelector<HTMLElement>("[data-weight-sample]");
-    const weightRole = root.querySelector<HTMLElement>("[data-weight-role]");
-    const weightSeg = root.querySelector<HTMLElement>("[data-weight-seg]");
-    const weightItems = segItems(weightSeg);
-    const weightRoles = [
-      "400 - body, reading",
-      "450 - active navigation label",
-      "500 - controls and buttons",
-      "550 - section headings",
-      "600 - strong emphasis, rarely used",
-    ];
-    weightSeg?.addEventListener(
-      "seg:change",
-      (e) => {
-        const { index } = e.detail;
-        if (weightSample) weightSample.style.fontWeight = weightItems[index]?.dataset.weight ?? "400";
-        if (weightRole) weightRole.textContent = weightRoles[index] ?? "";
-      },
-      { signal },
-    );
-
-    const monoToggle = root.querySelector<HTMLButtonElement>("[data-mono-toggle]");
-    const monoToggleLabel = monoToggle?.querySelector<HTMLElement>("[data-mono-toggle-label]");
-    const monoShifted = root.querySelector<HTMLElement>("[data-mono-shifted]");
-    let monoOn = true;
-    monoToggle?.addEventListener(
-      "click",
-      () => {
-        monoOn = !monoOn;
-        if (monoShifted) {
-          monoShifted.style.position = monoOn ? "relative" : "static";
-          monoShifted.style.top = monoOn ? "1px" : "0";
-        }
-        if (monoToggle) {
-          monoToggle.setAttribute("aria-pressed", String(monoOn));
-        }
-        if (monoToggleLabel) {
-          monoToggleLabel.textContent = monoOn ? "Optical shift on" : "Optical shift off";
-        }
-      },
-      { signal },
-    );
-
-    const railSpecimen = root.querySelector<HTMLElement>("[data-rail-specimen]");
-    const railLabel = root.querySelector<HTMLElement>("[data-rail-label]");
-    const measureSeg = root.querySelector<HTMLElement>("[data-measure-seg]");
-    const measureItems = segItems(measureSeg);
-    const measureLabels: Record<string, string> = {
-      narrow: "35 ch (~360 px) · Cramped line breaks and fragmented rhythm",
-      home: "64 ch (~800 px max) · Settled reading rail with balanced eye sweep",
-      full: "100% (100+ ch) · Long lines cause eye fatigue on the return sweep",
-    };
-    measureSeg?.addEventListener(
-      "seg:change",
-      (e) => {
-        const m = measureItems[e.detail.index]?.dataset.measure ?? "home";
-        if (railSpecimen) railSpecimen.dataset.measure = m;
-        if (railLabel) railLabel.textContent = measureLabels[m] ?? "";
-      },
-      { signal },
-    );
-
-    const navSpecimen = root.querySelector<HTMLElement>("[data-nav-specimen]");
-    const navButtons = Array.from(
-      navSpecimen?.querySelectorAll<HTMLButtonElement>("[data-nav-index]") ?? [],
-    );
-    const navNote = root.querySelector<HTMLElement>("[data-nav-note]");
-    navButtons.forEach((btn, i) => {
-      btn.addEventListener(
-        "click",
-        () => {
-          if (navSpecimen) navSpecimen.dataset.activeIndex = String(i);
-          navButtons.forEach((b, bi) => b.setAttribute("aria-pressed", String(bi === i)));
-          if (navNote) navNote.textContent = "One element translates. The pill never jumps; it slides.";
-        },
-        { signal },
-      );
-    });
-
-    const logoCircle = root.querySelector<HTMLElement>("[data-logo-state]");
-    const logoToggle = root.querySelector<HTMLButtonElement>("[data-logo-toggle]");
-    const logoNote = root.querySelector<HTMLElement>("[data-logo-note]");
-    logoToggle?.addEventListener(
-      "click",
-      () => {
-        if (!logoCircle) return;
-        const isHome = logoCircle.dataset.logoState === "home";
-        logoCircle.dataset.logoState = isHome ? "back" : "home";
-        if (logoNote) {
-          logoNote.textContent = isHome
-            ? "Not on the homepage: shows the back arrow. Pressing it navigates to the logical parent."
-            : "Homepage: shows wordmark. Anywhere else: shows back arrow.";
-        }
-      },
-      { signal },
-    );
-
-    const durationTriggers = Array.from(
-      root.querySelectorAll<HTMLButtonElement>("[data-duration]"),
-    );
-    durationTriggers.forEach((btn) => {
-      btn.addEventListener(
-        "click",
-        () => {
-          const dur = btn.dataset.duration ?? "150ms";
-          const dot = btn.querySelector<HTMLElement>("[data-dot]");
-          if (!dot || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-          const previousTimer = resetTimers.get(btn);
-          if (previousTimer !== undefined) window.clearTimeout(previousTimer);
-          dot.style.transition = "none";
-          dot.style.transform = "scale(1)";
-          dot.style.background = "";
-          dot.getBoundingClientRect();
-          const ms = parseFloat(dur);
-          dot.style.transition = `transform ${dur} var(--ease-spring-pop), background-color ${dur} var(--ease-travel)`;
-          dot.style.transform = "scale(1.6)";
-          dot.style.background = "var(--ink)";
-          const resetTimer = window.setTimeout(() => {
-            resetTimers.delete(btn);
-            if (signal.aborted || !dot.isConnected) return;
-            dot.style.transform = "scale(1)";
-            dot.style.background = "";
-          }, ms + 80);
-          resetTimers.set(btn, resetTimer);
-        },
-        { signal },
-      );
-    });
-
-    const routeOld = root.querySelector<HTMLElement>("[data-route-old]");
-    const routeNew = root.querySelector<HTMLElement>("[data-route-new]");
-    const routeStatus = root.querySelector<HTMLElement>("[data-route-status]");
-    const routeSeg = root.querySelector<HTMLElement>("[data-route-seg]");
-    const routeNames = ["home", "work", "more"];
-    let routeIndex = 0;
-    let routeAnimations: Animation[] = [];
-
-    const triggerRouteSwap = (next: number) => {
-      if (!routeOld || !routeNew || !routeStatus) return;
-      if (next === routeIndex && routeAnimations.length > 0) return;
-      getSegmented(routeSeg)?.select(next);
-      routeAnimations.forEach((a) => a.cancel());
-      routeAnimations = [];
-      if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
-        routeIndex = next;
-        routeOld.textContent = routeNames[routeIndex]!;
-        routeNew.textContent = routeNames[routeIndex]!;
-        routeStatus.textContent = "Reduced motion is active. The page change is instant.";
-        return;
-      }
-      routeOld.textContent = routeNames[routeIndex]!;
-      routeNew.textContent = routeNames[next]!;
-      const outgoing = routeOld.animate(
-        [
-          { opacity: 1, filter: "blur(0)", transform: "none" },
-          { opacity: 0.985, filter: "blur(0.5px)", transform: "translateY(-1px)" },
-        ],
-        { duration: 80, easing: "cubic-bezier(0.23, 1, 0.32, 1)", fill: "both" },
-      );
-      const incoming = routeNew.animate(
-        [
-          { opacity: 0.97, filter: "blur(1.25px)", transform: "translateY(2px)" },
-          { opacity: 1, filter: "blur(0)", transform: "none" },
-        ],
-        { duration: 250, easing: "cubic-bezier(0.23, 1, 0.32, 1)", fill: "both" },
-      );
-      routeAnimations = [outgoing, incoming];
-      routeIndex = next;
-      routeStatus.textContent = "Header stayed fixed. Page settled in 250 ms.";
-    };
-
-    root.querySelector<HTMLButtonElement>("[data-replay-route]")?.addEventListener(
-      "click",
-      () => {
-        const next = (routeIndex + 1) % routeNames.length;
-        triggerRouteSwap(next);
-      },
-      { signal },
-    );
-
-    routeSeg?.addEventListener("seg:change", (e) => triggerRouteSwap(e.detail.index), { signal });
-
-    const mutedNote = root.querySelector<HTMLElement>("[data-sound-muted-note]");
-    const updateSoundNote = () => {
-      if (mutedNote) {
-        mutedNote.textContent = isSoundEnabled()
-          ? ""
-          : "Sound is muted. Toggle it in the footer to hear these accents.";
-      }
-    };
-    updateSoundNote();
-
-    root.querySelectorAll<HTMLButtonElement>("[data-accent]").forEach((btn) => {
-      btn.addEventListener(
-        "click",
-        () => {
-          const accent = btn.dataset.accent as Accent | undefined;
-          if (accent) playAccent(accent);
-          updateSoundNote();
-        },
-        { signal },
-      );
-    });
-
-    const presenceLive = root.querySelector<HTMLElement>("[data-presence-live]");
-    const presenceRows = Array.from(root.querySelectorAll<HTMLElement>("[data-presence-row]"));
-
-    const setPresence = () => {
-      if (signal.aborted || !root.isConnected) return;
-      const p = tickPresence();
-      presenceRows.forEach((el) => {
-        const current = el.dataset.presenceRow === p.state;
-        if (el.hasAttribute("data-current") !== current) el.toggleAttribute("data-current", current);
-      });
-      if (presenceLive) {
-        const text = `${p.label} It is currently around ${String(p.hour).padStart(2, "0")}:00 IST.`;
-        if (presenceLive.textContent !== text) presenceLive.textContent = text;
-      }
-    };
-    setPresence();
-    const presenceInterval = setInterval(setPresence, 15000);
-
-    onPageCleanup(() => {
-      clearInterval(presenceInterval);
-      resetTimers.forEach((timer) => window.clearTimeout(timer));
-      resetTimers.clear();
-      routeAnimations.forEach((a) => a.cancel());
-      routeAnimations = [];
-      delete root.dataset.enhanced;
-    }, signal);
+  // Reads the live DOM each call, so one module-level subscription survives page swaps.
+  function sync() {
+    const muted = document.querySelector<HTMLElement>("[data-sound-muted]");
+    if (muted) muted.hidden = isSoundEnabled();
   }
 
-  enhanceDesignGuide();
-  document.addEventListener("astro:page-load", enhanceDesignGuide);
+  function enhanceSounds() {
+    const signal = pageSignal();
+    const list = document.querySelector<HTMLElement>("[data-sound-list]");
+    if (!list || list.dataset.enhanced === "true" || signal.aborted) return;
+    list.dataset.enhanced = "true";
+    sync();
+    list.addEventListener("click", (e) => {
+      const btn = (e.target as Element | null)?.closest<HTMLButtonElement>("[data-accent]");
+      const accent = btn?.dataset.accent as Accent | undefined;
+      if (accent) playAccent(accent);
+      sync();
+    }, { signal });
+    window.addEventListener("storage", sync, { signal });
+    onPageCleanup(() => { delete list.dataset.enhanced; }, signal);
+  }
+
+  // onSoundChange has no unsubscribe, so it is registered once here, not per page.
+  onSoundChange(sync);
+  enhanceSounds();
+  document.addEventListener("astro:page-load", enhanceSounds);
 </script>
 
 <style>
-  .design-chapter + .design-chapter {
-    margin-top: var(--h2-mt, 3rem);
-  }
-
-  .col-k {
-    color: var(--ink);
-  }
-
-  .inline-code {
-    position: relative;
-    top: 1px;
-    padding: 0.1em 0.45em;
-    border-radius: var(--r-2);
-    background: var(--surface-inline-bg);
-    color: var(--ink);
-    font-family: "JetBrains Mono", "JetBrains Mono Fallback", ui-monospace, monospace;
-    font-size: 0.86em;
-  }
-
-  .inline-mono {
-    position: relative;
-    top: 1px;
-    font-family: "JetBrains Mono", "JetBrains Mono Fallback", ui-monospace, monospace;
-    font-size: 0.88em;
-    font-style: normal;
-  }
-
-  /* A key pair in running text: two keycaps, 2px apart, on the text's middle. */
-  .kbd-combo {
-    display: inline-flex;
-    gap: calc(var(--step) / 2);
-    vertical-align: middle;
-  }
-
-  .ui-kbd {
-    vertical-align: middle;
-  }
-
-  .specimen-note {
-    color: var(--faint);
-    font-size: var(--text-xs);
-  }
-
-  .naming-note {
-    max-inline-size: 100% !important;
-    margin: 2rem 0;
-    padding: 1rem 1.25rem;
-    border-left: 2px solid var(--rule-strong);
-    background: color-mix(in oklch, var(--ink) 2%, transparent);
-    border-radius: 0 var(--r-3) var(--r-3) 0;
-    color: var(--muted) !important;
-    font-family: inherit;
-    font-size: var(--text-md) !important;
-    line-height: 1.6 !important;
-    text-align: start !important;
-  }
-
-  /* ---- colour ------------------------------------------------------- */
-
-  .tonal-showcase {
-    display: flex;
-    flex-direction: column;
-    gap: var(--step-4);
-    margin-top: var(--step-6);
-    padding: calc(var(--step) * 5);
-    border: 1px solid var(--edge-soft);
-    border-radius: var(--tile-r);
-    background: var(--wash);
-  }
-
-  .tonal-header {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: var(--step-2);
-  }
-
-  .tonal-title {
-    color: var(--ink);
-    font-size: var(--text-sm);
-    font-weight: var(--font-semibold);
-    letter-spacing: -0.01em;
-  }
-
-  .tonal-subtitle {
-    color: var(--muted);
-    font-family: "JetBrains Mono", "JetBrains Mono Fallback", ui-monospace, monospace;
-    font-size: var(--text-xs);
-  }
-
-  .tonal-grid {
+  /* the neutral ramp: nine swatches on one row, each with its step under it */
+  .design-ramp {
     display: grid;
     grid-template-columns: repeat(9, minmax(0, 1fr));
-    gap: var(--step-2);
+    gap: 8px;
+    margin-top: auto;
+    padding-top: 32px;
   }
 
-  /* A colour tile, not a control family: it keeps its own selection ring, but
-     lifts and springs like the rest of the system. */
-  .tonal-swatch {
-    --swatch-move: var(--dur-spring-pop) var(--ease-spring-pop);
-    position: relative;
-    font-family: inherit;
-    display: flex;
-    align-items: flex-end;
-    justify-content: flex-end;
-    aspect-ratio: 1;
-    min-block-size: var(--hit);
-    padding: var(--step-1) var(--step-2);
-    border: 1px solid var(--edge);
-    border-radius: var(--r-3);
-    background: var(--swatch);
-    cursor: pointer;
-    transition:
-      transform var(--swatch-move),
-      box-shadow var(--t-color);
-  }
-
-  .tonal-swatch:active {
-    --swatch-move: var(--dur-press) var(--ease-snap);
-  }
-
-  .tonal-swatch:focus-visible {
-    z-index: 3;
-    outline-offset: 0;
-  }
-
-  .tonal-swatch[aria-pressed="true"] {
-    z-index: 2;
-    box-shadow:
-      0 0 0 2px var(--canvas),
-      0 0 0 var(--step-1) var(--ink);
-  }
-
-  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-    .tonal-swatch:hover,
-    .tonal-swatch[aria-pressed="true"] {
-      transform: translateY(calc(var(--travel-hair) * -1));
-    }
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    .tonal-swatch:active {
-      transform: scale(var(--press-scale));
-    }
-  }
-
-  .tonal-swatch-step {
-    font-family: "JetBrains Mono", "JetBrains Mono Fallback", ui-monospace, monospace;
-    font-size: var(--text-2xs);
-    font-weight: var(--font-medium);
-    line-height: 1;
-    opacity: 0.7;
-    pointer-events: none;
-  }
-
-  .tonal-swatch[data-swatch-index="0"] .tonal-swatch-step,
-  .tonal-swatch[data-swatch-index="1"] .tonal-swatch-step,
-  .tonal-swatch[data-swatch-index="2"] .tonal-swatch-step,
-  .tonal-swatch[data-swatch-index="3"] .tonal-swatch-step {
-    color: var(--color-9);
-  }
-
-  .tonal-swatch[data-swatch-index="4"] .tonal-swatch-step,
-  .tonal-swatch[data-swatch-index="5"] .tonal-swatch-step,
-  .tonal-swatch[data-swatch-index="6"] .tonal-swatch-step,
-  .tonal-swatch[data-swatch-index="7"] .tonal-swatch-step,
-  .tonal-swatch[data-swatch-index="8"] .tonal-swatch-step {
-    color: var(--color-1);
-  }
-
-  .tonal-detail {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--step-3);
-    padding-top: var(--step-3);
-    border-top: 1px solid var(--edge-soft);
-  }
-
-  .tonal-detail-meta {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--step-2);
-  }
-
-  .tonal-token-tag {
-    color: var(--ink);
-    font-size: var(--text-xs);
-    font-weight: var(--font-semibold);
-    letter-spacing: 0.02em;
-  }
-
-  .semantic-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(11.25rem, 1fr));
-    gap: var(--step-4);
-    margin-top: var(--step-5);
-  }
-
-  /* padding 8 inside radius 16 leaves the 8 px swatch radius concentric */
-  .semantic-card {
+  .design-ramp > div {
     display: flex;
     flex-direction: column;
-    gap: var(--step-2);
-    padding: var(--step-2);
-    border: 1px solid var(--edge-soft);
-    border-radius: var(--r-5);
-    background: var(--wash);
-  }
-
-  .semantic-swatch-pair {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    height: var(--step-7);
-    overflow: hidden;
-    border: 1px solid var(--edge-soft);
-    border-radius: var(--r-3);
-  }
-
-  .semantic-swatch-half {
-    position: relative;
-    display: flex;
-    align-items: flex-end;
-    padding: var(--step-1);
-  }
-
-  /* the badge over a colour fill: opaque enough to read on either half */
-  .semantic-swatch-half .ui-badge {
-    background: color-mix(in oklch, var(--canvas) 82%, transparent);
-    box-shadow: none;
-  }
-
-  .semantic-card-content {
-    display: flex;
-    flex-direction: column;
-    gap: var(--step-1);
-    padding: 0 var(--step-2) var(--step-1);
-  }
-
-  .semantic-card-header {
-    display: flex;
     align-items: center;
-    gap: var(--step-2);
+    gap: 8px;
   }
 
-  .semantic-dot {
-    flex: none;
-    width: var(--step-2);
-    height: var(--step-2);
-    border-radius: 50%;
-  }
-
-  .semantic-swatch-label {
-    color: var(--ink);
-    font-size: var(--text-sm);
-    font-weight: var(--font-semibold);
-  }
-
-  .semantic-swatch-role {
-    margin: 0;
-    color: var(--muted);
-    font-size: var(--text-xs);
-    line-height: var(--leading-snug);
-  }
-
-  .design-chapter > p.semantic-caption {
-    margin-top: var(--step-4);
-    color: var(--muted);
-    font-size: var(--text-xs);
-    line-height: var(--leading-normal);
-  }
-
-  /* ---- specimen frames ---------------------------------------------- */
-
-  .weight-specimen,
-  .font-specimen,
-  .rail-specimen,
-  .nav-specimen,
-  .logo-specimen,
-  .route-specimen,
-  .focus-specimen,
-  .presence-specimen {
-    display: flex;
-    flex-direction: column;
-    gap: var(--specimen-gap, var(--step-4));
-    margin: 2.5rem 0;
-  }
-
-  .weight-specimen,
-  .rail-specimen {
-    --specimen-gap: 1.25rem;
-  }
-
-  .font-specimen {
-    --specimen-gap: var(--step-2);
-  }
-
-  .specimen-header {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--step-3);
-    margin-bottom: var(--step-3);
-  }
-
-  .specimen-label {
-    color: var(--ink);
-    font-size: var(--text-xs);
-    font-weight: var(--font-semibold);
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-  }
-
-  /* ---- type --------------------------------------------------------- */
-
-  .weight-sample {
-    max-inline-size: 100%;
-    margin: 0;
-    color: var(--ink);
-    font-size: var(--text-lg);
-    line-height: var(--leading-relaxed);
-    text-align: justify;
-    text-justify: inter-word;
-    hyphens: auto;
-    -webkit-hyphens: auto;
-    text-wrap: pretty;
-  }
-
-  .weight-meta {
-    display: flex;
-    justify-content: flex-end;
-    margin-top: var(--step-2);
-  }
-
-  .weight-role {
-    color: var(--faint);
-    font-family: "JetBrains Mono", "JetBrains Mono Fallback", ui-monospace, monospace;
-    font-size: var(--text-xs);
-  }
-
-  .font-label {
+  .design-sw {
     display: block;
-    margin-top: var(--step-2);
-    color: var(--faint);
-    font-size: var(--text-xs);
+    inline-size: 100%;
+    aspect-ratio: 1;
+    border-radius: 12px;
+    background: var(--sw);
+    box-shadow: inset 0 0 0 1px var(--b-edge);
+  }
+
+  .design-sw-n {
+    font-size: 14px;
     line-height: 1.5;
+    color: var(--b-ghost);
+    font-variant-numeric: tabular-nums;
   }
 
-  .mono-stage {
-    display: flex;
-    flex-direction: column;
-    gap: var(--step-2);
+  .design-note {
+    margin-top: 16px;
   }
 
-  .mono-sample {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: var(--step-2);
-    margin: 0;
-    color: var(--muted);
-    font-size: var(--text-lg);
-    line-height: 1.6;
+  /* a word to type, in ink inside a ghost line */
+  .design-ink {
+    color: var(--b-ink);
   }
 
-  .mono-shifted,
-  .mono-unshifted {
-    padding: var(--step-1) var(--step-2);
-    border-radius: var(--r-pill);
-    font-family: "JetBrains Mono", "JetBrains Mono Fallback", ui-monospace, monospace;
-    font-size: 0.9em;
+  .design-muted {
+    margin-top: 16px;
   }
 
-  .mono-shifted {
-    position: relative;
-    top: 1px;
-    background: var(--wash);
-    color: var(--ink);
-  }
-
-  .mono-unshifted {
-    background: color-mix(in oklch, var(--ink) 2%, transparent);
-    color: var(--ghost);
-  }
-
-  .mono-separator {
-    color: var(--faint);
-    font-size: var(--text-sm);
-  }
-
-  .mono-explain {
-    margin: var(--step-2) 0 0;
-    color: var(--muted);
-    font-size: var(--text-sm);
-    line-height: 1.55;
-    text-align: justify;
-    text-justify: inter-word;
-    hyphens: auto;
-    -webkit-hyphens: auto;
-    text-wrap: pretty;
-  }
-
-  /* ---- layout ------------------------------------------------------- */
-
-  .rail-ruler {
-    display: flex;
-    align-items: center;
-    gap: var(--step-3);
-    max-inline-size: 64ch;
-    margin: var(--step-3) 0 var(--step-4);
-    color: var(--faint);
-    font-size: var(--text-xs);
-    transition: max-inline-size var(--dur-shift) var(--ease-enter);
-  }
-
-  [data-rail-specimen][data-measure="narrow"] .rail-ruler {
-    max-inline-size: 35ch;
-  }
-
-  [data-rail-specimen][data-measure="full"] .rail-ruler {
-    max-inline-size: 100%;
-  }
-
-  .rail-ruler-line {
-    flex: 1;
-    height: 1px;
-    background: var(--edge-soft);
-  }
-
-  .rail-ruler-label {
-    color: var(--faint);
-    font-size: var(--text-xs);
-    white-space: nowrap;
-  }
-
-  .measure-stage {
-    display: flex;
-    flex-direction: column;
-    gap: var(--step-3);
-    max-inline-size: 64ch;
-    transition: max-inline-size var(--dur-shift) var(--ease-enter);
-  }
-
-  [data-rail-specimen][data-measure="narrow"] .measure-stage {
-    max-inline-size: 35ch;
-  }
-
-  [data-rail-specimen][data-measure="full"] .measure-stage {
-    max-inline-size: 100%;
-  }
-
-  .measure-copy {
-    margin: 0;
-    color: var(--ink);
-    font-size: var(--text-md);
-    line-height: var(--leading-relaxed);
-    text-align: justify;
-    text-justify: inter-word;
-    hyphens: auto;
-    -webkit-hyphens: auto;
-    text-wrap: pretty;
-  }
-
-  .measure-aside {
-    max-inline-size: 100%;
-    margin: 0;
-    color: var(--muted);
-    font-family: inherit;
-    font-size: var(--text-lg);
-    line-height: 1.5;
-  }
-
-  /* ---- navigation --------------------------------------------------- */
-
-  /* The header's slot model: fixed slots, data-active-index, one translated
-     pill. Track surface and ink are the shared .ui-seg and ink tokens. */
-  .nav-sample {
-    --nav-slot: 5rem;
-    --nav-gap: var(--step-1);
-    --nav-pad: calc(var(--track-inset) - 1px);
-    display: inline-grid;
-    grid-template-columns: repeat(3, var(--nav-slot));
-    gap: var(--nav-gap);
-    padding: var(--nav-pad);
-  }
-
-  .nav-sample-pill {
-    position: absolute;
-    inset-block: var(--nav-pad);
-    inset-inline-start: var(--nav-pad);
-    inline-size: var(--nav-slot);
-    border-radius: var(--r-pill);
-    background: var(--ink-fill);
-    box-shadow: var(--ink-edge), var(--lift-1);
-    pointer-events: none;
-    transition: transform var(--dur-shift) var(--ease-spring-snap);
-  }
-
-  [data-nav-specimen][data-active-index="1"] .nav-sample-pill {
-    transform: translate3d(calc(100% + var(--nav-gap)), 0, 0);
-  }
-
-  [data-nav-specimen][data-active-index="2"] .nav-sample-pill {
-    transform: translate3d(calc(200% + var(--nav-gap) + var(--nav-gap)), 0, 0);
-  }
-
-  /* the selected item sits on the ink, so it keeps canvas text through hover */
-  .nav-sample .ui-cap[aria-pressed="true"],
-  .nav-sample .ui-cap[aria-pressed="true"]:hover,
-  .nav-sample .ui-cap[aria-pressed="true"]:active {
-    background-color: transparent;
-    color: var(--canvas);
-  }
-
-  .logo-demo-stage {
-    display: flex;
-    align-items: center;
-    gap: var(--step-4);
-  }
-
-  .logo-demo-circle {
+  /* sound rows are buttons, laid out as the .b-go link rows are: title and line, state, glyph */
+  .design-sounds > button {
     position: relative;
     display: grid;
-    flex: none;
-    place-items: center;
-    inline-size: var(--cap-48);
-    block-size: var(--cap-48);
-    overflow: hidden;
-    border-radius: 50%;
-  }
-
-  .logo-demo-mark,
-  .logo-demo-back-icon {
-    grid-area: 1 / 1;
-    display: flex;
+    grid-template-columns: minmax(0, 1fr) auto 16px;
+    column-gap: 16px;
     align-items: center;
-    justify-content: center;
-    width: 100%;
-    height: 100%;
-    transition:
-      opacity var(--dur-tint) var(--ease-enter),
-      filter var(--dur-tint) var(--ease-enter),
-      transform var(--dur-tint) var(--ease-enter);
+    inline-size: 100%;
+    min-height: 44px;
+    padding: 12px 0;
+    border-radius: 0;
+    color: var(--b-ghost);
+    text-align: left;
   }
 
-  .logo-demo-mark {
-    color: var(--ink);
+  .design-sounds > button b {
+    transition: color var(--b-dur-tint);
   }
 
-  .logo-demo-back-icon {
-    opacity: 0;
-    filter: blur(4px);
-    transform: scale(0.75);
-    color: var(--muted);
+  /* the glyph is rendered by Lucide.astro, so it carries no scope attribute */
+  .design-sounds > button > :global(.lucide) {
+    color: var(--b-ghost);
+    transition: color var(--b-dur-tint), scale var(--b-dur-shift) var(--b-spring-pop);
   }
 
-  [data-logo-state="back"] .logo-demo-mark {
-    opacity: 0;
-    filter: blur(4px);
-    transform: scale(0.75);
-  }
+  @media (hover: hover) {
+    .design-sounds > button:hover b {
+      color: var(--b-ink2);
+    }
 
-  [data-logo-state="back"] .logo-demo-back-icon {
-    opacity: 1;
-    filter: blur(0);
-    transform: scale(1);
-  }
-
-  .logo-demo-info {
-    flex: 1;
-    min-width: 0;
-  }
-
-  /* ---- motion ------------------------------------------------------- */
-
-  .duration-grid {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: var(--step-4);
-    margin: 2.5rem 0;
-  }
-
-  .duration-card {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: var(--step-3);
-    padding: var(--step-2) 0;
-    text-align: center;
-  }
-
-  .duration-dot {
-    width: var(--step-3);
-    height: var(--step-3);
-    border-radius: 50%;
-    background: var(--ghost);
-    transition: background-color var(--t-color);
-  }
-
-  .duration-info {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: var(--step-1);
-    width: 100%;
-  }
-
-  .duration-token {
-    color: var(--ink);
-    font-size: var(--text-xs);
-    font-weight: var(--font-medium);
-  }
-
-  .duration-value {
-    color: var(--muted);
-    font-size: var(--text-xs);
-  }
-
-  .duration-role {
-    margin-top: calc(var(--step) / 2);
-    color: var(--faint);
-    font-size: var(--text-xs);
-    line-height: 1.3;
-  }
-
-  .route-mockup {
-    margin-bottom: var(--step-2);
-    overflow: hidden;
-    border: 1px solid var(--edge-soft);
-    border-radius: var(--tile-r);
-  }
-
-  .route-chrome {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: var(--step-2) var(--step-4);
-    border-bottom: 1px solid var(--edge-soft);
-    background: var(--wash);
-    font-size: var(--text-xs);
-  }
-
-  .route-logo {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    inline-size: var(--cap-40);
-    block-size: var(--cap-40);
-    border: 1px solid var(--edge);
-    border-radius: 50%;
-    background: var(--glass-fill);
-    color: var(--ink);
-  }
-
-  .route-stage {
-    position: relative;
-    display: grid;
-    min-block-size: 5rem;
-    padding: 1.25rem var(--step-5);
-    place-items: center start;
-  }
-
-  .route-page {
-    grid-area: 1 / 1;
-    color: var(--ink);
-    font-size: var(--text-xl);
-    font-weight: var(--font-semibold);
-    letter-spacing: -0.01em;
-    text-transform: capitalize;
-  }
-
-  .route-page-new {
-    opacity: 0;
-  }
-
-  /* ---- sound -------------------------------------------------------- */
-
-  .sound-section {
-    margin: 2.5rem 0;
-  }
-
-  .sound-grid {
-    display: flex;
-    flex-direction: column;
-  }
-
-  .sound-row .ui-row__title {
-    flex: 0 0 8.5rem;
-  }
-
-  .sound-desc {
-    flex: 1 1 0;
-    min-inline-size: 0;
-    white-space: normal;
-  }
-
-  .sound-muted-note {
-    min-height: 1.2em;
-    color: var(--faint);
-    font-size: var(--text-xs);
-  }
-
-  /* ---- details that compound ---------------------------------------- */
-
-  .height-specimen {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-end;
-    gap: var(--step-5) var(--step-6);
-    margin: 2.5rem 0;
-  }
-
-  .height-item {
-    display: grid;
-    justify-items: start;
-    gap: var(--step-3);
-  }
-
-  .height-key {
-    color: var(--faint);
-    font-family: "JetBrains Mono", "JetBrains Mono Fallback", ui-monospace, monospace;
-    font-size: var(--text-xs);
-  }
-
-  .arrow-grid {
-    display: grid;
-    gap: var(--step-3);
-    margin: var(--step-5) 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .arrow-row {
-    display: grid;
-    grid-template-columns: calc(var(--step) * 40) minmax(0, 1fr);
-    align-items: center;
-    gap: var(--step-2) var(--step-5);
-  }
-
-  .arrow-row > .ui-cap {
-    justify-self: start;
-  }
-
-  .arrow-role {
-    color: var(--muted);
-    font-size: var(--text-sm);
-    line-height: var(--leading-normal);
-  }
-
-  .design-chapter > .ui-disc {
-    margin-block: var(--step-5);
-    border-block-end: var(--hairline) solid var(--rule);
-  }
-
-  .focus-strip {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--step-3);
-  }
-
-  .surface-demo {
-    margin: var(--step-5) 0;
-  }
-
-  /* ---- presence ----------------------------------------------------- */
-
-  .presence-dot {
-    flex: none;
-    inline-size: var(--step-2);
-    block-size: var(--step-2);
-    border-radius: 50%;
-  }
-
-  .presence-hours {
-    font-family: "JetBrains Mono", "JetBrains Mono Fallback", ui-monospace, monospace;
-    font-size: var(--text-xs);
-    text-align: end;
-    white-space: normal;
-  }
-
-  /* the current state: ink on the title and a "now" badge, not colour alone */
-  .presence-now {
-    visibility: hidden;
-  }
-
-  [data-presence-row][data-current] .presence-now {
-    visibility: visible;
-  }
-
-  [data-presence-row][data-current] .ui-row__title {
-    color: var(--ink);
-  }
-
-  .presence-live {
-    margin: 0;
-    color: var(--muted);
-    font-size: var(--text-sm);
-    line-height: var(--leading-normal);
-  }
-
-  /* ---- the things you might not find -------------------------------- */
-
-  .egg-block {
-    display: grid;
-    gap: var(--step-1);
-    margin: var(--step-5) 0;
-    padding: var(--step-3) var(--step-4);
-    border-radius: var(--r-4);
-    background: var(--wash);
-  }
-
-  .egg-line {
-    position: relative;
-    top: 1px;
-    display: flex;
-    align-items: center;
-    gap: var(--step-2);
-    color: var(--ink);
-    font-family: "JetBrains Mono", "JetBrains Mono Fallback", ui-monospace, monospace;
-    font-size: var(--text-sm);
-  }
-
-  .egg-prompt {
-    color: var(--faint);
-    user-select: none;
-  }
-
-  .design-endnote {
-    margin-top: var(--step-6);
-    padding-top: var(--step-5);
-    border-top: 1px solid var(--rule);
-  }
-
-  .design-endnote-lede {
-    margin: 0;
-    color: var(--ghost);
-  }
-
-  @media (max-width: 480px) {
-    .tonal-grid {
-      gap: var(--step-1);
+    .design-sounds > button:hover > :global(.lucide) {
+      color: var(--b-ink);
+      scale: 1.12;
     }
   }
 
-  /* labels read in the body face; only the code-font specimen above stays in mono */
-  .inline-mono,
-  .height-key,
-  .tonal-subtitle,
-  .tonal-swatch-step,
-  .presence-hours,
-  .weight-role {
-    font-family: var(--b-sans);
+  .design-sounds > button:active {
+    transform: scale(.995);
+    transition: transform var(--b-dur-press) var(--b-ease-snap);
   }
 
-  @media (max-width: 38rem) {
-    .duration-grid {
+  /* two columns while the card is wide; the second row of the first line opens with no hairline too */
+  @media not all and (max-width: 38rem) {
+    .design-sounds {
       grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: 32px;
     }
 
-    .arrow-row {
-      grid-template-columns: 1fr;
-    }
-
-    /* on a phone the card's text edge is the rail, so every row keeps to it */
-    .ui-row {
-      margin-inline: 0;
-      padding-inline: 0;
-    }
-
-    /* the description drops under the name; the play glyph stays beside it */
-    .sound-row {
-      flex-wrap: wrap;
-      row-gap: var(--step-1);
-    }
-
-    .sound-row .ui-row__title {
-      flex: 1 1 0;
-    }
-
-    .sound-desc {
-      flex-basis: 100%;
-      order: 3;
-    }
-
-    .logo-demo-stage {
-      flex-wrap: wrap;
+    .design-sounds > :nth-child(2) {
+      border-top: 0;
     }
   }
 
-  @media (prefers-reduced-motion: reduce) {
-    .nav-sample-pill,
-    .logo-demo-mark,
-    .logo-demo-back-icon {
-      transition: none;
+  /* six rules: three per row while pillars sit side by side */
+  @media not all and (max-width: 60rem) {
+    .design-rules .b-pl > div {
+      grid-column: span 4;
     }
   }
 </style>

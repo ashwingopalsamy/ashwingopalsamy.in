@@ -39,5 +39,5 @@ export const designDocument = Object.freeze({
   frontmatter: parsed.frontmatter,
   markdown: parsed.markdown,
   contractVersion: "1.1",
-  auditedAt: "2026-08-10",
+  auditedAt: "2026-12-07",
 });
