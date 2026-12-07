@@ -54,9 +54,9 @@ const fmtDate = (d: Date) => d.toLocaleDateString("en-GB", { day: "numeric", mon
         <span class="b-lead">I build the infrastructure behind global payments.</span>
       </h1>
       <p class="b-bio">
-        I'm a <b class="b-role" tabindex="0">Staff Software Engineer</b> at <a class="b-org" href="https://developers.pismo.io/pismo-docs" {...ext}>Pismo, a Visa company<span class="b-pop b-pop-logo b-pop-visa" aria-hidden="true"><img src="/brand/visa.svg" alt="" width="38" height="12" decoding="async" /></span></a>,<br class="b-br" />
-        who also studies for <b class="b-role" tabindex="0">an MS in AI</b> at <a class="b-org" href="https://cdso.utexas.edu/msai" {...ext}>UT Austin<span class="b-pop b-pop-logo b-pop-ut" aria-hidden="true"><img src="/brand/ut-austin.svg" alt="" width="31" height="40" decoding="async" /></span></a><br class="b-br" />
-        and <b class="b-role" tabindex="0">puts AI to the test</b> at <a class="b-org" href="https://agvel.org/" {...ext}>Agvel<span class="b-pop b-pop-agvel" aria-hidden="true"><img src="/brand/agvel.svg" alt="" width="52" height="52" decoding="async" /></span></a>.
+        <span class="b-clause">I'm a <b class="b-role" tabindex="0">Staff Software Engineer</b> at&nbsp;<a class="b-org" href="https://developers.pismo.io/pismo-docs" {...ext}>Pismo, a Visa company<span class="b-pop b-pop-logo b-pop-visa" aria-hidden="true"><img src="/brand/visa.svg" alt="" width="38" height="12" decoding="async" /></span></a>, </span>
+        <span class="b-clause">who also studies for <b class="b-role" tabindex="0">an MS in AI</b> at&nbsp;<a class="b-org" href="https://cdso.utexas.edu/msai" {...ext}>UT&nbsp;Austin<span class="b-pop b-pop-logo b-pop-ut" aria-hidden="true"><img src="/brand/ut-austin.svg" alt="" width="31" height="40" decoding="async" /></span></a> </span>
+        <span class="b-clause">and <b class="b-role" tabindex="0">puts AI to the test</b> at&nbsp;<a class="b-org" href="https://agvel.org/" {...ext}>Agvel<span class="b-pop b-pop-agvel" aria-hidden="true"><img src="/brand/agvel.svg" alt="" width="52" height="52" decoding="async" /></span></a>.</span>
       </p>
     </div>
     <div class="b-foot">
@@ -147,28 +147,34 @@ const fmtDate = (d: Date) => d.toLocaleDateString("en-GB", { day: "numeric", mon
 </Page>
 
 <style>
-  /* The hero in three lines at one size, one weight and one rhythm, told apart by colour alone: a greeting
-     with my name in ink, the line that says what I do, all ink and kept to one line, then after a blank
-     line a sentence, a clause a line, where the roles are ink and the places stay in the ghost. The size
-     fits the card's text width (100cqi): the longest clause is 24.96em wide, given about 2% to spare. */
+  /* The hero at the site's headline size, the size of the roll beside it, in one weight and rhythm and told
+     apart by colour alone: a greeting with my name in ink, the line that says what I do, all ink and kept to
+     one line, then a sentence, a clause a line (balanced where one wraps), where the roles are ink and the
+     places stay in the ghost. Where the card is too narrow for that line at full size, the size comes down
+     to fit it (100cqi is the text width; the line is 21.64em, given 2% to spare), and the roll follows. */
   .b-intro-mid {
     container-type: inline-size;
-    --b-bs: min(var(--b-h2), calc(100cqi / 25.4));
+    --b-hs: min(var(--b-hl), calc(100cqi / 22));
   }
 
   .b-greet,
-  .b-lead {
+  .b-lead,
+  .b-clause {
     display: block;
   }
 
   .b-greet,
   .b-lead,
   .b-bio {
-    font-size: var(--b-bs);
+    font-size: var(--b-hs);
     font-weight: 480;
-    line-height: 1.3;
-    letter-spacing: -0.016em;
+    line-height: 1.16;
+    letter-spacing: -0.024em;
     color: var(--b-ghost);
+  }
+
+  .b-clause {
+    text-wrap: balance;
   }
 
   .b-me {
@@ -184,7 +190,7 @@ const fmtDate = (d: Date) => d.toLocaleDateString("en-GB", { day: "numeric", mon
   }
 
   .b-bio {
-    margin-top: 1.3em;
+    margin-top: 0.58em;
   }
 
   .b-bio b {
@@ -200,6 +206,7 @@ const fmtDate = (d: Date) => d.toLocaleDateString("en-GB", { day: "numeric", mon
 
   .b-org {
     position: relative;
+    white-space: nowrap;
     color: inherit;
     text-decoration: none;
     outline: none;
@@ -210,10 +217,10 @@ const fmtDate = (d: Date) => d.toLocaleDateString("en-GB", { day: "numeric", mon
     color: var(--b-ink);
   }
 
-  /* Side by side, the two cards read as one spread: both text blocks start at one height, so their first
-     lines' cap tops meet. That height centres the taller block, the roll's (two headline lines and the
-     5.2-line drum), above the 48px foot. Cap top = line/2 - 0.355em in Geist, so the greeting (1.3 at
-     --b-bs) drops by the difference to the roll's headline's (1.16 at --b-hl). */
+  /* Side by side, the two cards read as one spread: the roll card's headline and drum take the hero's size
+     (the hero's text width is twice the roll card's, plus two paddings and the gap), and both text blocks
+     start at one height, so their first lines meet. That height centres the roll's block (two headline
+     lines and the 5.2-line drum) above the 48px foot, at the full size. */
   @media not all and (max-width: 52rem) {
     #top .b-mid-v,
     .b-off .b-mid-v {
@@ -221,14 +228,24 @@ const fmtDate = (d: Date) => d.toLocaleDateString("en-GB", { day: "numeric", mon
       padding-block: 0;
     }
 
-    .b-greet {
-      margin-top: calc(0.225 * var(--b-hl) - 0.295 * var(--b-bs));
+    .b-off .b-mid-v {
+      container-type: inline-size;
+      --b-hs: min(var(--b-hl), calc((200cqi + 2 * var(--b-pad) + var(--b-m)) / 22));
+    }
+
+    .b-off .b-two {
+      font-size: var(--b-hs);
+    }
+
+    .b-off :global(.b-roll) {
+      height: calc(var(--b-hs) * 1.16 * 5.2);
+      font-size: var(--b-hs);
     }
   }
 
-  /* Hovering my name lifts my face above it, like a sticker, and hovering a role or its place lifts the place's logo
-     above the place: out of the line's flow, so no line moves, and it springs up tilted. Keyboard focus shows it too,
-     and a tap. */
+  /* Hovering my name lifts my face above it, like a sticker, and hovering anywhere in a clause lifts its place's
+     logo above the place: out of the line's flow, so no line moves, and it springs up tilted. Keyboard focus shows
+     it too, and a tap. */
   .b-pop {
     position: absolute;
     left: 50%;
@@ -258,8 +275,7 @@ const fmtDate = (d: Date) => d.toLocaleDateString("en-GB", { day: "numeric", mon
   }
 
   .b-me:is(:hover, :focus) > .b-pop,
-  .b-role:is(:hover, :focus) + .b-org > .b-pop,
-  .b-org:is(:hover, :focus-visible) > .b-pop {
+  .b-clause:is(:hover, :focus-within) .b-pop {
     opacity: 1;
     transform: translate(-50%, 0) scale(1) rotate(var(--tilt, -6deg));
     transition:
@@ -325,8 +341,7 @@ const fmtDate = (d: Date) => d.toLocaleDateString("en-GB", { day: "numeric", mon
   @media (prefers-reduced-motion: reduce) {
     .b-pop,
     .b-me:is(:hover, :focus) > .b-pop,
-    .b-role:is(:hover, :focus) + .b-org > .b-pop,
-    .b-org:is(:hover, :focus-visible) > .b-pop {
+    .b-clause:is(:hover, :focus-within) .b-pop {
       transform: translate(-50%, 0) rotate(var(--tilt, -6deg));
       transition: opacity 140ms var(--b-ease-snap);
     }
@@ -335,7 +350,7 @@ const fmtDate = (d: Date) => d.toLocaleDateString("en-GB", { day: "numeric", mon
   /* on a phone the lines wrap rather than shrink past reading size, and the sentence runs on */
   @media (max-width: 38rem) {
     .b-intro-mid {
-      --b-bs: var(--b-h2);
+      --b-hs: var(--b-hl);
     }
 
     .b-lead {
@@ -343,8 +358,17 @@ const fmtDate = (d: Date) => d.toLocaleDateString("en-GB", { day: "numeric", mon
       text-wrap: balance;
     }
 
-    .b-br {
-      display: none;
+    .b-clause {
+      display: inline;
+    }
+
+    .b-bio {
+      text-wrap: pretty;
+    }
+
+    .b-bio b,
+    .b-org {
+      white-space: normal;
     }
   }
 
