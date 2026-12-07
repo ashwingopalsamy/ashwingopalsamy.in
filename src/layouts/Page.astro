@@ -181,7 +181,7 @@ const documentTitle = isHome
           try { return sessionStorage.getItem("intro-animated") === "true"; } catch (e) {}
           return false;
         }
-        // The sky light (global.css) follows Pollachi's hour. IST is a fixed
+        // The sky light (global.css) follows Pollachi's hour, a fixed
         // UTC+05:30, so the day-part is arithmetic on the clock.
         var SKY_X = { dawn: "22%", day: "50%", dusk: "78%", night: "50%" };
         function skyPart(now) {

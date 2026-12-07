@@ -8,7 +8,6 @@ place:
   name: "Sholayar viewpoint"
   locality: "Valparai"
   region: "Tamil Nadu"
-  country: "India"
   lat: 10.33
   lon: 76.95
 camera:

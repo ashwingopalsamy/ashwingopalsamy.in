@@ -126,9 +126,10 @@ function installApi(): AshwinConsole {
 
 function formatBuildTime(): string {
   const buildMeta = readBuildMeta();
-  return new Intl.DateTimeFormat("en-IN", {
+  return new Intl.DateTimeFormat("en-GB", {
     dateStyle: "medium",
     timeStyle: "short",
+    hour12: true,
     timeZone: site.timeZone,
   }).format(new Date(buildMeta.builtAt));
 }

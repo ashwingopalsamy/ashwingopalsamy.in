@@ -8,7 +8,6 @@ place:
   name: "Sangachoeling ridge"
   locality: "Pelling"
   region: "Sikkim"
-  country: "India"
   lat: 27.30
   lon: 88.23
 camera:

@@ -362,7 +362,7 @@ Accents (`--b-green`, `--b-amber`, `--b-red`) appear only for state and never al
 
 ### Sky
 
-`--sky-tone` follows the hour in Pollachi (IST, a fixed UTC+05:30): dawn 05:00 to 08:00, day 08:00 to 17:00, dusk 17:00 to 19:30, night otherwise. The boot script stamps `data-sky` on the root before paint, on every page swap and once a minute.
+`--sky-tone` follows the hour in Pollachi (a fixed UTC+05:30): dawn 05:00 to 08:00, day 08:00 to 17:00, dusk 17:00 to 19:30, night otherwise. The boot script stamps `data-sky` on the root before paint, on every page swap and once a minute.
 
 `.b-sky` (the hero card) mixes the tone into the card colour as a radial gradient: 62% at the source, 22% halfway, none at the edge. It mixes in oklab, not oklch. The card is near-achromatic, so a polar mix swings dawn and dusk the short way round in hue. The tone eases over 1s when the day-part turns. Without JS it is the day tone.
 

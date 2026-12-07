@@ -8,7 +8,6 @@ place:
   name: "Lockhart Gap"
   locality: "Munnar"
   region: "Kerala"
-  country: "India"
   lat: 10.04
   lon: 77.10
 camera:

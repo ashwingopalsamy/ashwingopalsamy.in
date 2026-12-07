@@ -8,7 +8,6 @@ place:
   name: "Sam sand dunes"
   locality: "Jaisalmer"
   region: "Rajasthan"
-  country: "India"
   lat: 26.83
   lon: 70.50
 camera:

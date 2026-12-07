@@ -8,7 +8,6 @@ place:
   name: "Aliyar road"
   locality: "Pollachi"
   region: "Tamil Nadu"
-  country: "India"
   lat: 10.66
   lon: 76.96
 camera:

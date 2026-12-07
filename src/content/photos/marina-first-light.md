@@ -8,7 +8,6 @@ place:
   name: "Elliot's Beach"
   locality: "Chennai"
   region: "Tamil Nadu"
-  country: "India"
   lat: 13.00
   lon: 80.27
 camera:

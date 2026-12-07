@@ -8,7 +8,6 @@ place:
   name: "Indiranagar rooftop"
   locality: "Bengaluru"
   region: "Karnataka"
-  country: "India"
   lat: 12.97
   lon: 77.64
 camera:

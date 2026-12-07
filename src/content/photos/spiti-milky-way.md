@@ -8,7 +8,6 @@ place:
   name: "Langza"
   locality: "Kaza"
   region: "Himachal Pradesh"
-  country: "India"
   lat: 32.27
   lon: 78.08
 camera:

@@ -118,7 +118,7 @@ const photos = defineCollection({
       name: z.string().trim().min(1),
       locality: z.string().trim().min(1),
       region: z.string().trim().min(1).optional(),
-      country: z.string().trim().min(1),
+      country: z.string().trim().min(1).optional(),
       lat: latitude.optional(),
       lon: longitude.optional(),
     }).optional(),
@@ -154,7 +154,6 @@ const cafes = defineCollection({
     name: z.string().trim().min(1),
     area: z.string().trim().min(1),
     city: z.string().trim().min(1),
-    country: z.string().trim().min(1).default("India"),
     lat: latitude,
     lon: longitude,
     /** one line, in my words */

@@ -8,7 +8,6 @@ place:
   name: "Ooty Lake"
   locality: "Udhagamandalam"
   region: "Tamil Nadu"
-  country: "India"
   lat: 11.41
   lon: 76.68
 camera:

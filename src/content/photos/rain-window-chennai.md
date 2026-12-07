@@ -8,7 +8,6 @@ place:
   name: "Anna Salai"
   locality: "Chennai"
   region: "Tamil Nadu"
-  country: "India"
   lat: 13.06
   lon: 80.26
 camera:

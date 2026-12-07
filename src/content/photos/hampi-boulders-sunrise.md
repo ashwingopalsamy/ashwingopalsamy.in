@@ -8,7 +8,6 @@ place:
   name: "Matanga Hill"
   locality: "Hampi"
   region: "Karnataka"
-  country: "India"
   lat: 15.33
   lon: 76.46
 camera:

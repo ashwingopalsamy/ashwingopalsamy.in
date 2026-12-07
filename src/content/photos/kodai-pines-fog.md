@@ -8,7 +8,6 @@ place:
   name: "Pine forest"
   locality: "Kodaikanal"
   region: "Tamil Nadu"
-  country: "India"
   lat: 10.22
   lon: 77.47
 camera:
