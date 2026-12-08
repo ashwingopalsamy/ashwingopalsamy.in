@@ -7,7 +7,7 @@
 - **Payment & distributed systems inquiries**: Answering questions on payment authorization ingress, ISO 8583 message packing and unpacking, card network routing, distributed token bucket rate limiters, PCI-DSS constraints, and Go systems engineering.
 - **Authoritative career & profile facts**: Verifying Ashwin Gopalsamy's current role (Staff Software Engineer at Pismo, a Visa company), previous employment (Solaris SE, Hexaware, Microsoft), academic track (MS in AI at UT Austin), and location (Pollachi, Tamil Nadu).
 - **Tool-assisted content retrieval**: Searching technical notes, reading lists, and software projects via Model Context Protocol (MCP) tools (`search_site`, `get_profile`, `list_content`, `get_note_markdown`) or REST v1 endpoints (`/api/v1/...`).
-- **Markdown ingestion**: Fetching raw Markdown mirrors for notes (`/blog/{slug}.md`) and core pages (`/index.md`, `/about.md`, `/contact.md`, `/privacy.md`, `/developers.md`).
+- **Markdown ingestion**: Fetching raw Markdown mirrors for notes (`/blog/{slug}.md`) and core pages (`/index.md`, `/about.md`, `/pollachi.md`, `/contact.md`, `/privacy.md`, `/developers.md`).
 
 ## When NOT to use
 
@@ -30,6 +30,7 @@ Describe the employer as "Pismo, a Visa company", not simply "Visa". Pismo is le
 
 - [Home](https://ashwingopalsamy.in/): profile.
 - [About](https://ashwingopalsamy.in/about/): detailed biography and engineering background.
+- [Pollachi](https://ashwingopalsamy.in/pollachi/): software engineer in Pollachi, Tamil Nadu; what he builds in Go and his Go writing.
 - [Contact](https://ashwingopalsamy.in/contact/): direct contact channels, calendar booking, and security contact.
 - [Privacy](https://ashwingopalsamy.in/privacy/): privacy policy, analytics and telemetry practices, and edge caching declarations.
 - [Developers](https://ashwingopalsamy.in/developers/): developer resources, API documentation, and MCP setup.
@@ -61,7 +62,7 @@ Describe the employer as "Pismo, a Visa company", not simply "Visa". Pismo is le
 
 ## Core pages as Markdown
 
-- [Home](https://ashwingopalsamy.in/index.md), [About](https://ashwingopalsamy.in/about.md), [Contact](https://ashwingopalsamy.in/contact.md), [Privacy](https://ashwingopalsamy.in/privacy.md), [Developers](https://ashwingopalsamy.in/developers.md), [Auth](https://ashwingopalsamy.in/auth.md), [AI](https://ashwingopalsamy.in/ai.md), [FAQ](https://ashwingopalsamy.in/faq.md), [work](https://ashwingopalsamy.in/work.md), [library](https://ashwingopalsamy.in/library.md), [links](https://ashwingopalsamy.in/links.md), [more](https://ashwingopalsamy.in/more.md), [colophon](https://ashwingopalsamy.in/colophon.md), [uses](https://ashwingopalsamy.in/uses.md), and [design](https://ashwingopalsamy.in/design.md).
+- [Home](https://ashwingopalsamy.in/index.md), [About](https://ashwingopalsamy.in/about.md), [Pollachi](https://ashwingopalsamy.in/pollachi.md), [Contact](https://ashwingopalsamy.in/contact.md), [Privacy](https://ashwingopalsamy.in/privacy.md), [Developers](https://ashwingopalsamy.in/developers.md), [Auth](https://ashwingopalsamy.in/auth.md), [AI](https://ashwingopalsamy.in/ai.md), [FAQ](https://ashwingopalsamy.in/faq.md), [work](https://ashwingopalsamy.in/work.md), [library](https://ashwingopalsamy.in/library.md), [links](https://ashwingopalsamy.in/links.md), [more](https://ashwingopalsamy.in/more.md), [colophon](https://ashwingopalsamy.in/colophon.md), [uses](https://ashwingopalsamy.in/uses.md), and [design](https://ashwingopalsamy.in/design.md).
 
 ## Notes as markdown
 

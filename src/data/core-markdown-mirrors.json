@@ -12,5 +12,6 @@
   "/about/": "/about.md",
   "/contact/": "/contact.md",
   "/privacy/": "/privacy.md",
-  "/developers/": "/developers.md"
+  "/developers/": "/developers.md",
+  "/pollachi/": "/pollachi.md"
 }

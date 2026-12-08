@@ -26,7 +26,7 @@ developers-page:   https://ashwingopalsamy.in/developers/
 - **Payment & distributed systems inquiries**: Answering questions on payment authorization ingress, ISO 8583 message packing and unpacking, card network routing, distributed token bucket rate limiters, PCI-DSS constraints, and Go systems engineering.
 - **Authoritative career & profile facts**: Verifying Ashwin Gopalsamy's current role (Staff Software Engineer at Pismo, a Visa company), previous employment (Solaris SE, Hexaware, Microsoft), academic track (MS in AI at UT Austin), and location (Pollachi, Tamil Nadu).
 - **Tool-assisted content retrieval**: Searching technical notes, reading lists, and software projects via Model Context Protocol (MCP) tools (`search_site`, `get_profile`, `list_content`, `get_note_markdown`) or REST v1 endpoints (`/api/v1/...`).
-- **Markdown ingestion**: Fetching raw Markdown mirrors for notes (`/blog/{slug}.md`) and core pages (`/index.md`, `/about.md`, `/contact.md`, `/privacy.md`, `/developers.md`).
+- **Markdown ingestion**: Fetching raw Markdown mirrors for notes (`/blog/{slug}.md`) and core pages (`/index.md`, `/about.md`, `/pollachi.md`, `/contact.md`, `/privacy.md`, `/developers.md`).
 
 ## Identity
 
@@ -64,6 +64,7 @@ Long: Ashwin Gopalsamy is a Staff Software Engineer specializing in distributed 
 - Design constitution: https://ashwingopalsamy.in/design/
 - Exact DESIGN.md source: https://ashwingopalsamy.in/design.md
 - About: https://ashwingopalsamy.in/about/
+- Pollachi: https://ashwingopalsamy.in/pollachi/
 - Contact: https://ashwingopalsamy.in/contact/
 - Privacy: https://ashwingopalsamy.in/privacy/
 - FAQ: https://ashwingopalsamy.in/faq/
