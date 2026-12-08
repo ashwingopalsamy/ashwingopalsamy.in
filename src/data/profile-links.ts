@@ -91,6 +91,13 @@ export const profileLinks: ProfileLink[] = [
     category: "research",
   },
   {
+    id: "orcid",
+    platform: "ORCID",
+    handle: "0009-0007-2461-636X",
+    href: "https://orcid.org/0009-0007-2461-636X",
+    category: "research",
+  },
+  {
     id: "researchgate",
     platform: "ResearchGate",
     handle: "Ashwin-Gopalsamy",

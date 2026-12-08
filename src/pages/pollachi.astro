@@ -1,0 +1,93 @@
+---
+import Page from "../layouts/Page.astro";
+import Hero from "../components/bento/Hero.astro";
+import Cta from "../components/bento/Cta.astro";
+import Lucide from "../components/bento/Lucide.astro";
+import { CANONICAL_KNOWLEDGE } from "../data/canonical-knowledge";
+import { getTagBuckets, tagHref } from "../lib/tags";
+import { ogPath } from "../lib/og-url";
+import { absUrl, slashPath } from "../lib/urls";
+
+const { canonicalLinks, personId } = CANONICAL_KNOWLEDGE;
+const ext = { target: "_blank", rel: "noopener noreferrer" };
+
+// The page's substance is the Go writing: newest first, the rest one tap away.
+const go = (await getTagBuckets()).find((bucket) => bucket.tag === "go");
+const goNotes = go ? [...go.notes].sort((a, b) => b.date.getTime() - a.date.getTime()) : [];
+const shown = goNotes.slice(0, 8);
+
+const fmt = (d: Date) => d.toLocaleDateString("en-GB", { year: "numeric", month: "short", day: "numeric" });
+
+const pageUrl = absUrl("/pollachi/");
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "AboutPage",
+  "@id": `${pageUrl}#webpage`,
+  url: pageUrl,
+  name: "Software engineer in Pollachi, Tamil Nadu",
+  about: { "@id": personId },
+  mainEntity: { "@id": personId },
+  isPartOf: { "@id": CANONICAL_KNOWLEDGE.webSiteId },
+};
+---
+
+<Page
+  layout="bento"
+  title="Pollachi"
+  seoTitle="Software Engineer in Pollachi, Tamil Nadu · Ashwin Gopalsamy"
+  description="Ashwin Gopalsamy, a Staff Software Engineer in Pollachi, Tamil Nadu, builds payment authorization systems in Go (Golang) for Pismo, a Visa company, remotely."
+  ogImage={ogPath("pollachi")}
+  ogImageAlt="Pollachi · Ashwin Gopalsamy"
+  jsonLd={jsonLd}
+>
+  <Hero
+    title="Software engineer in Pollachi"
+    ghost="I build payment authorization systems in Go for Pismo, a Visa company, from a town of coconut groves near the Western Ghats."
+  >
+    <a class="b-cap b-ink b-press" href={canonicalLinks.cal} {...ext}>Let's talk<Lucide name="arrow-up-right" /></a>
+    <a class="b-cap b-glass b-hov b-press" href={canonicalLinks.email}>Email</a>
+  </Hero>
+
+  <section class="b-card b-s4 b-hero b-dk b-rv" style="--k:1" aria-labelledby="h-glance">
+    <h2 class="b-sh" id="h-glance">At a glance</h2>
+    <div class="b-kv">
+      <div>Town<b>Pollachi</b></div>
+      <div>District<b>Coimbatore</b></div>
+      <div>State<b>Tamil Nadu</b></div>
+      <div>Time zone<b>UTC+05:30</b></div>
+      <div>Language<b>Go (Golang)</b></div>
+    </div>
+  </section>
+
+  <section class="b-card b-s6 b-mid b-rv" aria-labelledby="h-build">
+    <h2 class="b-two b-sm" id="h-build">What I build. <span class="b-g">Go services at the card network authorization ingress. They parse, validate and route ISO 8583 messages under PCI-DSS and sub-second latency budgets. Before Pismo, three years of core banking at Solaris SE.</span></h2>
+  </section>
+
+  <section class="b-card b-s6 b-mid b-dk b-rv" style="--k:1" aria-labelledby="h-remote">
+    <h2 class="b-two b-sm" id="h-remote">Remote, every role. <span class="b-g">From a Microsoft internship to Staff Software Engineer, every role I have held has been remote. I work on UTC+05:30 and overlap with teams in Europe and the US.</span></h2>
+  </section>
+
+  {shown.length > 0 && (
+    <section class="b-card b-rv" aria-labelledby="h-go">
+      <h2 class="b-two b-sm" id="h-go">Writing on Go. <span class="b-g">Notes from the work, newest first.</span></h2>
+      <div class="b-lst b-go">
+        {shown.map((n) => (
+          <a href={slashPath(`/blog/${n.id}`)} aria-label={`Open ${n.title}`}>
+            <span><b>{n.title}</b></span>
+            <time class="b-st" datetime={n.date.toISOString().slice(0, 10)}>{fmt(n.date)}</time>
+            <Lucide name="arrow-right" />
+          </a>
+        ))}
+      </div>
+      {goNotes.length > shown.length && (
+        <div class="b-foot">
+          <a class="b-cap b-glass b-hov b-press" href={tagHref("go")}>All {goNotes.length} notes<Lucide name="arrow-right" /></a>
+        </div>
+      )}
+    </section>
+  )}
+
+  <Cta title="Let's talk" label="Book a call">
+    <a class="b-cap b-ink b-press" href={canonicalLinks.cal} {...ext}>Book a call<Lucide name="arrow-up-right" /></a>
+  </Cta>
+</Page>

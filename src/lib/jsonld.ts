@@ -7,6 +7,27 @@ import { absUrl } from "./urls";
 
 const personRef = { "@id": CANONICAL_KNOWLEDGE.personId };
 
+const loc = CANONICAL_KNOWLEDGE.location;
+
+/** Pollachi as a linked entity. No country: the region carries the place. */
+const pollachi = {
+  "@type": "City",
+  name: loc.city,
+  sameAs: loc.citySameAs,
+  geo: { "@type": "GeoCoordinates", latitude: loc.latitude, longitude: loc.longitude },
+  containedInPlace: { "@type": "AdministrativeArea", name: loc.region, sameAs: loc.regionSameAs },
+};
+
+/** knowsAbout entries that resolve to a known entity; the rest stay plain text. */
+const topicEntities: Record<string, object> = {
+  Go: {
+    "@type": "ComputerLanguage",
+    name: "Go",
+    alternateName: "Golang",
+    sameAs: ["https://en.wikipedia.org/wiki/Go_(programming_language)", "https://www.wikidata.org/wiki/Q37227"],
+  },
+};
+
 /** Site-wide Person node. Pages reference it by @id rather than duplicating. */
 export function personJsonLd() {
   return {
@@ -39,22 +60,23 @@ export function personJsonLd() {
         },
       },
     },
-    nationality: {
-      "@type": "Country",
-      name: CANONICAL_KNOWLEDGE.location.country,
-    },
     homeLocation: {
-      "@type": "Place",
+      ...pollachi,
       address: {
         "@type": "PostalAddress",
-        addressLocality: CANONICAL_KNOWLEDGE.location.city,
-        addressRegion: CANONICAL_KNOWLEDGE.location.region,
-        addressCountry: CANONICAL_KNOWLEDGE.location.countryCode,
+        addressLocality: loc.city,
+        addressRegion: loc.region,
       },
+    },
+    hasOccupation: {
+      "@type": "Occupation",
+      name: "Software Engineer",
+      alternateName: ["Software Developer", "Go Developer", "Golang Engineer", "Backend Engineer"],
+      occupationLocation: pollachi,
     },
     description: CANONICAL_KNOWLEDGE.description,
     disambiguatingDescription: CANONICAL_KNOWLEDGE.disambiguatingDescription,
-    knowsAbout: CANONICAL_KNOWLEDGE.knowsAbout,
+    knowsAbout: CANONICAL_KNOWLEDGE.knowsAbout.map((topic) => topicEntities[topic] ?? topic),
     alumniOf: CANONICAL_KNOWLEDGE.previousEmployment.map((prev) => ({
       "@type": "Organization",
       name: prev.company,
@@ -64,6 +86,7 @@ export function personJsonLd() {
       CANONICAL_KNOWLEDGE.canonicalLinks.linkedin,
       CANONICAL_KNOWLEDGE.canonicalLinks.x,
       CANONICAL_KNOWLEDGE.canonicalLinks.scholar,
+      CANONICAL_KNOWLEDGE.canonicalLinks.orcid,
       CANONICAL_KNOWLEDGE.canonicalLinks.researchgate,
       CANONICAL_KNOWLEDGE.canonicalLinks.figma,
       CANONICAL_KNOWLEDGE.canonicalLinks.dribbble,
@@ -89,7 +112,6 @@ export function organizationJsonLd() {
       "@type": "PostalAddress",
       addressLocality: CANONICAL_KNOWLEDGE.location.city,
       addressRegion: CANONICAL_KNOWLEDGE.location.region,
-      addressCountry: CANONICAL_KNOWLEDGE.location.countryCode,
     },
     contactPoint: {
       "@type": "ContactPoint",

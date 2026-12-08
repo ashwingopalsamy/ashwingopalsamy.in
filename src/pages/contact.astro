@@ -13,7 +13,7 @@ const { email, canonicalLinks } = CANONICAL_KNOWLEDGE;
 
 // Name and handle come from the shared profile data; the href stays the
 // canonical one so this page and knowledge.json can never disagree.
-const profiles = (["github", "linkedin", "x", "scholar", "researchgate"] as const).flatMap((id) => {
+const profiles = (["github", "linkedin", "x", "scholar", "orcid", "researchgate"] as const).flatMap((id) => {
   const link = profileLinks.find((item) => item.id === id);
   return link ? [{ id, name: link.platform, handle: link.handle, href: canonicalLinks[id] }] : [];
 });

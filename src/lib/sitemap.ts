@@ -28,6 +28,7 @@ const staticEntries: readonly SitemapEntry[] = [
   { path: "/design/", title: "How I design this site", section: "Profile", lastmod: "2026-08-10" },
   { path: "/about/", title: "About", section: "Profile", lastmod: CANONICAL_KNOWLEDGE.profileLastModified },
   { path: "/contact/", title: "Contact", section: "Profile", lastmod: CANONICAL_KNOWLEDGE.profileLastModified },
+  { path: "/pollachi/", title: "Software engineer in Pollachi", section: "Profile", lastmod: CANONICAL_KNOWLEDGE.profileLastModified },
   { path: "/privacy/", title: "Privacy Policy", section: "Profile", lastmod: CANONICAL_KNOWLEDGE.profileLastModified },
   { path: "/developers/", title: "Developer Resources", section: "Agent resources", lastmod: CANONICAL_KNOWLEDGE.profileLastModified },
 ];

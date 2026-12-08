@@ -25,8 +25,10 @@ export interface EducationEntry {
 export interface CanonicalLocation {
   city: string;
   region: string;
-  country: string;
-  countryCode: string;
+  latitude: number;
+  longitude: number;
+  citySameAs: string[];
+  regionSameAs: string[];
   formatted: string;
   short: string;
   timeZone: string;
@@ -63,6 +65,7 @@ export interface CanonicalIdentity {
     cal: string;
     resume: string;
     scholar: string;
+    orcid: string;
     researchgate?: string;
     dribbble?: string;
     figma?: string;
@@ -84,8 +87,10 @@ export const CANONICAL_KNOWLEDGE: CanonicalIdentity = {
   location: {
     city: "Pollachi",
     region: "Tamil Nadu",
-    country: "Tamil Nadu",
-    countryCode: "TN",
+    latitude: 10.6588,
+    longitude: 77.0087,
+    citySameAs: ["https://en.wikipedia.org/wiki/Pollachi", "https://www.wikidata.org/wiki/Q298780"],
+    regionSameAs: ["https://en.wikipedia.org/wiki/Tamil_Nadu", "https://www.wikidata.org/wiki/Q1445"],
     formatted: "Pollachi, Tamil Nadu",
     short: "Pollachi",
     timeZone: "Asia/Kolkata",
@@ -153,7 +158,7 @@ export const CANONICAL_KNOWLEDGE: CanonicalIdentity = {
     "Event Sourcing",
   ],
   description:
-    "Builds the infrastructure behind global payments: Go services that parse and route ISO 8583 messages from card networks at the authorization ingress layer. Works remotely.",
+    "Staff Software Engineer in Pollachi, Tamil Nadu. Builds payments infrastructure in Go at Pismo, a Visa company: ISO 8583 card authorization services.",
   disambiguatingDescription:
     "Software engineer building payment authorization infrastructure at Pismo, a Visa company",
   summary:
@@ -169,6 +174,7 @@ export const CANONICAL_KNOWLEDGE: CanonicalIdentity = {
     cal: "https://cal.com/ashwingopalsamy/flexible-slot?user=ashwingopalsamy",
     resume: "https://ashwingopalsamy.in/resume.pdf",
     scholar: "https://scholar.google.com/citations?user=i1AHxuIAAAAJ&hl=en",
+    orcid: "https://orcid.org/0009-0007-2461-636X",
     researchgate: "https://www.researchgate.net/profile/Ashwin-Gopalsamy/",
     dribbble: "https://dribbble.com/ashwingopalsamy/",
     figma: "https://www.figma.com/@ashwingopalsamy",

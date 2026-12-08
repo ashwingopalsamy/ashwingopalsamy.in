@@ -10,11 +10,11 @@ export const faqEntries: readonly FaqEntry[] = [
   },
   {
     question: "What technical domains does he work in?",
-    answer: "His work focuses on Go, distributed systems, payment authorization, ISO 8583, and PCI-DSS.",
+    answer: "His work focuses on Go (Golang), distributed systems, payment authorization, ISO 8583, and PCI-DSS.",
   },
   {
     question: "Where is he based and does he work remotely?",
-    answer: "He works remotely from Pollachi, Tamil Nadu.",
+    answer: "He is a software engineer based in Pollachi, Tamil Nadu, and works remotely.",
   },
   {
     question: "What is his professional background?",

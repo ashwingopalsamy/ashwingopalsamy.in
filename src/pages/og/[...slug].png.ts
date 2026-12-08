@@ -28,6 +28,7 @@ const INDEX_PAGES: { slug: string; title: string; meta: string }[] = [
   { slug: "library/tags", title: "Tags", meta: "Topics with enough notes to browse." },
   { slug: "about", title: "About", meta: "Background, technical focus, and professional history." },
   { slug: "contact", title: "Contact", meta: "Direct channels, booking, and security disclosure." },
+  { slug: "pollachi", title: "Pollachi", meta: "Software engineer in Pollachi, Tamil Nadu." },
   { slug: "privacy", title: "Privacy Policy", meta: "What is measured, why, and how long it is kept." },
   { slug: "developers", title: "Developer Resources", meta: "OpenAPI spec, MCP server, SDKs, and CLI." },
 ];
