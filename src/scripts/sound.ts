@@ -29,7 +29,8 @@ export type Accent =
   | "action"
   | "copy"
   | "page"
-  | "chime";
+  | "chime"
+  | "thud";
 
 type Listener = (enabled: boolean) => void;
 
@@ -371,6 +372,26 @@ function renderAccent(accent: Accent, ac: AudioContext, out: GainNode): void {
         gain: 0.28,
         delay: 0.05,
         attack: 0.006,
+      });
+      break;
+
+    case "thud":
+      // a coconut landing: a hollow low body that drops in pitch, and the knock of the husk on top
+      blip(ac, out, {
+        freq: pitchJitter(150, 40),
+        endFreq: 62,
+        type: "sine",
+        dur: durJitter(0.17),
+        gain: gainJitter(0.95, 0.1),
+        attack: 0.002,
+      });
+      blip(ac, out, {
+        freq: pitchJitter(340, 30),
+        endFreq: 210,
+        type: "triangle",
+        dur: 0.045,
+        gain: gainJitter(0.3, 0.1),
+        attack: 0.001,
       });
       break;
 

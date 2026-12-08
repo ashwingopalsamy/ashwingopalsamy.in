@@ -1,0 +1,744 @@
+---
+// Dev only: a panel for trying the palms on the real homepage. Each placement switches on its own; the
+// hour and theme can be held for a look; the wind, the trees and the groves tune live. Values persist in
+// localStorage, and Copy hands back the settings as JSON to freeze into the build.
+import Lucide from "../bento/Lucide.astro";
+import { TUNE_DEFAULTS } from "../../lib/palm/tune";
+
+type Unit = "x" | "deg" | "n" | "pct";
+interface Slider {
+  k: keyof typeof TUNE_DEFAULTS;
+  label: string;
+  min: number;
+  max: number;
+  step: number;
+  u: Unit;
+}
+
+const wind: Slider[] = [
+  { k: "wind", label: "Strength", min: 0, max: 4, step: 0.05, u: "x" },
+  { k: "gust", label: "Gusts", min: 0.4, max: 3, step: 0.05, u: "x" },
+];
+const tree: Slider[] = [
+  { k: "height", label: "Height", min: 0.6, max: 1.15, step: 0.01, u: "x" },
+  { k: "lean", label: "Lean", min: -8, max: 8, step: 0.5, u: "deg" },
+  { k: "crown", label: "Crown", min: 0.7, max: 1.8, step: 0.01, u: "x" },
+  { k: "fronds", label: "Fronds", min: 12, max: 42, step: 1, u: "n" },
+  { k: "leaflets", label: "Leaflets", min: 0.5, max: 2, step: 0.05, u: "x" },
+  { k: "droop", label: "Droop", min: 0.4, max: 1.8, step: 0.05, u: "x" },
+  { k: "nuts", label: "Nuts", min: 0, max: 28, step: 1, u: "n" },
+];
+const groves: Slider[] = [
+  { k: "grovePalms", label: "Grove", min: 2, max: 7, step: 1, u: "n" },
+  { k: "endDensity", label: "Treeline", min: 0.5, max: 2.4, step: 0.05, u: "x" },
+  { k: "haze", label: "Haze", min: 0, max: 1, step: 0.05, u: "pct" },
+];
+const show: { k: string; label: string }[] = [
+  { k: "hero", label: "Hero" },
+  { k: "companion", label: "Second palm in the hero" },
+  { k: "grove", label: "Pollachi grove" },
+  { k: "end", label: "Page end" },
+];
+const hours = [
+  { v: "auto", icon: "clock", label: "Pollachi's hour" },
+  { v: "dawn", icon: "sunrise", label: "Dawn" },
+  { v: "day", icon: "sun", label: "Day" },
+  { v: "dusk", icon: "sunset", label: "Dusk" },
+  { v: "night", icon: "moon-star", label: "Night" },
+];
+const crowns = [
+  { v: "inside", icon: "move-down-left", label: "Crown bent into the card" },
+  { v: "edge", icon: "move-up", label: "Crown at the edge, cropped" },
+];
+const themes = [
+  { v: "site", icon: "sun-moon", label: "Follow the site" },
+  { v: "light", icon: "sun", label: "Light" },
+  { v: "dark", icon: "moon", label: "Dark" },
+];
+---
+<div class="pt" data-pt aria-label="Palm tuning" role="region">
+  <button class="pt-fab" type="button" data-pt-open aria-label="Tune the palms" aria-expanded="false">
+    <Lucide name="tree-palm" />
+  </button>
+
+  <div class="pt-panel" data-pt-panel>
+    <div class="pt-head">
+      <span class="pt-mark"><Lucide name="tree-palm" /></span>
+      <span class="pt-title">Palms</span>
+      <span class="pt-acts">
+        <button class="pt-ib" type="button" data-pt-act="reroll" aria-label="Grow new trees" title="Grow new trees"><Lucide name="dices" /></button>
+        <button class="pt-ib" type="button" data-pt-act="copy" aria-label="Copy settings" title="Copy settings">
+          <span class="pt-copy"><Lucide name="copy" /></span><span class="pt-done"><Lucide name="check" /></span>
+        </button>
+        <button class="pt-ib" type="button" data-pt-act="reset" aria-label="Reset" title="Reset"><Lucide name="rotate-ccw" /></button>
+        <button class="pt-ib" type="button" data-pt-act="side" aria-label="Move to the other side" title="Move to the other side"><Lucide name="arrow-right-left" /></button>
+        <button class="pt-ib" type="button" data-pt-act="close" aria-label="Close" title="Close"><Lucide name="x" /></button>
+      </span>
+    </div>
+
+    <div class="pt-body">
+      <section class="pt-sec">
+        {show.map((s) => (
+          <div class={`pt-row${s.k === "companion" ? " pt-sub" : ""}`}>
+            <span class="pt-l">{s.label}</span>
+            <button class="pt-sw" type="button" role="switch" aria-checked="false" data-k={s.k} aria-label={s.label}><span></span></button>
+          </div>
+        ))}
+      </section>
+
+      <section class="pt-sec">
+        <div class="pt-row">
+          <span class="pt-l">Hero crown</span>
+          <span class="pt-seg" role="radiogroup" aria-label="Hero crown" data-seg="heroCrown">
+            {crowns.map((h) => (
+              <button type="button" role="radio" aria-checked="false" data-v={h.v} aria-label={h.label} title={h.label}><Lucide name={h.icon} /></button>
+            ))}
+          </span>
+        </div>
+        <div class="pt-row">
+          <span class="pt-l">Hour</span>
+          <span class="pt-seg" role="radiogroup" aria-label="Hour" data-seg="hour">
+            {hours.map((h) => (
+              <button type="button" role="radio" aria-checked="false" data-v={h.v} aria-label={h.label} title={h.label}><Lucide name={h.icon} /></button>
+            ))}
+          </span>
+        </div>
+        <div class="pt-row">
+          <span class="pt-l">Sun on the leaves</span>
+          <button class="pt-sw" type="button" role="switch" aria-checked="false" data-k="shine" aria-label="Sun on the leaves"><span></span></button>
+        </div>
+        <label class="pt-sl">
+          <span class="pt-l">Shine</span>
+          <input type="range" min="0" max="1" step="0.05" data-k="shineLevel" data-u="pct" />
+          <output data-out="shineLevel"></output>
+        </label>
+        <div class="pt-row">
+          <span class="pt-l">Theme</span>
+          <span class="pt-seg" role="radiogroup" aria-label="Theme" data-seg="theme">
+            {themes.map((h) => (
+              <button type="button" role="radio" aria-checked="false" data-v={h.v} aria-label={h.label} title={h.label}><Lucide name={h.icon} /></button>
+            ))}
+          </span>
+        </div>
+      </section>
+
+      <section class="pt-sec">
+        <div class="pt-cap">
+          <span>Wind</span>
+          <button class="pt-ib pt-play" type="button" data-pt-act="pause" aria-label="Pause the wind" title="Pause the wind" aria-pressed="false">
+            <span class="pt-pause"><Lucide name="pause" /></span><span class="pt-resume"><Lucide name="play" /></span>
+          </button>
+        </div>
+        {wind.map((s) => (
+          <label class="pt-sl">
+            <span class="pt-l">{s.label}</span>
+            <input type="range" min={s.min} max={s.max} step={s.step} data-k={s.k} data-u={s.u} />
+            <output data-out={s.k}></output>
+          </label>
+        ))}
+      </section>
+
+      <section class="pt-sec">
+        <div class="pt-cap"><span>Tree</span></div>
+        {tree.map((s) => (
+          <label class="pt-sl">
+            <span class="pt-l">{s.label}</span>
+            <input type="range" min={s.min} max={s.max} step={s.step} data-k={s.k} data-u={s.u} />
+            <output data-out={s.k}></output>
+          </label>
+        ))}
+        <div class="pt-row">
+          <span class="pt-l">Browning frond</span>
+          <button class="pt-sw" type="button" role="switch" aria-checked="false" data-k="dead" aria-label="Browning frond"><span></span></button>
+        </div>
+      </section>
+
+      <section class="pt-sec">
+        <div class="pt-cap"><span>Groves</span></div>
+        {groves.map((s) => (
+          <label class="pt-sl">
+            <span class="pt-l">{s.label}</span>
+            <input type="range" min={s.min} max={s.max} step={s.step} data-k={s.k} data-u={s.u} />
+            <output data-out={s.k}></output>
+          </label>
+        ))}
+        <div class="pt-row">
+          <span class="pt-l">Hills</span>
+          <button class="pt-sw" type="button" role="switch" aria-checked="false" data-k="ridge" aria-label="Hills"><span></span></button>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<style>
+  .pt {
+    position: fixed;
+    left: 16px;
+    bottom: calc(16px + var(--pt-lift, 0px));
+    z-index: 90;
+    font-size: 13px;
+    color: var(--b-ink);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .pt[data-side="right"] {
+    left: auto;
+    right: 16px;
+  }
+
+  .pt[data-side="right"] .pt-panel {
+    left: auto;
+    right: 0;
+    transform-origin: calc(100% - 24px) calc(100% - 24px);
+  }
+
+  .pt[data-side="right"] .pt-fab {
+    margin-left: auto;
+  }
+
+  .pt :global(svg.lucide) {
+    width: 16px;
+    height: 16px;
+    stroke-width: 1.75;
+    display: block;
+  }
+
+  .pt button {
+    font: inherit;
+    color: inherit;
+    border: 0;
+    background: none;
+    padding: 0;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .pt button:focus-visible,
+  .pt input:focus-visible {
+    outline: 2px solid var(--b-ink);
+    outline-offset: 2px;
+  }
+
+  /* the palm button, while the panel is folded */
+  .pt-fab {
+    width: 48px;
+    height: 48px;
+    border-radius: 999px;
+    display: grid;
+    place-items: center;
+    border: 1px solid transparent !important;
+    background:
+      linear-gradient(var(--b-canvas), transparent 58%) padding-box,
+      linear-gradient(var(--b-glass), var(--b-glass)) padding-box,
+      linear-gradient(var(--b-rim-a), var(--b-rim-b)) border-box !important;
+    box-shadow: var(--b-lift-2);
+    transition: transform 420ms var(--b-spring-pop), opacity 160ms;
+  }
+
+  .pt-fab :global(svg.lucide) {
+    width: 20px;
+    height: 20px;
+  }
+
+  .pt-fab:active {
+    transform: scale(.94);
+  }
+
+  .pt[data-open] .pt-fab {
+    opacity: 0;
+    transform: scale(.6);
+    pointer-events: none;
+  }
+
+  .pt-panel {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: min(312px, calc(100vw - 32px));
+    max-height: calc(100svh - 32px);
+    display: flex;
+    flex-direction: column;
+    border-radius: 22px;
+    border: 1px solid transparent;
+    background:
+      linear-gradient(var(--b-canvas), var(--b-canvas)) padding-box,
+      linear-gradient(var(--b-rim-a), var(--b-rim-b)) border-box;
+    box-shadow: var(--b-lift-2);
+    transform-origin: 24px calc(100% - 24px);
+    opacity: 0;
+    transform: scale(.4);
+    pointer-events: none;
+    visibility: hidden;
+    transition: transform 380ms var(--b-ease-snap), opacity 160ms, visibility 0s 380ms;
+  }
+
+  .pt[data-open] .pt-panel {
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+    visibility: visible;
+    transition: transform 560ms var(--b-spring-pop), opacity 200ms, visibility 0s;
+  }
+
+  .pt-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 10px 10px 16px;
+    border-bottom: 1px solid color-mix(in oklch, var(--b-ink) 8%, transparent);
+  }
+
+  .pt-mark {
+    color: oklch(.5 .09 140);
+  }
+
+  :global(:root[data-theme="dark"]) .pt-mark {
+    color: oklch(.72 .1 140);
+  }
+
+  .pt-title {
+    font-size: 15px;
+    font-weight: 500;
+    letter-spacing: -.01em;
+  }
+
+  .pt-acts {
+    margin-left: auto;
+    display: flex;
+    gap: 2px;
+  }
+
+  .pt-ib {
+    width: 32px;
+    height: 32px;
+    border-radius: 999px;
+    display: grid;
+    place-items: center;
+    color: var(--b-ghost) !important;
+    transition: background-color 110ms, color 110ms, transform 160ms var(--b-ease-snap);
+  }
+
+  @media (hover: hover) {
+    .pt-ib:hover {
+      background: var(--b-wash);
+      color: var(--b-ink) !important;
+    }
+  }
+
+  .pt-ib:active {
+    transform: scale(.9);
+  }
+
+  .pt-ib > span {
+    grid-area: 1 / 1;
+    transition: opacity 160ms, transform 260ms var(--b-spring-pop);
+  }
+
+  .pt-done,
+  .pt-resume {
+    opacity: 0;
+    transform: scale(.5);
+  }
+
+  .pt-ib[data-done] .pt-copy,
+  .pt-play[aria-pressed="true"] .pt-pause {
+    opacity: 0;
+    transform: scale(.5);
+  }
+
+  .pt-ib[data-done] .pt-done,
+  .pt-play[aria-pressed="true"] .pt-resume {
+    opacity: 1;
+    transform: none;
+  }
+
+  .pt-ib[data-done] {
+    color: oklch(.55 .12 150) !important;
+  }
+
+  .pt-body {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    padding: 4px 0 8px;
+  }
+
+  .pt-sec {
+    padding: 8px 16px;
+  }
+
+  .pt-sec + .pt-sec {
+    border-top: 1px solid color-mix(in oklch, var(--b-ink) 8%, transparent);
+  }
+
+  .pt-cap {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 32px;
+    color: var(--b-ghost);
+    font-weight: 500;
+  }
+
+  .pt-cap .pt-ib {
+    margin-right: -8px;
+  }
+
+  .pt-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 36px;
+  }
+
+  .pt-sub .pt-l {
+    color: var(--b-ghost);
+    padding-left: 12px;
+  }
+
+  .pt-l {
+    color: var(--b-ink2);
+  }
+
+  /* switches: a pill track, the knob sliding over on a spring */
+  .pt-sw {
+    flex: none;
+    width: 34px;
+    height: 20px;
+    border-radius: 999px;
+    position: relative;
+    background: color-mix(in oklch, var(--b-ink) 14%, transparent) !important;
+    transition: background-color 200ms var(--b-ease-snap);
+  }
+
+  .pt-sw span {
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 16px;
+    height: 16px;
+    border-radius: 999px;
+    background: var(--b-c1);
+    box-shadow: 0 1px 2px oklch(0 0 0 / .22), 0 0 0 .5px oklch(0 0 0 / .06);
+    transition: transform 420ms var(--b-spring-pop);
+  }
+
+  .pt-sw[aria-checked="true"] {
+    background: var(--b-ink) !important;
+  }
+
+  .pt-sw[aria-checked="true"] span {
+    transform: translateX(14px);
+  }
+
+  :global(:root[data-theme="dark"]) .pt-sw[aria-checked="true"] span {
+    background: var(--b-c9);
+  }
+
+  /* segmented: icons in a well, the chosen one lifted out of it */
+  .pt-seg {
+    display: inline-flex;
+    gap: 2px;
+    padding: 2px;
+    border-radius: 999px;
+    background: var(--b-wash);
+  }
+
+  .pt-seg button {
+    width: 30px;
+    height: 26px;
+    border-radius: 999px;
+    display: grid;
+    place-items: center;
+    color: var(--b-ghost) !important;
+    transition: background-color 160ms, color 160ms, box-shadow 160ms;
+  }
+
+  .pt-seg button[aria-checked="true"] {
+    background: var(--b-canvas) !important;
+    color: var(--b-ink) !important;
+    box-shadow: 0 1px 2px oklch(0 0 0 / .14), 0 0 0 .5px oklch(0 0 0 / .06);
+  }
+
+  :global(:root[data-theme="dark"]) .pt-seg button[aria-checked="true"] {
+    background: color-mix(in oklch, var(--b-ink) 16%, var(--b-canvas)) !important;
+  }
+
+  /* sliders: the label, a hairline track filled to the value, the value */
+  .pt-sl {
+    display: grid;
+    grid-template-columns: 72px minmax(0, 1fr) 44px;
+    align-items: center;
+    gap: 10px;
+    min-height: 32px;
+  }
+
+  .pt-sl output {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    color: var(--b-ghost);
+  }
+
+  .pt input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 20px;
+    margin: 0;
+    background: transparent;
+    cursor: pointer;
+    --p: 50%;
+    --tr: color-mix(in oklch, var(--b-ink) 12%, transparent);
+  }
+
+  .pt input[type="range"]::-webkit-slider-runnable-track {
+    height: 4px;
+    border-radius: 999px;
+    background: linear-gradient(to right, var(--b-ink) var(--p), var(--tr) var(--p));
+  }
+
+  .pt input[type="range"]::-moz-range-track {
+    height: 4px;
+    border-radius: 999px;
+    background: linear-gradient(to right, var(--b-ink) var(--p), var(--tr) var(--p));
+  }
+
+  .pt input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 16px;
+    height: 16px;
+    margin-top: -6px;
+    border-radius: 999px;
+    background: var(--b-c1);
+    box-shadow: 0 1px 3px oklch(0 0 0 / .25), 0 0 0 .5px oklch(0 0 0 / .1);
+    transition: transform 200ms var(--b-spring-pop);
+  }
+
+  .pt input[type="range"]::-moz-range-thumb {
+    width: 16px;
+    height: 16px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--b-c1);
+    box-shadow: 0 1px 3px oklch(0 0 0 / .25), 0 0 0 .5px oklch(0 0 0 / .1);
+  }
+
+  .pt input[type="range"]:active::-webkit-slider-thumb {
+    transform: scale(1.18);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .pt *,
+    .pt-panel {
+      transition-duration: 0s !important;
+    }
+  }
+</style>
+
+<script>
+  import { onPageCleanup, pageSignal } from "../../scripts/lifecycle";
+  import { TUNE_DEFAULTS, TUNE_EVENT, TUNE_KEY, readTune, type PalmTune } from "../../lib/palm/tune";
+
+  type ThemeController = { apply: (theme: string, persist: boolean) => void };
+  const OPEN_KEY = "palm-tune-open";
+  const SKY_X: Record<string, string> = { dawn: "22%", day: "50%", dusk: "78%", night: "50%" };
+
+  // Pollachi's hour, the same arithmetic as the page's boot script
+  function skyPart(): string {
+    const m = (Math.floor(Date.now() / 60000) + 330) % 1440;
+    if (m >= 300 && m < 480) return "dawn";
+    if (m >= 480 && m < 1020) return "day";
+    if (m >= 1020 && m < 1170) return "dusk";
+    return "night";
+  }
+
+  function siteTheme(): string {
+    try {
+      const s = localStorage.getItem("theme");
+      if (s === "light" || s === "dark") return s;
+    } catch {
+      /* storage blocked: the system decides */
+    }
+    return matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  }
+
+  let started: AbortSignal | null = null;
+
+  function init() {
+    const signal = pageSignal();
+    if (started === signal || signal.aborted) return;
+    const root = document.querySelector<HTMLElement>("[data-pt]");
+    if (!root) return;
+    started = signal;
+
+    const html = document.documentElement;
+    let tune = readTune();
+
+    const fmt = (v: number, u: string) =>
+      u === "deg" ? `${v > 0 ? "+" : ""}${v}°` : u === "pct" ? `${Math.round(v * 100)}%` : u === "n" ? String(Math.round(v)) : `${v.toFixed(2)}×`;
+
+    // hold the hour against the boot script's minute-by-minute stamp, or hand it back
+    const stamp = () => {
+      const part = tune.hour === "auto" ? skyPart() : tune.hour;
+      if (html.getAttribute("data-sky") !== part) html.setAttribute("data-sky", part);
+      if (html.style.getPropertyValue("--sky-x") !== SKY_X[part]) html.style.setProperty("--sky-x", SKY_X[part]);
+    };
+    const hold = new MutationObserver(() => {
+      if (tune.hour !== "auto") stamp();
+    });
+    hold.observe(html, { attributes: true, attributeFilter: ["data-sky"] });
+
+    const theme = () => {
+      const ctl = (window as unknown as { __siteThemeController?: ThemeController }).__siteThemeController;
+      const want = tune.theme === "site" ? siteTheme() : tune.theme;
+      if (html.dataset.theme !== want) ctl?.apply(want, false);
+    };
+
+    const render = () => {
+      root.querySelectorAll<HTMLButtonElement>(".pt-sw").forEach((b) => {
+        b.setAttribute("aria-checked", String(!!tune[b.dataset.k as keyof PalmTune]));
+      });
+      root.querySelectorAll<HTMLElement>("[data-seg]").forEach((g) => {
+        const v = tune[g.dataset.seg as "hour" | "theme" | "heroCrown"];
+        g.querySelectorAll<HTMLButtonElement>("button").forEach((b) => b.setAttribute("aria-checked", String(b.dataset.v === v)));
+      });
+      root.querySelectorAll<HTMLInputElement>('input[type="range"]').forEach((i) => {
+        const v = Number(tune[i.dataset.k as keyof PalmTune]);
+        i.value = String(v);
+        const p = ((v - Number(i.min)) / (Number(i.max) - Number(i.min))) * 100;
+        i.style.setProperty("--p", `${p}%`);
+        const out = root.querySelector<HTMLOutputElement>(`[data-out="${i.dataset.k}"]`);
+        if (out) out.value = fmt(v, i.dataset.u || "x");
+      });
+      const pause = root.querySelector<HTMLButtonElement>('[data-pt-act="pause"]');
+      if (pause) {
+        pause.setAttribute("aria-pressed", String(tune.paused));
+        pause.setAttribute("aria-label", tune.paused ? "Let the wind blow" : "Pause the wind");
+        pause.title = pause.getAttribute("aria-label") || "";
+      }
+    };
+
+    const commit = (next: Partial<PalmTune>) => {
+      tune = { ...tune, ...next };
+      try {
+        localStorage.setItem(TUNE_KEY, JSON.stringify(tune));
+      } catch {
+        /* unsaved, still live */
+      }
+      render();
+      stamp();
+      theme();
+      window.dispatchEvent(new CustomEvent(TUNE_EVENT, { detail: tune }));
+    };
+
+    // open and close, remembered; folded by default on a phone
+    let open: boolean;
+    try {
+      const s = localStorage.getItem(OPEN_KEY);
+      open = s === null ? matchMedia("(min-width: 52rem)").matches : s === "1";
+    } catch {
+      open = true;
+    }
+    let side = "left";
+    try {
+      side = localStorage.getItem("palm-tune-side") === "right" ? "right" : "left";
+    } catch {
+      /* left */
+    }
+    root.dataset.side = side;
+    const fab = root.querySelector<HTMLButtonElement>("[data-pt-open]")!;
+    const setOpen = (v: boolean) => {
+      open = v;
+      root.toggleAttribute("data-open", v);
+      fab.setAttribute("aria-expanded", String(v));
+      try {
+        localStorage.setItem(OPEN_KEY, v ? "1" : "0");
+      } catch {
+        /* fine */
+      }
+    };
+    setOpen(open);
+    fab.addEventListener("click", () => setOpen(true), { signal });
+
+    root.addEventListener(
+      "click",
+      (e) => {
+        const t = e.target as HTMLElement;
+        const sw = t.closest<HTMLButtonElement>(".pt-sw");
+        if (sw) return commit({ [sw.dataset.k as string]: !tune[sw.dataset.k as keyof PalmTune] } as Partial<PalmTune>);
+        const seg = t.closest<HTMLButtonElement>("[data-seg] button");
+        if (seg) return commit({ [seg.closest<HTMLElement>("[data-seg]")!.dataset.seg as string]: seg.dataset.v } as Partial<PalmTune>);
+        const act = t.closest<HTMLButtonElement>("[data-pt-act]");
+        if (!act) return;
+        const a = act.dataset.ptAct;
+        if (a === "close") setOpen(false);
+        else if (a === "side") {
+          side = side === "left" ? "right" : "left";
+          root.dataset.side = side;
+          try {
+            localStorage.setItem("palm-tune-side", side);
+          } catch {
+            /* fine */
+          }
+        }
+        else if (a === "pause") commit({ paused: !tune.paused });
+        else if (a === "reroll") commit({ seed: tune.seed + 1 });
+        else if (a === "reset") commit({ ...TUNE_DEFAULTS });
+        else if (a === "copy") {
+          const { hour: _h, theme: _t, ...keep } = tune;
+          navigator.clipboard?.writeText(JSON.stringify(keep, null, 2)).then(
+            () => {
+              act.setAttribute("data-done", "");
+              setTimeout(() => act.removeAttribute("data-done"), 1400);
+            },
+            () => {},
+          );
+        }
+      },
+      { signal },
+    );
+
+    root.addEventListener(
+      "input",
+      (e) => {
+        const i = e.target as HTMLInputElement;
+        if (i.type !== "range") return;
+        commit({ [i.dataset.k as string]: Number(i.value) } as Partial<PalmTune>);
+      },
+      { signal },
+    );
+
+    document.addEventListener(
+      "keydown",
+      (e) => {
+        if (e.key === "Escape" && open) setOpen(false);
+      },
+      { signal },
+    );
+
+    // sit above the phone's bottom tab bar when there is one
+    const lift = () => {
+      const bar = document.querySelector<HTMLElement>(".site-nav-bottom");
+      const r = bar?.getBoundingClientRect();
+      const up = r && r.height && getComputedStyle(bar!).position === "fixed" ? Math.max(0, innerHeight - r.top - 16 + 10) : 0;
+      root.style.setProperty("--pt-lift", `${Math.round(up)}px`);
+    };
+    lift();
+    addEventListener("resize", lift, { signal });
+
+    render();
+    stamp();
+    theme();
+
+    // leaving the homepage hands the hour and the theme back to the site
+    onPageCleanup(() => {
+      hold.disconnect();
+      if (tune.theme !== "site") (window as unknown as { __siteThemeController?: ThemeController }).__siteThemeController?.apply(siteTheme(), false);
+    }, signal);
+  }
+
+  init();
+  document.addEventListener("astro:page-load", init);
+</script>

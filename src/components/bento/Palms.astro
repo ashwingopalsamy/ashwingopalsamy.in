@@ -1,0 +1,409 @@
+---
+// Coconut palms, drawn in the browser into an empty slot once it nears the viewport (lib/palm). The slot is
+// decoration only: hidden from assistive tech, never in the way of a pointer, and behind every word in its
+// card. Colour follows the hour's sky (data-sky) and the theme; the fronds sway on transforms alone, and
+// hold still off screen and under reduced motion.
+interface Props {
+  place: "hero" | "grove" | "end";
+}
+
+const { place } = Astro.props;
+---
+{place === "hero" && <svg class="b-palms b-palms-hero" data-palms="hero" data-palm-host aria-hidden="true" focusable="false"></svg>}
+{place === "hero" && <div class="b-nut-tap" data-nut-tap aria-hidden="true" hidden></div>}
+{place === "grove" && (
+  <div class="b-palm-room" data-palm-host aria-hidden="true">
+    <svg class="b-palms b-palms-grove" data-palms="grove" focusable="false"></svg>
+  </div>
+)}
+{place === "end" && (
+  <div class="b-palm-end" data-palm-host aria-hidden="true">
+    <svg class="b-palms b-palms-end" data-palms="end" focusable="false"></svg>
+  </div>
+)}
+
+<style is:global>
+  /* the card is its own stacking context, so a slot at z-index -1 paints over the card and under its words */
+  .b-card:has(> .b-palms-hero),
+  .b-card:has(> .b-palm-room) {
+    isolation: isolate;
+  }
+
+  .b-palms {
+    display: block;
+    pointer-events: none;
+    overflow: hidden;
+  }
+
+  .b-palms-hero {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -1;
+  }
+
+  /* the grove takes the room between the heading and the map, and stands on the map's top edge */
+  .b-palm-room {
+    position: relative;
+    flex: 1 0 auto;
+    min-height: clamp(170px, 100px + 7.5vw, 230px);
+  }
+
+  .b-palm-room + .b-slot {
+    margin-top: 0;
+    padding-top: 0;
+  }
+
+  .b-palms-grove {
+    position: absolute;
+    top: 0;
+    left: calc(-1 * var(--b-pad));
+    width: calc(100% + 2 * var(--b-pad));
+    height: calc(100% + 28px);
+    z-index: -1;
+    mask-image: linear-gradient(to bottom, #000 calc(100% - 30px), transparent);
+  }
+
+  /* the page's last thing, under the footer, edge to edge: the trees stand on the bottom of the page */
+  .b-palm-end {
+    position: relative;
+    height: clamp(120px, 80px + 7vw, 190px);
+  }
+
+  /* phones: on down through the room kept for the fixed navigation, the crowns above it and the trunks
+     behind it (the padding is that room, read by the drawing) */
+  @media (max-width: 38rem) {
+    .b-palm-end {
+      box-sizing: content-box;
+      padding-bottom: var(--mobile-chrome-clearance);
+      margin-bottom: calc(-1 * var(--mobile-chrome-clearance));
+    }
+  }
+
+  .b-palms-end {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  [data-palm-host][hidden] {
+    display: none;
+  }
+
+  /* where a hand can reach the hero palm's coconuts: over the bunch alone, never over a word */
+  .b-nut-tap {
+    position: absolute;
+    z-index: 1;
+    border-radius: 999px;
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+  }
+
+  .b-nut-tap[hidden] {
+    display: none;
+  }
+
+  /* colour: hue, saturation and the lightness range of leaf, trunk, nut and dead frond, per hour; --f lights a
+     frond by depth and pitch, --g yellows it with age, --v varies a nut */
+  .b-palms {
+    --h: 98; --s: 38%; --l0: 16%; --lr: 30%; --rl: 16%;
+    --th: 32; --ts: 9%; --tl: 50%; --thl: 12%;
+    --nh: 72; --ns: 56%; --nl: 38%; --ngo: .5;
+    --dh: 34; --ds: 38%; --dl: 50%;
+    --rg: oklch(.8 .025 230);
+  }
+  :root[data-sky="dawn"] .b-palms {
+    --h: 90; --s: 30%; --l0: 14%; --lr: 24%; --rl: 12%; --tl: 44%; --thl: 10%; --nl: 30%;
+    --rg: oklch(.82 .03 55);
+  }
+  :root[data-sky="dusk"] .b-palms {
+    --h: 18; --s: 24%; --l0: 9%; --lr: 7%; --rl: 5%;
+    --th: 18; --ts: 16%; --tl: 13%; --thl: 3%;
+    --nh: 20; --ns: 20%; --nl: 12%; --ngo: .16;
+    --dh: 20; --ds: 20%; --dl: 15%;
+    --rg: oklch(.74 .05 35);
+  }
+  :root[data-sky="night"] .b-palms {
+    --h: 235; --s: 16%; --l0: 11%; --lr: 7%; --rl: 5%;
+    --th: 235; --ts: 12%; --tl: 14%; --thl: 3%;
+    --nh: 235; --ns: 12%; --nl: 13%; --ngo: .16;
+    --dh: 235; --ds: 12%; --dl: 16%;
+    --rg: oklch(.75 .04 275);
+  }
+  /* dark: the same trees lifted off a dark card; at dusk and night, silhouettes a step lighter than it */
+  :root[data-theme="dark"] .b-palms {
+    --s: 30%; --l0: 19%; --lr: 25%; --rl: 12%;
+    --tl: 38%; --thl: 9%; --nl: 30%; --dl: 42%;
+    --rg: oklch(.3 .02 230);
+  }
+  :root[data-theme="dark"][data-sky="dawn"] .b-palms {
+    --s: 26%; --l0: 18%; --lr: 21%; --tl: 35%; --nl: 27%;
+    --rg: oklch(.31 .025 55);
+  }
+  :root[data-theme="dark"][data-sky="dusk"] .b-palms {
+    --s: 16%; --l0: 26%; --lr: 7%; --rl: 4%;
+    --ts: 12%; --tl: 25%; --thl: 4%; --nl: 24%; --dl: 28%;
+    --rg: oklch(.29 .03 35);
+  }
+  :root[data-theme="dark"][data-sky="night"] .b-palms {
+    --s: 13%; --l0: 25%; --lr: 7%; --rl: 4%;
+    --ts: 10%; --tl: 25%; --thl: 4%; --nl: 24%; --dl: 28%;
+    --rg: oklch(.28 .03 275);
+  }
+
+  .b-palms .lf { fill: hsl(calc(var(--h) - var(--g) * 16) var(--s) calc(var(--l0) + var(--f) * var(--lr) + var(--g) * 5%)); }
+  .b-palms .ls { fill: none; stroke-linecap: round; stroke: hsl(calc(var(--h) - var(--g) * 16) var(--s) calc(var(--l0) + var(--f) * var(--lr) + var(--g) * 5%)); }
+  .b-palms .rc { fill: none; stroke-linecap: round; stroke: hsl(calc(var(--h) - 26) var(--s) calc(var(--l0) + var(--f) * var(--lr) + var(--rl))); }
+  .b-palms .dd { fill: hsl(var(--dh) var(--ds) var(--dl)); }
+  .b-palms .ds { fill: none; stroke-linecap: round; stroke: hsl(var(--dh) var(--ds) var(--dl)); }
+  .b-palms .rd { fill: none; stroke: hsl(var(--dh) var(--ds) calc(var(--dl) - 8%)); }
+  .b-palms .tk { fill: hsl(var(--th) var(--ts) var(--tl)); }
+  .b-palms .th { fill: hsl(var(--th) var(--ts) calc(var(--tl) + var(--thl))); }
+  .b-palms .tg { fill: none; stroke-linecap: round; stroke: hsl(var(--th) var(--ts) calc(var(--tl) - 16%)); opacity: .75; }
+  .b-palms .cs { fill: hsl(var(--th) 22% calc(var(--tl) - 24%)); }
+  .b-palms .nt { fill: hsl(calc(var(--nh) - var(--v) * 32) var(--ns) calc(var(--nl) + var(--v) * 8%)); }
+  .b-palms .ng { fill: hsl(calc(var(--nh) + 6) var(--ns) calc(var(--nl) + 20%)); opacity: var(--ngo); }
+  .b-palms .nc { fill: hsl(calc(var(--nh) - 36) calc(var(--ns) * .5) calc(var(--nl) - 8%)); opacity: .8; }
+  .b-palms .nb,
+  .b-palms .fall .rot,
+  .b-palms .nut {
+    transform-box: fill-box;
+  }
+  .b-palms .nb {
+    transform-box: view-box;
+  }
+  .b-palms .nut {
+    transform-origin: 50% 0;
+  }
+  .b-palms .fall .rot {
+    transform-origin: 50% 50%;
+  }
+  .b-palms .sh {
+    fill: oklch(0 0 0);
+  }
+  .b-palms .rg { fill: var(--rg); }
+
+  .b-palms path,
+  .b-palms ellipse {
+    transition: fill .9s, stroke .9s;
+  }
+
+  /* wind: each frond swings about its base, older ones further; the whole tree leans a little. Strength
+     (--wind) and gust speed (--gust) scale every frond at once */
+  .b-palms .fr {
+    transform-box: view-box;
+    animation: b-palm-sway calc(var(--du) / var(--gust, 1)) ease-in-out calc(var(--de) / var(--gust, 1)) infinite alternate;
+  }
+
+  .b-palms .tr {
+    transform-box: view-box;
+    animation: b-palm-lean calc(var(--lu) / var(--gust, 1)) ease-in-out var(--ld) infinite alternate;
+  }
+
+  @keyframes b-palm-sway {
+    from { transform: rotate(calc(var(--a) * var(--wind, 1) * -.4deg)); }
+    to { transform: rotate(calc(var(--a) * var(--wind, 1) * 1deg)); }
+  }
+
+  @keyframes b-palm-lean {
+    from { transform: rotate(calc(var(--wind, 1) * -.3deg)); }
+    to { transform: rotate(calc(var(--wind, 1) * .5deg)); }
+  }
+
+  /* Sun on the leaves, by day only. A glossy leaflet mirrors the sun only at one angle, so each frond's sheen
+     flashes near the end of its swing, timed with the sway itself (two sets, half a swing apart), and the
+     flashes ripple across the crown as the gust does. */
+  .b-palms .gl {
+    fill: hsl(62 80% 88%);
+    opacity: 0;
+    animation: b-palm-sheen calc(var(--du) / var(--gust, 1)) ease-in-out calc(var(--de) / var(--gust, 1)) infinite alternate;
+  }
+
+  .b-palms .gl.b {
+    animation-delay: calc((var(--de) - var(--du) * .5) / var(--gust, 1));
+  }
+
+  .b-palms .gl.s {
+    fill: none;
+    stroke: hsl(62 80% 88%);
+    stroke-linecap: round;
+  }
+
+  @keyframes b-palm-sheen {
+    0%, 50% { opacity: 0; }
+    74% { opacity: calc(var(--shine, .6) * .85); }
+    94%, 100% { opacity: 0; }
+  }
+
+  :root:not([data-sky="day"]) .b-palms .gl {
+    display: none;
+  }
+
+  .b-palms.is-still .fr,
+  .b-palms.is-still .tr,
+  .b-palms.is-still .gl,
+  .b-palms[data-run="off"] .fr,
+  .b-palms[data-run="off"] .tr,
+  .b-palms[data-run="off"] .gl {
+    animation-play-state: paused;
+  }
+
+  /* held still, the leaves keep a faint steady sheen */
+  @media (prefers-reduced-motion: reduce) {
+    .b-palms .fr,
+    .b-palms .tr {
+      animation: none;
+    }
+
+    .b-palms .gl {
+      animation: none;
+      opacity: calc(var(--shine, .6) * .22);
+    }
+  }
+</style>
+
+<script>
+  import { onPageCleanup, pageSignal } from "../../scripts/lifecycle";
+  import { endScene, groveScene, heroScene } from "../../lib/palm/scenes";
+  import { TUNE_DEFAULTS, TUNE_EVENT, readTune, type PalmTune } from "../../lib/palm/tune";
+  import { nutHand, type NutHand } from "../../lib/palm/nuts";
+
+  type Place = "hero" | "grove" | "end";
+  let started: AbortSignal | null = null;
+
+  function init() {
+    const signal = pageSignal();
+    if (started === signal || signal.aborted) return;
+    const slots = [...document.querySelectorAll<SVGSVGElement>("svg[data-palms]")];
+    if (!slots.length) return;
+    started = signal;
+
+    let tune: PalmTune = import.meta.env.DEV ? readTune() : { ...TUNE_DEFAULTS };
+    const host = (svg: SVGSVGElement) => svg.closest<HTMLElement>("[data-palm-host]") ?? svg;
+    const near = new WeakSet<SVGSVGElement>();
+    let hand: NutHand | null = null;
+    const drawn = new WeakMap<SVGSVGElement, string>();
+
+    // the scene at the slot's size; redrawn only when the size or the settings change
+    const draw = (svg: SVGSVGElement) => {
+      const place = svg.dataset.palms as Place;
+      if (!tune[place] || !near.has(svg)) return;
+      const W = Math.round(svg.clientWidth);
+      const H = Math.round(svg.clientHeight);
+      if (!W || !H) return;
+      const key = `${W}x${H}`;
+      if (drawn.get(svg) === key) return;
+      let markup = "";
+      if (place === "hero") {
+        const card = svg.parentElement!;
+        const cr = card.getBoundingClientRect();
+        // the text's own line boxes, not its block: the trunk and crown keep clear of the words themselves
+        let right = 0;
+        let top = H;
+        let bottom = 0;
+        const range = document.createRange();
+        for (const el of card.querySelectorAll(".b-intro-mid")) {
+          // text only: the hover pop-ups (.b-pop) are laid out even while unseen
+          const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, {
+            acceptNode: (n) => (n.parentElement?.closest(".b-pop") ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT),
+          });
+          for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+            range.selectNodeContents(n);
+            for (const q of range.getClientRects()) {
+              if (!q.width) continue;
+              right = Math.max(right, q.right - cr.left);
+              top = Math.min(top, q.top - cr.top);
+              bottom = Math.max(bottom, q.bottom - cr.top);
+            }
+          }
+        }
+        const pad = parseFloat(getComputedStyle(card).paddingRight) || 32;
+        markup = heroScene(W, H, { pad, textRight: right || W - pad, textTop: top, textBottom: bottom || H }, tune);
+      } else if (place === "grove") {
+        const room = host(svg).clientHeight;
+        markup = groveScene(W, room + 6, room, tune);
+      } else {
+        markup = endScene(W, H, tune, parseFloat(getComputedStyle(host(svg)).paddingBottom) || 0);
+      }
+      svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+      svg.innerHTML = markup;
+      drawn.set(svg, key);
+      if (place === "hero") {
+        const tap = svg.parentElement!.querySelector<HTMLElement>("[data-nut-tap]");
+        if (tap) (hand ??= nutHand(svg, tap, signal)).reset();
+      }
+    };
+
+    const apply = (force: boolean) => {
+      for (const svg of slots) {
+        if (force) drawn.delete(svg);
+        const on = tune[svg.dataset.palms as Place];
+        host(svg).hidden = !on;
+        if (!on && svg.dataset.palms === "hero") svg.parentElement!.querySelector<HTMLElement>("[data-nut-tap]")?.toggleAttribute("hidden", true);
+        svg.style.setProperty("--wind", String(tune.wind));
+        svg.style.setProperty("--shine", String(tune.shineLevel));
+        svg.style.setProperty("--gust", String(tune.gust));
+        svg.classList.toggle("is-still", tune.paused);
+        if (on) draw(svg);
+      }
+    };
+
+    // drawn a screen ahead of arriving; swaying only while on screen
+    const ahead = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          const svg = e.target as SVGSVGElement;
+          if (e.isIntersecting && !near.has(svg)) {
+            near.add(svg);
+            draw(svg);
+          }
+        }
+      },
+      { rootMargin: "100% 0px" },
+    );
+    const seen = new IntersectionObserver((entries) => {
+      for (const e of entries) (e.target as SVGSVGElement).dataset.run = e.isIntersecting ? "on" : "off";
+    });
+    let frame = 0;
+    const resized = new ResizeObserver(() => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => apply(false));
+    });
+    for (const svg of slots) {
+      ahead.observe(svg);
+      seen.observe(svg);
+      resized.observe(svg);
+    }
+    apply(false);
+
+    if (import.meta.env.DEV) {
+      // wind, placements, hour and theme change no tree; anything else grows new ones
+      const shape = (t: PalmTune) =>
+        JSON.stringify({ ...t, wind: 0, gust: 0, paused: 0, hour: 0, theme: 0, hero: 0, grove: 0, end: 0, shineLevel: 0 });
+      window.addEventListener(
+        TUNE_EVENT,
+        (e) => {
+          const next = (e as CustomEvent<PalmTune>).detail;
+          const force = shape(next) !== shape(tune);
+          tune = next;
+          apply(force);
+        },
+        { signal },
+      );
+    }
+
+    onPageCleanup(() => {
+      ahead.disconnect();
+      seen.disconnect();
+      resized.disconnect();
+      cancelAnimationFrame(frame);
+    }, signal);
+  }
+
+  init();
+  document.addEventListener("astro:page-load", init);
+</script>

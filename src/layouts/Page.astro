@@ -486,6 +486,7 @@ const documentTitle = isHome
         <slot />
       </main>
       <SiteFooter variant={layout} />
+      <slot name="foot" />
     </div>
     {bento && <BentoReveal />}
     <div class="viewport-frame" transition:persist="viewport-frame" aria-hidden="true"></div>
