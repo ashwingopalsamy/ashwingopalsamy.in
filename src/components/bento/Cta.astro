@@ -1,7 +1,5 @@
 ---
-// Closing call to action, on the page base: the ag. mark in an ink tile, a line, and the buttons (slot).
-import { AG_MARK_PATH, AG_MARK_VIEWBOX } from "./ag-mark";
-
+// Closing call to action, on the page base: a line, and the buttons (slot).
 interface Props {
   title: string;
   label?: string;
@@ -10,7 +8,6 @@ interface Props {
 const { title, label = "Get started" } = Astro.props;
 ---
 <section class="b-cta b-rv" aria-label={label}>
-  <span class="b-tilemark" aria-hidden="true"><svg viewBox={AG_MARK_VIEWBOX}><path d={AG_MARK_PATH} fill="currentColor" /></svg></span>
   <h2>{title}</h2>
   <div class="b-btns"><slot /></div>
 </section>

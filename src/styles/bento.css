@@ -759,22 +759,6 @@
   padding: 96px var(--b-pad) 72px;
 }
 
-.b-tilemark {
-  width: 64px;
-  height: 64px;
-  border-radius: 16px;
-  display: grid;
-  place-items: center;
-  background: var(--b-ink-fill);
-  color: var(--b-on-ink);
-  box-shadow: var(--b-lift-2), inset 0 1px 0 oklch(1 0 0 / .14);
-}
-
-.b-tilemark svg {
-  width: 40px;
-  height: 40px;
-}
-
 .b-cta h2 {
   font-size: var(--b-hl);
   font-weight: 480;
