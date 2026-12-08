@@ -48,7 +48,7 @@ const jsonLd = {
     <a class="b-cap b-glass b-hov b-press" href={canonicalLinks.email}>Email</a>
   </Hero>
 
-  <section class="b-card b-s4 b-hero b-dk b-rv" style="--k:1" aria-labelledby="h-glance" data-palette="pollachi">
+  <section class="b-card b-s4 b-hero b-dk b-rv" style="--k:1" aria-labelledby="h-glance">
     <h2 class="b-sh" id="h-glance">At a glance</h2>
     <div class="b-kv">
       <div>Town<b>Pollachi</b></div>
@@ -59,11 +59,11 @@ const jsonLd = {
     </div>
   </section>
 
-  <section class="b-card b-s6 b-mid b-rv pol-earth" aria-labelledby="h-build">
+  <section class="b-card b-s6 b-mid b-rv" aria-labelledby="h-build">
     <h2 class="b-two b-sm" id="h-build">What I build. <span class="b-g">Go services at the card network authorization ingress. They parse, validate and route ISO 8583 messages under PCI-DSS and sub-second latency budgets. Before Pismo, three years of core banking at Solaris SE.</span></h2>
   </section>
 
-  <section class="b-card b-s6 b-mid b-dk b-rv pol-water" style="--k:1" aria-labelledby="h-remote">
+  <section class="b-card b-s6 b-mid b-dk b-rv" style="--k:1" aria-labelledby="h-remote">
     <h2 class="b-two b-sm" id="h-remote">Remote, every role. <span class="b-g">From a Microsoft internship to Staff Software Engineer, every role I have held has been remote. I work on UTC+05:30 and overlap with teams in Europe and the US.</span></h2>
   </section>
 
@@ -91,62 +91,3 @@ const jsonLd = {
     <a class="b-cap b-ink b-press" href={canonicalLinks.cal} {...ext}>Book a call<Lucide name="arrow-up-right" /></a>
   </Cta>
 </Page>
-
-<style>
-  /* Pollachi's own colours for this page: the grove's greens for every surface, the paddy fields'
-     straw for what I build, Aliyar's slate water for the remote card. The hour's sky still tints the
-     hero, now over the grove. Same token names as bento.css, so every component follows. */
-  :global(:root[data-layout="bento"][data-theme="light"]:has([data-palette="pollachi"])) {
-    --b-base: oklch(.985 .008 115);
-    --b-canvas: oklch(.985 .008 115);
-    --b-card: oklch(.952 .018 128);
-    --b-ink: oklch(.24 .035 145);
-    --b-ink2: oklch(.33 .035 145);
-    --b-ghost: oklch(.47 .03 140);
-    --b-faint: oklch(.72 .025 135);
-    --b-dk-fill: oklch(.3 .05 145);
-    --b-dk-canvas: oklch(.37 .05 145);
-    --b-ink-fill: linear-gradient(180deg, oklch(.36 .05 145), oklch(.25 .045 145));
-  }
-
-  :global(:root[data-layout="bento"][data-theme="dark"]:has([data-palette="pollachi"])) {
-    --b-base: oklch(.16 .012 145);
-    --b-canvas: oklch(.16 .012 145);
-    --b-card: oklch(.2 .02 145);
-    --b-ink: oklch(.96 .012 110);
-    --b-ink2: oklch(.88 .015 115);
-    --b-ghost: oklch(.72 .03 125);
-    --b-faint: oklch(.48 .025 135);
-    --b-dk-fill: oklch(.26 .045 145);
-    --b-dk-canvas: oklch(.32 .045 145);
-  }
-
-  /* inside the dark cards, a leaf-tinted ghost instead of the neutral grey */
-  :global(:root[data-layout="bento"]:has([data-palette="pollachi"]) .b-dk) {
-    --b-ghost: oklch(.8 .035 120);
-    --b-faint: oklch(.58 .03 130);
-  }
-
-  .pol-earth {
-    --b-card: oklch(.925 .04 75);
-    --b-ink: oklch(.3 .06 50);
-    --b-ghost: oklch(.5 .07 55);
-    color: var(--b-ink);
-  }
-
-  .pol-water {
-    --b-dk-fill: oklch(.33 .03 205);
-    --b-ghost: oklch(.8 .025 200);
-  }
-
-  :global(:root[data-theme="dark"]) .pol-earth {
-    --b-card: oklch(.24 .035 65);
-    --b-ink: oklch(.94 .035 80);
-    --b-ghost: oklch(.74 .06 70);
-  }
-
-  :global(:root[data-theme="dark"]) .pol-water {
-    --b-dk-fill: oklch(.25 .03 205);
-    --b-ghost: oklch(.74 .03 200);
-  }
-</style>
