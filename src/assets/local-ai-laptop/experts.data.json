@@ -1,0 +1,5 @@
+{
+  "id": "experts",
+  "title": "Dense and mixture of experts",
+  "alt": "A dense 70B model reads all 70 billion weights for every token. A mixture-of-experts model with 120 billion weights reads about 5 billion per token, so it writes faster even though it is larger."
+}

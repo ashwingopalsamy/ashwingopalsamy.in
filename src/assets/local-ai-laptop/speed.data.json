@@ -1,0 +1,5 @@
+{
+  "id": "speed",
+  "title": "Speed is bandwidth",
+  "alt": "Memory bandwidth and the estimated writing speed of a 9 GB model. M4 Pro: 273 GB/s, about 20 tokens a second. M5 Pro: 307, about 23. M5 Max with 32 GPU cores: 460, about 34. M5 Max with 40 GPU cores: 614, about 46."
+}
