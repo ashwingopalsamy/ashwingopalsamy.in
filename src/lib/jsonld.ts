@@ -28,6 +28,11 @@ const topicEntities: Record<string, object> = {
   },
 };
 
+/** Education institutions resolved to their full names and public entity pages. */
+const institutionEntities: Record<string, { name: string; sameAs?: string[] }> = {
+  "UT Austin": { name: "The University of Texas at Austin", sameAs: ["https://en.wikipedia.org/wiki/University_of_Texas_at_Austin"] },
+};
+
 /** Site-wide Person node. Pages reference it by @id rather than duplicating. */
 export function personJsonLd() {
   return {
@@ -68,19 +73,40 @@ export function personJsonLd() {
         addressRegion: loc.region,
       },
     },
-    hasOccupation: {
-      "@type": "Occupation",
-      name: "Software Engineer",
-      alternateName: ["Software Developer", "Go Developer", "Golang Engineer", "Backend Engineer"],
-      occupationLocation: pollachi,
+    hasOccupation: [
+      {
+        "@type": "Occupation",
+        name: "Software Engineer",
+        alternateName: ["Software Developer", "Go Developer", "Golang Engineer", "Backend Engineer"],
+        occupationLocation: pollachi,
+      },
+      {
+        "@type": "Occupation",
+        name: "AI Researcher",
+        alternateName: ["Applied AI Researcher", "LLM Evaluation Researcher"],
+        occupationLocation: pollachi,
+      },
+    ],
+    affiliation: {
+      "@type": "ResearchOrganization",
+      name: "Agvel",
+      url: "https://agvel.org",
+      description: "Independent applied AI research lab publishing open LLM benchmarks, datasets and evaluations.",
+      founder: { "@id": CANONICAL_KNOWLEDGE.personId },
     },
     description: CANONICAL_KNOWLEDGE.description,
     disambiguatingDescription: CANONICAL_KNOWLEDGE.disambiguatingDescription,
     knowsAbout: CANONICAL_KNOWLEDGE.knowsAbout.map((topic) => topicEntities[topic] ?? topic),
-    alumniOf: CANONICAL_KNOWLEDGE.previousEmployment.map((prev) => ({
-      "@type": "Organization",
-      name: prev.company,
-    })),
+    alumniOf: [
+      ...CANONICAL_KNOWLEDGE.education.map((edu) => ({
+        "@type": "CollegeOrUniversity",
+        ...(institutionEntities[edu.institution] ?? { name: edu.institution }),
+      })),
+      ...CANONICAL_KNOWLEDGE.previousEmployment.map((prev) => ({
+        "@type": "Organization",
+        name: prev.company,
+      })),
+    ],
     sameAs: [
       CANONICAL_KNOWLEDGE.canonicalLinks.github,
       CANONICAL_KNOWLEDGE.canonicalLinks.linkedin,

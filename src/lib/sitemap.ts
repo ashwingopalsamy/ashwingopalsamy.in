@@ -31,6 +31,7 @@ const staticEntries: readonly SitemapEntry[] = [
   { path: "/pollachi/", title: "Software engineer in Pollachi", section: "Profile", lastmod: CANONICAL_KNOWLEDGE.profileLastModified },
   { path: "/privacy/", title: "Privacy Policy", section: "Profile", lastmod: CANONICAL_KNOWLEDGE.profileLastModified },
   { path: "/developers/", title: "Developer Resources", section: "Agent resources", lastmod: CANONICAL_KNOWLEDGE.profileLastModified },
+  { path: "/resume.pdf", title: "Resume (PDF)", section: "Profile", lastmod: CANONICAL_KNOWLEDGE.profileLastModified },
 ];
 
 function day(date: Date): string {

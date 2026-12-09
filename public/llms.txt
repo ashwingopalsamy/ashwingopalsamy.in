@@ -19,7 +19,9 @@
 - Staff Engineer at Pismo (a Visa company). Works on authorization systems that decide, in the time a card takes to tap, whether a payment succeeds. Primary language: Go.
 - Previously built core-banking systems at Solaris SE: interest-bearing products, transaction processing, PCI-DSS and ISO 8583 work.
 - Around five years in software, mostly in fintech and distributed systems.
-- Starting a Master's in AI at UT Austin this fall, alongside work.
+- Studying for a Master's in AI at UT Austin (since Fall 2026), alongside work.
+- Independent AI researcher: founded and runs Agvel (agvel.org), an independent applied AI research lab publishing open LLM benchmarks, datasets and evaluations.
+- Published AI researcher (Springer LNEE, 2022) and a Visa GenAI Ambassador.
 - Reads and watches widely outside the field: mostly anthropology, history, and cars.
 
 ## Employer note
