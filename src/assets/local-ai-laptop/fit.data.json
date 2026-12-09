@@ -1,0 +1,5 @@
+{
+  "id": "fit",
+  "title": "What fits in memory",
+  "alt": "Usable model memory on Macs with 24, 36, 48, 64 and 128 GB, with common 4-bit models placed by size. On 24 GB, models up to about 14B fit. Qwen 4 at 36 GB needs a 64 GB Mac. gpt-oss-120b and Qwen3.5-122B need 128 GB."
+}

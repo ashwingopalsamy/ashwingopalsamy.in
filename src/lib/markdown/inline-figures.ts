@@ -30,7 +30,7 @@ import type { Element, ElementContent, Properties } from "hast";
 import type { HastVisitorContext } from "satteri";
 import { escapeHtml, rawNode } from "./hast";
 
-const SRC = /^\/blog\/(emudhra|abliterated)\/([a-z0-9-]+)\.svg$/;
+const SRC = /^\/blog\/(emudhra|abliterated|local-ai-laptop)\/([a-z0-9-]+)\.svg$/;
 const ASSETS = join(process.cwd(), "src/assets");
 
 interface Figure {

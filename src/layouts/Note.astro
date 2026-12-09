@@ -69,8 +69,8 @@ function bodyHasMath(md: string): boolean {
 const hasMath = bodyHasMath(body);
 /** Posts that embed the /blog/emudhra/ figures load the incident enhancement. */
 const hasIncidentFigures = body.includes("](/blog/emudhra/");
-/** Posts that embed the /blog/abliterated/ figures load their open figure styles. */
-const hasPostFigures = body.includes("](/blog/abliterated/");
+/** Posts that embed the /blog/abliterated/ or /blog/local-ai-laptop/ figures load their open figure styles. */
+const hasPostFigures = /\]\(\/blog\/(abliterated|local-ai-laptop)\//.test(body);
 
 const pagerItem = (n?: { id: string; title: string } | null) =>
   n ? { href: slashPath(`/blog/${n.id}`), title: n.title } : null;

@@ -1,0 +1,5 @@
+{
+  "id": "runs",
+  "title": "Hours for my runs, M4 Pro and M5 Max",
+  "alt": "Hours for my runs on an M4 Pro against estimates for an M5 Max. Llama 3.1 8B: 11 to about 4. Qwen3 14B: 23 to about 8. Gemma 4 12B: 20 to about 7. The Qwen3 14B paper run: 62 to about 25."
+}

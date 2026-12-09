@@ -1,6 +1,6 @@
 /* ==================================================================
    post-figures - open figures for posts under
-   /blog/abliterated/.
+   /blog/abliterated/ and /blog/local-ai-laptop/.
 
    Scoped to .note[data-post-figures], which Note.astro sets on those
    posts, so this sheet is inert elsewhere. Marks sit on the page itself:
@@ -85,7 +85,7 @@
   transition: opacity 0.2s ease;
 }
 
-.note[data-post-figures] .fig__art :is([data-row], [data-col], [data-after]) {
+.note[data-post-figures] .fig__art :is([data-row], [data-col], [data-after], [data-choice], [data-panel]) {
   cursor: pointer;
   outline-offset: 2px;
 }
@@ -131,6 +131,17 @@
 /* chart labels keep the sans, for legibility at small sizes */
 .note[data-post-figures] .fig__art svg {
   font-family: "Geist Variable", "Geist Fallback", system-ui, -apple-system, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+
+/* local-ai-laptop: choosers are parts of the SVG; bars and cells change colour or grow, never resize on hover */
+.note[data-post-figures] .fig__art :is([data-choice-label], [data-bar], [data-name-text], [data-cell], [data-tier-line], [data-tier-label]) {
+  transition: fill var(--dur-tint) var(--ease-pulse), opacity var(--dur-tint) var(--ease-pulse), stroke var(--dur-tint) var(--ease-pulse);
+}
+
+.note[data-post-figures] .fig__art [data-run-bars] [data-bar] {
+  transform-box: fill-box;
+  transform-origin: 0 50%;
 }
 
 .note[data-post-figures] .prose > :is(p, ul, ol) {
